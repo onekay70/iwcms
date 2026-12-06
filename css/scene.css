@@ -1,0 +1,168 @@
+:root {
+ color-scheme: dark;
+ --night-wall: #202538;
+ --day-wall: #b3a99d;
+ --chrome: #131521ed;
+ --line: #c2a78b45;
+ --paper: #f6e9d7;
+}
+
+html { background: #202331; }
+body { background: var(--day-wall); }
+body.night { background: var(--night-wall); }
+#stage { width: min(100vw, calc(100dvh * 1400 / 790)); }
+#room-art { overflow: visible; }
+
+@media (max-aspect-ratio: 17/10) {
+ .portrait-fade { mask: url("#scene-bottom-mask"); }
+}
+
+#winhit, #mughit { outline: none; cursor: pointer; }
+#winhit { cursor: zoom-in; }
+#window-frame-highlight { opacity: 0; transition: opacity 200ms ease; }
+#window-model:has(#winhit:is(:hover, :focus-visible)) #window-frame-highlight { opacity: 1; }
+
+#coffee-model #mugscene {
+ pointer-events: none;
+ transition: translate 250ms ease, filter 250ms ease;
+}
+#coffee-model #mughit:is(:hover, :focus-visible) + #mugscene {
+ translate: 0 -3px;
+ filter: brightness(1.15);
+}
+
+.window-trim { transition: fill 1.4s; }
+.night .window-trim { fill: #5a6181; }
+.shelf-light { opacity: .55; transition: opacity 700ms; }
+.lampon .shelf-light { opacity: .9; }
+.night.lampon .shelf-light { opacity: 1; }
+.lampon .room-lamp-glow { opacity: .65; }
+.night.lampon .room-lamp-glow { opacity: .93; }
+
+.fan-light, .monitor-bounce { opacity: 0; transition: opacity 500ms; }
+.room-powered .fan-light, .room-powered .monitor-bounce { opacity: 1; }
+.fan-spin { transform-box: fill-box; transform-origin: center; }
+.room-powered .fan-spin { animation: room-fan 920ms linear infinite; }
+@keyframes room-fan { to { transform: rotate(360deg); } }
+.lampon .lantern-flame { animation: lantern 3.8s ease-in-out infinite; }
+@keyframes lantern { 0%, 100% { opacity: .72; } 44% { opacity: 1; } 65% { opacity: .62; } }
+#pwr, #hdd { width: .27%; }
+#mglow { z-index: 1; }
+#mglow.on { box-shadow: 0 0 35px 6px #7d9cf332; }
+.night #mglow.on { box-shadow: 0 0 55px 11px #6e8cfa4c; }
+#screen { z-index: 2; background: #080c19; }
+.icons { grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 8px; }
+#desk { background: radial-gradient(ellipse at 18% 20%, #254f87, transparent 67%), radial-gradient(ellipse at 93% 98%, #643c91, transparent 65%), linear-gradient(140deg, #111c36, #263759); }
+#glare { background: linear-gradient(115deg,#dbe2ff15,transparent 42%); }
+.kc > text, .kc > path { fill: #d5dff5; }
+.night.lampon .steam { stroke: #f6dcc5; }
+.shelfview #lampgrp { opacity: 1; }
+#shelfhit { z-index: 1; }
+.shelfview #shelfhit { visibility: hidden; }
+
+.scene-hit {
+ appearance: none;
+ margin: 0;
+ border: 0;
+ background: transparent;
+ color: inherit;
+}
+.scene-hit:not(#lamphit):is(:hover, :focus-visible) {
+ outline: 1px solid #ecc8a0c4;
+ box-shadow: inset 0 0 15px #ffe2a72b, 0 0 17px #ffdf952a;
+ background: #fce0af10;
+}
+#shelfhit:hover { box-shadow: inset 0 0 24px #ffe2a724; }
+#lamphit { cursor: pointer; border-radius: 50%; }
+#lamphit:is(:hover, :focus-visible) { outline: none; box-shadow: none; background: transparent; }
+#lampsw > rect { transition: stroke 180ms ease, filter 180ms ease; }
+#stage:has(#lamphit:is(:hover, :focus-visible)) #lampsw > rect {
+ stroke: #eccc9d;
+ filter: drop-shadow(0 0 3px #eccc9da8);
+}
+.fbook:focus-visible, .fbox:focus-visible { outline: 2px solid #efc88e; }
+#screen:focus-visible, #theme:focus-visible, #back:focus-visible, #foot button:focus-visible {
+ outline: 2px solid #efc88e;
+ outline-offset: 3px;
+}
+#foot, #theme, #back, #hint { color: var(--paper); }
+#theme, #back, #hint {
+ border: 1px solid var(--line);
+ background: var(--chrome);
+ box-shadow: 0 3px 14px #090a1370;
+}
+#hint {
+ padding: 8px 13px;
+ color: #ece4dd;
+ font-size: 12px;
+ background: #151827d9;
+}
+#foot {
+ background: linear-gradient(transparent,#08090fba);
+ height: auto;
+ min-height: 38px;
+}
+#foot nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; }
+#foot nav button { margin-inline: 8px; }
+#foot nav a { margin-inline: 8px; }
+#tools {
+ width: min(410px, calc(100% - 24px));
+ max-height: calc(100dvh - 32px);
+ padding: 24px;
+ margin: auto;
+ border-radius: 14px;
+ border: 1px solid var(--line);
+ background: #171b2b;
+ color: var(--paper);
+ box-shadow: 0 14px 48px #05070ebd;
+}
+#tools::backdrop { background: #0a0b108c; }
+#tools h2 { font: 400 1.65rem Georgia, serif; margin-bottom: 13px; }
+#tools form:not(.tools-close) { display: grid; gap: 7px; }
+#tools label, #tools p { font-size: .9rem; }
+#tools textarea { background: #10121d; border: 1px solid var(--line); border-radius: 6px; color: var(--paper); padding: 8px; width: 100%; resize: vertical; }
+#tools button { border: 1px solid var(--line); padding: 6px 12px; border-radius: 6px; background: #e6c3a019; color: var(--paper); cursor: pointer; }
+#tools button:hover { background: #e6c3a034; }
+.tools-close { position: absolute; top: 13px; right: 12px; }
+.tools-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+
+@media(max-width:640px) {
+ #foot { padding: 5px 8px; }
+ #foot nav a, #foot nav button { margin-inline: 4px; }
+ #hint { max-width: 44vw; font-size: 11px; }
+ #theme, #back { padding: 7px 9px; font-size: 11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .room-powered .fan-spin, .lampon .lantern-flame { animation: none; }
+}
+
+
+#toolhit { cursor: pointer; outline: none; }
+#keyboard-deck { transition: stroke 160ms ease; }
+#keyboard-model:has(#toolhit:is(:hover,:focus-visible)) #keyboard-deck { stroke: #d0b6a5; }
+
+/* The foliage pivots at the soil and each curtain shears below its rail. */
+#floor-plant-foliage { transform-origin: 1271px 632px; }
+.window-curtain { transform-origin: 0 36px; }
+.curtain-left { --curtain-sway: var(--breeze-curtain-left); }
+.curtain-right { --curtain-sway: var(--breeze-curtain-right); }
+.room-breeze #floor-plant-foliage {
+ animation: foliage-sway 4.2s ease-in-out 320ms both;
+}
+.room-breeze .window-curtain {
+ animation: curtain-sway 3.8s ease-in-out both;
+}
+.room-breeze .curtain-right { animation-delay: 180ms; }
+@keyframes foliage-sway {
+ 0%, 100% { transform: rotate(0); }
+ 34% { transform: rotate(var(--breeze-plant)); }
+ 66% { transform: rotate(calc(var(--breeze-plant) * -.28)); }
+}
+@keyframes curtain-sway {
+ 0%, 100% { transform: skewX(0); }
+ 34% { transform: skewX(var(--curtain-sway)); }
+ 64% { transform: skewX(calc(var(--curtain-sway) * -.19)); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .room-breeze #floor-plant-foliage, .room-breeze .window-curtain { animation: none; }
+}
