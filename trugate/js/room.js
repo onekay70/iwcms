@@ -697,8 +697,8 @@ document.querySelectorAll('.fhit[data-g]').forEach(f=>f.addEventListener('click'
 let CB=null,bk_k=0,bk_N=0,bk_g=null,bk_busy=false,bk_trigger=null;
 function sizeBook(){let H=Math.min(innerHeight*.74,640),W=H*.72;if(W*2>innerWidth*.94){W=innerWidth*.94/2;H=W/.72}const b=$('#bk');b.style.setProperty('--pw',W+'px');b.style.setProperty('--ph',H+'px');return[W,H]}
 function buildBook(){const B=CB,faces=[];
- faces.push(`<div class="cov"><div><div class="t">${esc(B.title)}</div><div class="s">${esc(B.sub)}</div></div><div class="e">T</div><div class="f">iTrugate</div></div>`);
- faces.push(`<div class="pg"><div class="tp"><h1>${esc(B.title)}</h1><p><small>${esc(B.sub)}</small></p><p><small>iTrugate</small></p></div></div>`);
+ faces.push(`<div class="cov"><div><div class="t">${esc(B.title)}</div>${B.sub ? `<div class="s">${esc(B.sub)}</div>` : ''}</div><div class="e">T</div><div class="f">iTrugate</div></div>`);
+ faces.push(`<div class="pg"><div class="tp"><h1>${esc(B.title)}</h1>${B.sub ? `<p><small>${esc(B.sub)}</small></p>` : ''}<p><small>iTrugate</small></p></div></div>`);
  B.pages.forEach((p,k)=>faces.push(`<div class="pg">${p}<div class="pn">${k+1}</div></div>`));
  if(faces.length%2===1)faces.push(`<div class="pg"></div>`);
  faces.push(`<div class="pg"><div class="tp"><h2>Tamat</h2><p><small>Terima kasih kerana membaca<br>iTrugate</small></p></div></div>`);
@@ -849,7 +849,6 @@ function guestBook(trigger, contact = false) {
   if (mode !== 'guestbook') return;
   const draft = {
    title: guestTitle,
-   sub: 'iTrugate',
    c: ['#694852','#322738'],
    pages: [
     '<section class="guest-chapter"><h2>Hubungi</h2><p>Untuk pertanyaan atau maklum balas, hantar emel kepada kami.</p><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p></section>',
