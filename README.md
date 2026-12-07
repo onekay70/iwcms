@@ -1,6 +1,6 @@
 # Trugate.net
 
-Trugate ialah ruang kerja maya interaktif. Bilik dilukis dengan SVG dan dikendalikan oleh HTML, CSS dan JavaScript. Objek dalam bilik membuka kandungan dan fungsi laman. Sejak v30, cawan kopi membawa pemilik ke **Command Center** melalui Cloudflare Access.
+Trugate ialah ruang kerja maya interaktif. Bilik dilukis dengan SVG dan dikendalikan oleh HTML, CSS dan JavaScript. Objek dalam bilik membuka kandungan dan fungsi laman. Cawan kopi membawa pemilik ke **Command Center** melalui Cloudflare Access. Versi 31 menambah Pengurusan Post dengan storan Cloudflare D1.
 
 ## Navigasi bilik
 
@@ -25,7 +25,10 @@ Scroll atau cubit untuk zum, dan seret untuk alih pandangan. Klik angka peratus 
 ├── package.json
 ├── package-lock.json
 ├── functions/
-│   └── command-center.js
+│   ├── command-center.js
+│   └── api/posts.js
+├── migrations/0001_trugate_posts.sql
+├── server/
 └── trugate/
     ├── index.html
     ├── css/
@@ -45,7 +48,7 @@ python3 -m http.server 8000 --directory trugate
 
 Untuk melihat bilik sahaja, buka juga `trugate/index.html` terus dalam pelayar. Pelayan statik digunakan untuk menguji bilik dan pemuatan `content.json`. Ujian log masuk penuh menggunakan domain deployment yang sudah dilindungi Cloudflare Access.
 
-## Persediaan Cloudflare Pages
+## Persediaan Cloudflare Pages dan Access
 
 ### 1. Bina dan deploy projek
 
@@ -65,7 +68,7 @@ npm ci
 npx wrangler pages deploy trugate --project-name NAMA_PROJEK_PAGES
 ```
 
-Muat naik drag-and-drop dalam dashboard hanya sesuai untuk aset statik. Deployment v30 memerlukan Git integration atau Wrangler untuk menyertakan Pages Functions.
+Muat naik drag-and-drop dalam dashboard hanya sesuai untuk aset statik. Deployment ini memerlukan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
 ### 2. Hadkan Command Center kepada pemilik
 
@@ -86,7 +89,7 @@ Isi nilai ini dalam tetapan runtime projek Pages untuk **Production**. Jika Prev
 
 ### 4. Aktifkan pintu masuk dari cawan kopi
 
-Dalam `trugate/index.html`, cari borang dengan `id="cclogin"` dan ubah `data-access-ready="false"` kepada `data-access-ready="true"`. Deploy semula supaya tetapan runtime dan perubahan HTML digunakan. Pada versi HTTP atau HTTPS, butang pada panel cawan akan membawa pengguna ke `/command-center`.
+Dalam `trugate/index.html`, cari borang dengan `id="cclogin"` dan ubah `data-access-ready="false"` kepada `data-access-ready="true"`. Deploy semula supaya tetapan runtime dan perubahan HTML digunakan. Pada versi HTTP atau HTTPS, butang pada panel cawan akan membawa pengguna ke `/command-center`. Jika Access sudah berfungsi di produksi, pastikan atribut tersebut kekal `true` apabila menyalin versi baharu.
 
 ## Semakan selepas deploy
 
@@ -104,15 +107,37 @@ Dalam `trugate/index.html`, cari borang dengan `id="cclogin"` dan ubah `data-acc
 | Function memberi 503 | Semak tiga pemboleh ubah runtime pada persekitaran yang digunakan, termasuk format `ACCESS_TEAM_DOMAIN`, kemudian deploy semula |
 | PIN belum diterima | Semak polisi emel, tetapan One-time PIN dan folder spam |
 
-## Kandungan dan penyuntingan
+## Pengurusan Post dalam D1
 
-v30 menyediakan halaman Command Center yang mengesahkan sesi pemilik. Function menyemak token Cloudflare Access dan alamat emel sesi sebelum memaparkan halaman. Respons peribadi menggunakan `Cache-Control: private, no-store`. Simpan kandungan sensitif di luar `trugate/`.
+Jika naik taraf daripada v30, teruskan menggunakan aplikasi Access dan tiga pemboleh ubah sedia ada. Semua tindakan pemilik menggunakan laluan `/command-center` yang sama. `/api/posts` ialah laluan awam untuk membaca post yang telah diterbitkan.
 
-**Penyunting setempat** di footer menyimpan draf dan tetapan dalam pelayar yang sedang digunakan. Dalam tab **Tetapan**, gunakan **Eksport content.json** untuk membuat salinan. Jika fail itu mengandungi kandungan yang sememangnya hendak diterbitkan, letakkannya di `trugate/content.json` dan deploy semula. Draf dan tetapan setempat boleh diutamakan berbanding fail yang diterbitkan. Uji paparan pelawat daripada pelayar persendirian. Buku tetamu, Koleksi dan Wishlist juga menggunakan storan pelayar.
+1. **Buat salinan kandungan lama.** Pada domain dan profil pelayar yang menyimpan draf lama, buka **Penyunting setempat → Tetapan → Eksport content.json**. Simpan juga salinan `content.json` yang pernah diterbitkan, jika ada. Semak fail sebelum import kerana eksport lama menyimpan semua post dalam satu senarai tanpa status draf atau terbit.
+2. **Sediakan D1.** Cipta pangkalan data seperti `trugate-room` dalam akaun Cloudflare. Jalankan migrasi dari akar projek selepas log masuk ke Wrangler. Ganti `trugate-room` jika nama pangkalan data berbeza.
+
+   ```bash
+   npx wrangler d1 execute trugate-room --remote --file=migrations/0001_trugate_posts.sql
+   ```
+
+3. **Sambungkan D1 ke Pages.** Dalam projek Pages, buka **Settings → Bindings → Add → D1 database** dan gunakan `TRUGATE_DB` sebagai nama binding. Pilih pangkalan data tadi untuk **Production**. Jika menguji Preview, gunakan pangkalan data berasingan. Deploy v31 dan biarkan `POSTS_SOURCE` belum ditetapkan supaya kandungan awam masih datang daripada sumber lama semasa import.
+4. **Import dan semak.** Log masuk melalui cawan kopi dan buka **Import content.json**. Pilihan lalai ialah **Draf**. Fail yang sudah disemak dan hanya mengandungi post awam boleh diimport sebagai **Diterbitkan**. Jika salinan awam dan eksport draf berkongsi ID, import satu versi untuk setiap ID atau sunting versi yang telah diimport dalam Command Center. Import kedua melangkau ID lama yang sudah ada. Tetapan dalam eksport kekal sebagai salinan untuk fasa seterusnya.
+5. **Tukar paparan awam ke D1.** Selepas kandungan disemak, set pemboleh ubah teks `POSTS_SOURCE=d1` dalam persekitaran Pages yang sama dan deploy semula. Buka bilik dalam tetingkap persendirian, semak rak dan arkib. Rak memilih post terbaru dan bakinya masuk ke arkib. Jika D1 kosong, rak dan arkib tidak mempunyai post. Mengosongkan `POSTS_SOURCE` dan deploy semula akan menghidupkan kembali sumber lama, termasuk sebarang fail statik yang memang telah diterbitkan.
+
+### Gunakan editor
+
+- **Post baharu → Simpan draf** untuk menyimpan tanpa memasukkan post ke rak dan arkib.
+- Klik tajuk draf untuk menyuntingnya, kemudian klik **Terbitkan**. Bagi post yang sudah diterbitkan, **Terbitkan perubahan** mengemas kini versi yang dibaca pelawat.
+- Fail import terhad kepada 5 MB. Jumlah draf dan post diterbitkan dalam modul ini terhad kepada 500.
+- Apabila sumber D1 aktif, **Penyunting setempat** masih tersedia untuk tetapan screensaver dan eksport salinan post lama. Suntingan post dilakukan dari Command Center. Pilihan pelawat seperti audio dan kesan kaca disimpan dalam pelayar masing-masing.
+
+### Semak aliran terbit
+
+1. Simpan satu draf daripada Command Center. Pastikan tajuknya tidak muncul dalam rak, arkib atau `/api/posts` semasa `POSTS_SOURCE=d1`.
+2. Terbitkan post itu dan muat semula bilik sebagai pelawat. Semak post muncul mengikut tarikh dan kategorinya.
+3. Jika Command Center memaparkan arahan menyambung D1, semak binding `TRUGATE_DB`. Jika modul gagal memuat selepas binding dibuat, semak migrasi dan deployment persekitaran tersebut.
 
 ## Fasa seterusnya
 
-Selepas aliran log masuk dan log keluar di domain sebenar disahkan, cadangan modul pertama ialah **Pengurusan Post**. Pemilik boleh buat draf, sunting dan terbit daripada Command Center. Cloudflare D1 menyimpan kandungan dan rak serta arkib hanya memaparkan post yang telah diterbitkan. Fail `content.json` sedia ada boleh digunakan sebagai sumber import awal.
+Pindahkan tetapan laman seperti screensaver ke Command Center. Selepas tetapan boleh diurus di sana dan salinan lama telah disemak, pautan Penyunting setempat boleh dikeluarkan daripada footer.
 
 ## Rujukan
 
@@ -122,3 +147,5 @@ Selepas aliran log masuk dan log keluar di domain sebenar disahkan, cadangan mod
 - [Plugin Cloudflare Access untuk Pages Functions](https://developers.cloudflare.com/pages/functions/plugins/cloudflare-access/)
 - [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)
 - [Sesi dan log keluar Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/)
+- [Binding D1 untuk Pages Functions](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases)
+- [Arahan SQL dalam Cloudflare D1](https://developers.cloudflare.com/d1/sql-api/sql-statements/)

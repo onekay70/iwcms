@@ -68,8 +68,11 @@ function parseContent(j){
  return{};
 }
 function loadPosts(){try{const raw=localStorage.getItem('tg_posts_v1');if(raw!==null){const a=validPosts(JSON.parse(raw));if(a!==null){hasLocal=true;return a}}}catch(e){}return defaultPosts()}
-let POSTS=loadPosts();
-function savePosts(next=POSTS){try{localStorage.setItem('tg_posts_v1',JSON.stringify(next));hasLocal=true;POSTS=next;return true}catch(e){return false}}
+const usesHttp = /^https?:$/.test(location.protocol);
+let legacyPosts = loadPosts();
+let postSource = usesHttp ? 'loading' : 'legacy';
+let POSTS = usesHttp ? [] : legacyPosts;
+function savePosts(next=POSTS){try{localStorage.setItem('tg_posts_v1',JSON.stringify(next));hasLocal=true;legacyPosts=next;POSTS=next;return true}catch(e){return false}}
 const byDate=(a,b)=>b.date.localeCompare(a.date)||b.id-a.id;
 function caseNo(){const s=[...POSTS].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id),m={};s.forEach((p,i)=>m[p.id]=i+1);return m}
 let shelfCategory = '', archiveCategory = '';
@@ -950,12 +953,16 @@ function editForm(e){const p=e==='new'?{title:'',date:new Date().toISOString().s
  return`<h3>${e==='new'?'Post baharu':'Edit post'}</h3><div class="fld"><label>Tajuk</label><input id="ftitle" value="${esc(p.title)}"></div><div class="fld"><label>Tarikh</label><input id="fdate" type="date" value="${esc(p.date)}"></div><div class="fld"><label>Tag</label><select id="ftag">${[...new Set([...TAGS,p.tag])].map(t=>`<option ${t===p.tag?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="fld"><label>Gambar (a, b, c atau URL; kosongkan jika tiada)</label><input id="fimg" value="${esc(p.img||'')}"></div><div class="fld"><label>Kandungan (guna "## Tajuk kecil", dan baris kosong antara perenggan)</label><textarea id="ftext">${esc(p.text)}</textarea></div><div class="bar"><button class="dbtn pri" data-act="save" data-id="${e}">Simpan</button><button class="dbtn" data-act="cancel">Batal</button></div><p class="note">Rak buku memaparkan ${SLOTS} post terbaru secara automatik. Post yang lebih lama masuk ke arkib.</p>`}
 function dashTab(t,edit=null){curTab=t;document.querySelectorAll('#dash nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const m=caseNo(),shelfIds=new Set(computeShelf().map(p=>p.id)),sorted=[...POSTS].sort(byDate);let h='';
  const rows=(L)=>L.map(p=>`<tr><td>#${m[p.id]}</td><td>${esc(p.title)}</td><td>${fmtD(p.date)}</td><td>${esc(p.tag)}</td><td><span class="badge ${shelfIds.has(p.id)?'rak':''}">${shelfIds.has(p.id)?'Rak':'Arkib'}</span></td><td><button data-act="edit" data-id="${p.id}">Edit</button> <button class="dng" data-act="del" data-id="${p.id}">Padam</button></td></tr>`).join('');
- if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${SETTINGS.ss?`aktif selepas ${SETTINGS.idle}s`:'dimatikan'}</li></ul><p class="note">Data post disimpan dalam pelayar ini (localStorage). Untuk terbit untuk semua pelawat, eksport <b>content.json</b> (tab Tetapan) atau sambungkan ke CMS/pelayan.</p>`;
+ if(postSource!=='legacy'&&(t==='posts'||t==='arch'))h=postSource==='loading'
+  ? '<p>Memuatkan sumber post…</p>'
+  : '<p>Post kini diurus dalam Command Center. Klik cawan kopi untuk log masuk.</p>';
+ else if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${SETTINGS.ss?`aktif selepas ${SETTINGS.idle}s`:'dimatikan'}</li></ul><p class="note">${postSource==='d1'?'Paparan ini mengira post yang telah diterbitkan. Urus post dalam Command Center.':'Eksport content.json dalam tab Tetapan untuk membuat salinan post setempat.'}</p>`;
  else if(t==='posts'){if(edit!==null)h=editForm(edit);else h=`<h3>Post (${POSTS.length})</h3><div class="bar"><button class="dbtn pri" data-act="new">+ Post baharu</button></div><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted)}</table><p class="note">Rak buku = ${SLOTS} post terbaru (automatik). Selebihnya masuk arkib.</p>`}
  else if(t==='arch')h=`<h3>Arkib (${POSTS.length-shelfIds.size} fail)</h3><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted.filter(p=>!shelfIds.has(p.id)))}</table><p class="note"><button class="dbtn" data-act="openarch">Buka kotak arkib</button></p>`;
- else h=`<h3>Tetapan</h3><div class="card2"><h3>💤 Screensaver monitor</h3><div class="fld chk"><label><input type="checkbox" id="sson" ${SETTINGS.ss?'checked':''}> Aktifkan screensaver apabila tiada aktiviti</label></div><div class="fld"><label>Masa tunggu sebelum screensaver (saat)</label><input id="ssidle" type="number" min="3" max="3600" value="${SETTINGS.idle}"></div><div class="fld"><label>Jenis</label><select id="sstype"><option value="stars" ${SETTINGS.type==='stars'?'selected':''}>Angkasa bintang + logo</option><option value="logo" ${SETTINGS.type==='logo'?'selected':''}>Logo melantun</option><option value="clock" ${SETTINGS.type==='clock'?'selected':''}>Jam digital</option></select></div><div class="bar"><button class="dbtn pri" data-act="saveset">Simpan</button><button class="dbtn" data-act="prevss">Pratonton</button></div></div><div class="card2"><h3>📦 Kandungan</h3><div class="bar"><button class="dbtn pri" data-act="export">⬇ Eksport content.json</button><button class="dbtn" data-act="import">⬆ Import content.json</button><button class="dbtn dng" data-act="reset">Reset ke contoh</button></div><p class="note">Eksport menghasilkan <b>content.json</b> (post + tetapan). Letakkan di sebelah halaman ini di hosting; ia dimuatkan apabila halaman dibuka melalui http(s) dan tiada draf tempatan. Untuk edit dari mana-mana peranti, perlukan pelayan/CMS dan pengesahan sebelah pelayan.</p></div>`;
+ else h=`<h3>Tetapan</h3><div class="card2"><h3>💤 Screensaver monitor</h3><div class="fld chk"><label><input type="checkbox" id="sson" ${SETTINGS.ss?'checked':''}> Aktifkan screensaver apabila tiada aktiviti</label></div><div class="fld"><label>Masa tunggu sebelum screensaver (saat)</label><input id="ssidle" type="number" min="3" max="3600" value="${SETTINGS.idle}"></div><div class="fld"><label>Jenis</label><select id="sstype"><option value="stars" ${SETTINGS.type==='stars'?'selected':''}>Angkasa bintang + logo</option><option value="logo" ${SETTINGS.type==='logo'?'selected':''}>Logo melantun</option><option value="clock" ${SETTINGS.type==='clock'?'selected':''}>Jam digital</option></select></div><div class="bar"><button class="dbtn pri" data-act="saveset">Simpan</button><button class="dbtn" data-act="prevss">Pratonton</button></div></div><div class="card2"><h3>📦 Kandungan</h3><div class="bar"><button class="dbtn pri" data-act="export">⬇ Eksport content.json</button>${postSource==='legacy'?'<button class="dbtn" data-act="import">⬆ Import content.json</button><button class="dbtn dng" data-act="reset">Reset ke contoh</button>':''}</div><p class="note">${postSource==='d1'?'Eksport ini mengandungi salinan post lama dalam pelayar dan tetapan setempat.':'Eksport menghasilkan content.json yang mengandungi post setempat dan tetapan.'}</p></div>`;
  $('#dmain').innerHTML=h}
 $('#dmain').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(postSource!=='legacy'&&['new','edit','del','save','import','reset'].includes(a))return;
  if(a==='new')dashTab('posts','new');
  else if(a==='edit')dashTab(curTab==='arch'?'posts':curTab,+id);
  else if(a==='cancel')dashTab('posts');
@@ -973,7 +980,7 @@ $('#dmain').addEventListener('click',e=>{const b=e.target.closest('[data-act]');
  }
  else if(a==='saveset'){const prev={...SETTINGS};Object.assign(SETTINGS,cleanSettings({ss:$('#sson').checked,idle:$('#ssidle').value,type:$('#sstype').value}));if(!saveSettings()){SETTINGS=prev;toast('Gagal menyimpan tetapan. Semak storan pelayar.');return}dashTab('set');toast(`Disimpan. Screensaver ${SETTINGS.ss?'aktif selepas '+SETTINGS.idle+'s':'dimatikan'}`)}
  else if(a==='prevss'){Object.assign(SETTINGS,cleanSettings({ss:true,idle:$('#ssidle').value,type:$('#sstype').value}));closeCC();setTimeout(()=>{lastAct=Date.now();startSS()},700)}
- else if(a==='export'){const bl=new Blob([JSON.stringify({posts:POSTS,settings:SETTINGS},null,2)],{type:'application/json'}),url=URL.createObjectURL(bl),l=document.createElement('a');l.href=url;l.download='content.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('content.json dieksport')}
+ else if(a==='export'){const bl=new Blob([JSON.stringify({posts:legacyPosts,settings:SETTINGS},null,2)],{type:'application/json'}),url=URL.createObjectURL(bl),l=document.createElement('a');l.href=url;l.download='content.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('content.json dieksport')}
  else if(a==='import')$('#fimport').click();
  else if(a==='reset'){if(confirm('Reset semua post kepada contoh?')){if(!savePosts(defaultPosts())){toast('Gagal menyimpan. Storan pelayar mungkin penuh atau disekat.');return}refreshAll();dashTab('set');toast('Dikembalikan kepada contoh')}}
  else if(a==='openarch'){closeCC();setTimeout(openBox,650)}});
@@ -983,13 +990,38 @@ $('#fimport').addEventListener('change',e=>{
  f.text().then(t=>{
   const c=parseContent(JSON.parse(t));
   if(c.posts===null||c.posts===undefined){toast('Fail tidak sah: semak struktur, tarikh, ID dan had kandungan');return}
+  if(postSource!=='legacy')return;
   if(!savePosts(c.posts)){toast('Gagal menyimpan import. Semak ruang storan pelayar.');return}
   if(c.settings){const prev={...SETTINGS};Object.assign(SETTINGS,c.settings);if(!saveSettings()){SETTINGS=prev;toast('Post diimport tetapi tetapan gagal disimpan.');}}
   refreshAll();dashTab('posts');toast(`${c.posts.length} post diimport`)
  }).catch(()=>toast('Fail tidak sah atau rosak')).finally(()=>e.target.value='');
 });
 document.querySelectorAll('#dash nav button').forEach(b=>b.onclick=()=>dashTab(b.dataset.t));
-if(/^https?:$/.test(location.protocol)&&(!hasLocal||!hasLocalSet)){fetch('content.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const c=parseContent(j);if(c.posts&&!hasLocal){POSTS=c.posts;refreshAll()}if(c.settings&&!hasLocalSet)Object.assign(SETTINGS,c.settings)}).catch(()=>{})}
+async function loadRoomContent(){
+ const legacyContent = fetch('content.json',{cache:'no-store'})
+  .then(response=>response.ok?response.json():null).then(parseContent).catch(()=>({}));
+ let publicPosts = [];
+ try {
+  const response = await fetch('/api/posts',{cache:'no-store'});
+  if (response.status === 404 || (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))) {
+   postSource = 'legacy';
+  } else {
+   const data = await response.json();
+   if(response.ok && data.source==='legacy')postSource='legacy';
+   else if(response.ok && data.source==='d1')publicPosts=validPosts(data.posts)??[];
+  }
+ } catch {
+  // An unavailable API must not expose a local draft or an old static export.
+ }
+ if(postSource==='loading')postSource='d1';
+ const legacy = await legacyContent;
+ if(legacy.posts&&!hasLocal)legacyPosts=legacy.posts;
+ if(legacy.settings&&!hasLocalSet)Object.assign(SETTINGS,legacy.settings);
+ POSTS=postSource==='legacy'?legacyPosts:publicPosts;
+ refreshAll();
+ if(ov==='cc' && $('#dash').classList.contains('show'))dashTab(curTab);
+}
+if(usesHttp)loadRoomContent();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
  if(ov==='book'&&!bk_busy&&!guestDialog.open&&!e.target?.closest?.('input,textarea,select')){

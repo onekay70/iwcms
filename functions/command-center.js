@@ -1,9 +1,10 @@
 import cloudflareAccess from '@cloudflare/pages-plugin-cloudflare-access';
+import {escapeHtml, postEditor} from '../server/post-editor.js';
 
 const privateHeaders = {
  'Cache-Control': 'private, no-store',
  'Content-Type': 'text/html; charset=utf-8',
- 'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+ 'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
  'Referrer-Policy': 'no-referrer',
  'X-Content-Type-Options': 'nosniff',
 };
@@ -12,16 +13,10 @@ function denied(request, status, message) {
  return new Response(request.method === 'HEAD' ? null : message, {status, headers: privateHeaders});
 }
 
-function escapeHtml(value) {
- return value.replace(/[&<>"']/g, character => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
- })[character]);
-}
-
 export const onRequest = [
  async function verifyAccess(context) {
-  if (context.request.method !== 'GET' && context.request.method !== 'HEAD') {
-   return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD', 'Cache-Control': 'no-store'}});
+  if (!['GET', 'HEAD', 'POST'].includes(context.request.method)) {
+   return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD, POST', 'Cache-Control': 'no-store'}});
   }
   const {ACCESS_TEAM_DOMAIN, ACCESS_AUD, CC_OWNER_EMAIL} = context.env;
   if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(ACCESS_TEAM_DOMAIN ?? '') ||
@@ -39,7 +34,8 @@ export const onRequest = [
    return denied(context.request, 401, 'Pengesahan sesi tidak dapat disemak.');
   }
  },
- function showCommandCenter({data, env, request}) {
+ async function showCommandCenter(context) {
+  const {data, env, request} = context;
   const claims = data.cloudflareAccess?.JWT.payload;
   const now = Math.floor(Date.now() / 1000);
   if (claims?.iss !== env.ACCESS_TEAM_DOMAIN || claims.type !== 'app' ||
@@ -51,6 +47,11 @@ export const onRequest = [
   if (typeof identity !== 'string' || identity.toLowerCase() !== env.CC_OWNER_EMAIL.trim().toLowerCase()) {
    return denied(request, 403, 'Akses tidak dibenarkan.');
   }
+  if (request.method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) {
+   return denied(request, 403, 'Asal permintaan tidak dibenarkan.');
+  }
+  const result = await postEditor(context);
+  if (result instanceof Response) return result;
   const html = `<!doctype html>
 <html lang="ms">
 <head>
@@ -68,9 +69,10 @@ export const onRequest = [
    <a href="/">Kembali ke bilik</a>
    <a href="/cdn-cgi/access/logout">Log keluar</a>
   </nav>
+ ${result.body}
  </main>
 </body>
 </html>`;
-  return new Response(request.method === 'HEAD' ? null : html, {headers: privateHeaders});
+  return new Response(request.method === 'HEAD' ? null : html, {status: result.status ?? 200, headers: privateHeaders});
  },
 ];
