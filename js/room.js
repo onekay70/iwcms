@@ -133,11 +133,64 @@ function projectMonitor(width,height,stageWidth,stageHeight){
  return {xScale:frameWidth/(stageWidth*bezel.width),yScale:frameHeight/(stageHeight*bezel.height)};
 }
 
+const roomFraming = $('#room-framing');
+const roomViews = {left: 0, center: .52, right: 1};
+let roomView = 'center';
+
+function frameRoom(width, height, stageWidth, stageHeight) {
+ const narrow = width / height <= 1.5;
+ const close = narrow && roomView !== 'overview';
+ document.body.classList.toggle('room-narrow', narrow);
+ document.body.classList.toggle('room-framed', close);
+ if (!close) {
+  // The SVG uses the original coordinates for its hotspots and extends to y=965.
+  const fullRoomHeight = stageHeight * 965 / 790;
+  const top = narrow ? 94 : 52;
+  const availableHeight = height - top - 48;
+  const scale = Math.min(width / stageWidth, Math.max(1, availableHeight) / fullRoomHeight);
+  const x = (stageWidth - stageWidth * scale) / 2;
+  const y = top + (availableHeight - fullRoomHeight * scale) / 2 - (height - stageHeight) / 2;
+  stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  return;
+ }
+ // Bring the objects forward while keeping the original scene proportions.
+ const top = 78;
+ const scale = Math.max(width / stageWidth, (height - top + 15) / stageHeight);
+ const overflow = stageWidth * scale - width;
+ const x = -(width - stageWidth) / 2 - overflow * roomViews[roomView];
+ const y = top - (height - stageHeight) / 2;
+ stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+}
+
+function selectRoomView(next) {
+ roomView = next;
+ for (const button of roomFraming.querySelectorAll('button')) {
+  button.setAttribute('aria-pressed', String(button.dataset.roomView === next));
+ }
+ cam(null);
+}
+
+roomFraming.addEventListener('click', event => {
+ const button = event.target.closest('button[data-room-view]');
+ if (button && !mode && !ov) selectRoomView(button.dataset.roomView);
+});
+
+stage.addEventListener('focusin', event => {
+ if (mode || ov || !document.body.classList.contains('room-framed') || !event.target.matches(':focus-visible')) return;
+ const bounds = event.target.getBoundingClientRect();
+ const targetX = (bounds.left + bounds.right) / 2;
+ if (targetX >= 12 && targetX <= view.clientWidth - 12) return;
+ const roomBounds = stage.getBoundingClientRect();
+ const relativeX = (targetX - roomBounds.left) / roomBounds.width;
+ selectRoomView(relativeX < .32 ? 'left' : relativeX > .70 ? 'right' : 'center');
+});
+
 function cam(m,instant){
  const W=stage.clientWidth,H=stage.clientHeight;
  const vw=view.clientWidth||innerWidth,vh=view.clientHeight||innerHeight;
  stage.style.transition=instant?'none':'';
- if(!m){stage.style.transform='';fitDesktop();return}
+ if(!m){frameRoom(vw,vh,W,H);fitDesktop();return}
+ document.body.classList.remove('room-framed');
  const bx=(vw-W)/2,by=(vh-H)/2;
  if(m==='screen'){
   const {xScale,yScale}=projectMonitor(vw,vh,W,H);
@@ -232,7 +285,7 @@ function closeShelf(){setMode(null);cam(null);$('#back').style.display='none';se
 function openBox(){if((mode&&mode!=='shelf')||ov)return;setMode('box');cam('box');$('#back').style.display='block';renderStack();$('#adet').innerHTML='<div class="ahint">📂 Pilih satu fail di sebelah kiri untuk dibuka</div>';ai=-1;setHint();setTimeout(()=>{if(mode==='box'){$('#arch').classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#arch').classList.add('in')))}},1000)}
 function closeBox(){$('#arch').classList.remove('in');setTimeout(()=>$('#arch').classList.remove('show'),600);setMode(null);setTimeout(()=>{if(!mode)cam(null)},350);$('#back').style.display='none';setHint()}
 function goBack(){if(mode==='window')closeWin();else if(mode==='box')closeBox();else if(mode==='shelf')closeShelf();else if(mode==='guestbook')closeGuestCamera();else zoom(false)}
-addEventListener('resize',()=>{cam(mode,true);if(ov==='book')sizeBook()});fitDesktop();
+addEventListener('resize',()=>{cam(mode,true);if(ov==='book')sizeBook()});cam(null,true);
 $('#winhit').addEventListener('click',openWin);$('#fbox').addEventListener('click',openBox);$('#shelfhit').addEventListener('click',openShelf);
 function enterMonitor(){
  if(mode||ov)return;

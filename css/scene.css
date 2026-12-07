@@ -13,9 +13,6 @@ body.night { background: var(--night-wall); }
 #stage { width: min(100vw, calc(100dvh * 1400 / 790)); }
 #room-art { overflow: visible; }
 
-@media (max-aspect-ratio: 17/10) {
- .portrait-fade { mask: url("#scene-bottom-mask"); }
-}
 
 #winhit, #mughit { outline: none; cursor: pointer; }
 #winhit { cursor: zoom-in; }
@@ -165,4 +162,40 @@ body.night { background: var(--night-wall); }
 }
 @media (prefers-reduced-motion: reduce) {
  .room-breeze #floor-plant-foliage, .room-breeze .window-curtain { animation: none; }
+}
+
+#room-framing {
+ display: none;
+ position: fixed;
+ z-index: 94;
+ top: 52px;
+ left: 50%;
+ transform: translateX(-50%);
+ gap: 2px;
+ padding: 3px;
+ border: 1px solid var(--line);
+ border-radius: 999px;
+ background: var(--chrome);
+ box-shadow: 0 3px 14px #090a1370;
+ white-space: nowrap;
+}
+.room-narrow:not(.zm) #room-framing { display: flex; }
+#room-framing button {
+ padding: 5px 10px;
+ border-radius: 999px;
+ border: 1px solid transparent;
+ background: transparent;
+ color: var(--paper);
+ font-size: 12px;
+ cursor: pointer;
+}
+#room-framing button:hover,
+#room-framing button[aria-pressed="true"] {
+ background: #e6c3a030;
+ border-color: var(--line);
+}
+#room-framing button:focus-visible { outline: 2px solid #efc88e; }
+
+@media (prefers-reduced-motion: reduce) {
+ #stage { transition: none; }
 }
