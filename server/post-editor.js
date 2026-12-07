@@ -76,14 +76,28 @@ function listing(posts, message, error, active = true) {
   ${active ? '' : notice('Paparan awam masih menggunakan sumber lama. Aktifkan POSTS_SOURCE=d1 selepas selesai menyemak post.')}
   ${notice(message)}${notice(error, true)}
   ${rows ? `<ul class="posts">${rows}</ul>` : '<p>Belum ada post dalam D1.</p>'}
-  <details${error ? ' open' : ''}>
-   <summary>Import content.json</summary>
-   <p>Post baharu diimport sebagai draf secara lalai. Pilih Diterbitkan hanya jika semua kandungan dalam fail memang untuk umum. ID yang sudah pernah diimport akan dilangkau.</p>
-   <form class="editor" method="post" action="${PATH}" enctype="multipart/form-data">
-    <label>Fail JSON <small>(maksimum 5 MB)</small><input type="file" name="file" accept=".json,application/json" required></label>
-    <label>Status post diimport<select name="status"><option value="draft">Draf</option><option value="published">Diterbitkan</option></select></label>
-    <div><button name="action" value="import">Import post</button></div>
-   </form>
+  <details class="import-panel"${error ? ' open' : ''}>
+   <summary>Import post daripada JSON</summary>
+   <div class="import-content">
+    <form class="editor import-form" method="post" action="${PATH}" enctype="multipart/form-data">
+     <div class="import-fields">
+      <label for="import-file">
+       <span>Fail JSON <small>· Maksimum 5 MB</small></span>
+       <input id="import-file" type="file" name="file" accept=".json,application/json" required>
+      </label>
+      <label for="import-status">
+       Status selepas import
+       <select id="import-status" name="status" aria-describedby="import-guide">
+        <option value="draft">Draf</option><option value="published">Diterbitkan</option>
+       </select>
+      </label>
+     </div>
+     <p id="import-guide" class="import-guide">Pilih Diterbitkan hanya untuk fail yang mengandungi post awam. ID yang sudah diimport akan dilangkau.</p>
+     <div class="import-actions">
+      <button class="primary" type="submit" name="action" value="import">Import post</button>
+     </div>
+    </form>
+   </div>
   </details>
  </section>`;
 }

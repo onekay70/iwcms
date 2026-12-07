@@ -5,8 +5,10 @@ const privateHeaders = {
  'Cache-Control': 'private, no-store',
  'Content-Type': 'text/html; charset=utf-8',
  'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
- 'Referrer-Policy': 'no-referrer',
+ // Native form POSTs need their same-origin Origin header for the check below.
+ 'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
+ 'X-Trugate-Build': 'v33',
 };
 
 function denied(request, status, message) {
@@ -57,14 +59,15 @@ export const onRequest = [
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="same-origin">
  <title>Command Center · Trugate.net</title>
- <link rel="stylesheet" href="/css/command-center.css">
+ <link rel="stylesheet" href="/css/command-center-v32.css">
 </head>
 <body>
  <main>
   <p class="site">Trugate.net</p>
   <h1>Command Center</h1>
-  <p>Sesi disahkan untuk <strong>${escapeHtml(identity)}</strong>.</p>
+  <p>Sesi disahkan untuk <strong><!--email_off-->${escapeHtml(identity)}<!--/email_off--></strong>.</p>
   <nav aria-label="Tindakan sesi">
    <a href="/">Kembali ke bilik</a>
    <a href="/cdn-cgi/access/logout">Log keluar</a>
