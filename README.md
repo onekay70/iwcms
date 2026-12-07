@@ -9,7 +9,7 @@
 | Monitor | Buka desktop maya, menu aplikasi, carian, kalendar dan **Projects**. Tekan simbol ⏻ pada bezel atau `Esc` untuk kembali ke bilik. |
 | Rak buku dan kotak arkib | Pilih post pada tulang buku. Tapis mengikut kategori atau buka arkib untuk post yang lebih lama. |
 | Cawan kopi | Buka Command Center dan log masuk melalui Cloudflare Access. |
-| Buku nota di atas meja | Selak buku tetamu, hantar catatan atau buka halaman Hubungi. Alamat hubungan ialah `hello@trugate.net`. |
+| Buku nota di atas meja | Selak buku tetamu, hantar catatan atau buka halaman **Hubungi** untuk melihat alamat emel. |
 | Papan kekunci | Buka **Alatan Web**, termasuk pengekod dan penyahkod URL serta Penjana CSS. |
 | Tingkap | Laras bukaan untuk mengubah kelantangan bunyi luar. Pilih **Teroka pautan** untuk melihat atau menyimpan rujukan. |
 | Pokok kecil atau **Sudut Peribadi** | Urus Koleksi dan Wishlist pada pelayar semasa. |
@@ -147,7 +147,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 
 ## Semakan produksi
 
-1. Buka [i.trugate.net](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
+1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
 2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` versi ini memulangkan `X-Trugate-Build: v43`. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
