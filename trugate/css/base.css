@@ -28,16 +28,47 @@ body.night,body.night html{background:#3e4768}
 #screen.on #ui{opacity:1}#screen.off #ui{opacity:0}
 #ss{position:absolute;inset:0;z-index:40;opacity:0;pointer-events:none;transition:opacity .7s;background:#02040c}#ss.show{opacity:1}#ss canvas{width:100%;height:100%;display:block}
 #glare{position:absolute;inset:0;pointer-events:none;z-index:45;background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 35%)}
-#boot{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:#e5f0ff;z-index:50;transition:opacity .6s}
-.brand{font-size:44px;font-weight:300;letter-spacing:4px}.brand b{font-weight:700;color:#38bdf8}
+#boot {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  padding: 8px 10px;
+  background: #000;
+  color: #e5f0ff;
+  text-align: center;
+  z-index: 50;
+  transition: opacity .6s;
+}
+#boot .brand {
+  font-size: 32px;
+  font-size: min(32px, 17cqh, 11cqw);
+  line-height: 1.1;
+  font-weight: 300;
+  letter-spacing: .065em;
+}
+#boot .brand b { font-weight: 700; color: #38bdf8; }
 #boot .boot-logo {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  width: min(60px, 32cqh, 42cqw);
+  height: auto;
   flex: none;
   opacity: 1;
   filter: drop-shadow(0 0 9px rgba(103, 232, 249, .45));
-  animation: boot-glow 1.6s ease-in-out infinite;
+  animation: boot-glow 1.6s ease-in-out infinite, boot-spin 3.2s linear infinite;
+}
+#boot small {
+  font-size: 13px;
+  font-size: min(13px, 8cqh, 5cqw);
+  line-height: 1.2;
+  color: #8aa;
 }
 @keyframes boot-glow {
   0%, 100% {
@@ -49,10 +80,10 @@ body.night,body.night html{background:#3e4768}
     filter: drop-shadow(0 0 2px rgba(103, 232, 249, .14));
   }
 }
+@keyframes boot-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {
   #boot .boot-logo { animation: none; }
 }
-#boot small{font-size:15px;color:#8aa}
 #desk{position:absolute;inset:0;background:radial-gradient(800px 480px at 25% 15%,#1e6fb8,transparent),radial-gradient(700px 500px at 85% 95%,#6d28d9,transparent),linear-gradient(150deg,#06162f,#12306a)}
 .wm{position:absolute;right:30px;bottom:70px;text-align:right;color:rgba(255,255,255,.85);font-size:34px;font-weight:300;letter-spacing:3px;pointer-events:none}.wm b{font-weight:700;color:#7dd3fc}.wm small{display:block;font-size:12px;letter-spacing:2px;opacity:.7}
 .icons{position:absolute;top:14px;left:14px;display:grid;gap:10px}
