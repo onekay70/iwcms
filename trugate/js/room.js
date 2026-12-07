@@ -14,7 +14,6 @@ function cleanSettings(s){
  return o;
 }
 try{const raw=localStorage.getItem('tg_settings');if(raw){Object.assign(SETTINGS,cleanSettings(JSON.parse(raw)));hasLocalSet=true}}catch(e){}
-function saveSettings(){try{localStorage.setItem('tg_settings',JSON.stringify(SETTINGS));hasLocalSet=true;return true}catch(e){return false}}
 /* ====== EDIT: Galeri (letak src:'gambar.jpg' untuk gambar sebenar) ====== */
 const GT=['Senja di Bukit','Hutan Pagi','Laut Tenang','Kabus di Lembah','Padang Emas','Tasik Senja','Lorong Hijau','Pantai Sunyi','Gunung Biru','Kampung Pagi','Sawah Padi','Langit Petang'];
 const GALLERY=GT.map((t,i)=>({title:t,desc:`Contoh gambar ${i+1}. Letak URL pada "src" untuk gambar sebenar.`,art:'abc'[i%3],src:''}));
@@ -73,7 +72,6 @@ const usesHttp = /^https?:$/.test(location.protocol);
 let legacyPosts = loadPosts();
 let postSource = usesHttp ? 'loading' : 'legacy';
 let POSTS = usesHttp ? [] : legacyPosts;
-function savePosts(next=POSTS){try{localStorage.setItem('tg_posts_v1',JSON.stringify(next));hasLocal=true;legacyPosts=next;POSTS=next;return true}catch(e){return false}}
 const byDate=(a,b)=>b.date.localeCompare(a.date)||b.id-a.id;
 function caseNo(){const s=[...POSTS].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id),m={};s.forEach((p,i)=>m[p.id]=i+1);return m}
 let shelfCategory = '', archiveCategory = '';
@@ -911,25 +909,19 @@ $('#fbox').setAttribute('tabindex','0');
 $('#fbox').setAttribute('role','button');
 $('#fbox').setAttribute('aria-label','Buka kotak arkib');
 
-let curTab = 'ov', ccTimer, ccTrigger;
+let ccTimer, ccTrigger;
 
-function openCC(editor = false) {
+function openCC() {
  if (mode || ov) return;
  clearTimeout(ccTimer);
  ccTrigger = document.activeElement;
  ov = 'cc';
- const wrap = $('#ccwrap'), dash = $('#dash');
- wrap.classList.toggle('gone', editor);
- wrap.inert = editor;
- dash.classList.toggle('show', editor);
- dash.classList.toggle('in', editor);
- if (editor) dashTab(curTab);
  const cc = $('#cc');
  cc.classList.add('show');
  requestAnimationFrame(() => {
   if (ov !== 'cc') return;
   cc.classList.add('in');
-  $(editor ? '#dash nav button.on' : '#cc-sign-in').focus();
+  $('#cc-sign-in').focus();
  });
  setHint();
 }
@@ -946,9 +938,7 @@ function closeCC() {
 }
 
 $('#ccx').onclick = closeCC;
-$('#logout').onclick = closeCC;
 $('#mughit').addEventListener('click', () => openCC());
-$('#open-local-editor').addEventListener('click', () => openCC(true));
 $('#cclogin').addEventListener('submit', event => {
  event.preventDefault();
  if (location.protocol === 'file:' || event.currentTarget.dataset.accessReady !== 'true') {
@@ -959,55 +949,6 @@ $('#cclogin').addEventListener('submit', event => {
 });
 
 function toast(t){hint.textContent=t;setTimeout(setHint,2400)}
-function editForm(e){const p=e==='new'?{title:'',date:new Date().toISOString().slice(0,10),tag:'Panduan',img:'',text:''}:POSTS.find(x=>x.id===e);if(!p)return'<p>Tidak dijumpai.</p>';
- return`<h3>${e==='new'?'Post baharu':'Edit post'}</h3><div class="fld"><label>Tajuk</label><input id="ftitle" value="${esc(p.title)}"></div><div class="fld"><label>Tarikh</label><input id="fdate" type="date" value="${esc(p.date)}"></div><div class="fld"><label>Tag</label><select id="ftag">${[...new Set([...TAGS,p.tag])].map(t=>`<option ${t===p.tag?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="fld"><label>Gambar (a, b, c atau URL; kosongkan jika tiada)</label><input id="fimg" value="${esc(p.img||'')}"></div><div class="fld"><label>Kandungan (guna "## Tajuk kecil", dan baris kosong antara perenggan)</label><textarea id="ftext">${esc(p.text)}</textarea></div><div class="bar"><button class="dbtn pri" data-act="save" data-id="${e}">Simpan</button><button class="dbtn" data-act="cancel">Batal</button></div><p class="note">Rak buku memaparkan ${SLOTS} post terbaru secara automatik. Post yang lebih lama masuk ke arkib.</p>`}
-function dashTab(t,edit=null){curTab=t;document.querySelectorAll('#dash nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const m=caseNo(),shelfIds=new Set(computeShelf().map(p=>p.id)),sorted=[...POSTS].sort(byDate);let h='';
- const rows=(L)=>L.map(p=>`<tr><td>#${m[p.id]}</td><td>${esc(p.title)}</td><td>${fmtD(p.date)}</td><td>${esc(p.tag)}</td><td><span class="badge ${shelfIds.has(p.id)?'rak':''}">${shelfIds.has(p.id)?'Rak':'Arkib'}</span></td><td><button data-act="edit" data-id="${p.id}">Edit</button> <button class="dng" data-act="del" data-id="${p.id}">Padam</button></td></tr>`).join('');
- if(postSource!=='legacy'&&(t==='posts'||t==='arch'))h=postSource==='loading'
-  ? '<p>Memuatkan sumber post…</p>'
-  : '<p>Post kini diurus dalam Command Center. Klik cawan kopi untuk log masuk.</p>';
- else if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${(siteSettings??SETTINGS).ss?`aktif selepas ${(siteSettings??SETTINGS).idle}s`:'dimatikan'}</li></ul><p class="note">${postSource==='d1'?'Paparan ini mengira post yang telah diterbitkan. Urus post dalam Command Center.':'Eksport content.json dalam tab Tetapan untuk membuat salinan post setempat.'}</p>`;
- else if(t==='posts'){if(edit!==null)h=editForm(edit);else h=`<h3>Post (${POSTS.length})</h3><div class="bar"><button class="dbtn pri" data-act="new">+ Post baharu</button></div><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted)}</table><p class="note">Rak buku = ${SLOTS} post terbaru (automatik). Selebihnya masuk arkib.</p>`}
- else if(t==='arch')h=`<h3>Arkib (${POSTS.length-shelfIds.size} fail)</h3><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted.filter(p=>!shelfIds.has(p.id)))}</table><p class="note"><button class="dbtn" data-act="openarch">Buka kotak arkib</button></p>`;
- else h=`<h3>Tetapan</h3>${siteSettings?'<p class="note">Screensaver kini diurus dalam Command Center → Tetapan Laman.</p>':`<div class="card2"><h3>💤 Screensaver monitor</h3><div class="fld chk"><label><input type="checkbox" id="sson" ${SETTINGS.ss?'checked':''}> Aktifkan screensaver apabila tiada aktiviti</label></div><div class="fld"><label>Masa tunggu sebelum screensaver (saat)</label><input id="ssidle" type="number" min="3" max="3600" value="${SETTINGS.idle}"></div><div class="fld"><label>Jenis</label><select id="sstype"><option value="stars" ${SETTINGS.type==='stars'?'selected':''}>Angkasa bintang + logo</option><option value="logo" ${SETTINGS.type==='logo'?'selected':''}>Logo melantun</option><option value="clock" ${SETTINGS.type==='clock'?'selected':''}>Jam digital</option></select></div><div class="bar"><button class="dbtn pri" data-act="saveset">Simpan</button><button class="dbtn" data-act="prevss">Pratonton</button></div></div>`}<div class="card2"><h3>📦 Kandungan</h3><div class="bar"><button class="dbtn pri" data-act="export">⬇ Eksport content.json</button>${postSource==='legacy'?'<button class="dbtn" data-act="import">⬆ Import content.json</button><button class="dbtn dng" data-act="reset">Reset ke contoh</button>':''}</div><p class="note">${postSource==='d1'?'Eksport ini mengandungi salinan post lama dalam pelayar dan tetapan setempat.':'Eksport menghasilkan content.json yang mengandungi post setempat dan tetapan.'}</p></div>`;
- $('#dmain').innerHTML=h}
-$('#dmain').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
- if(postSource!=='legacy'&&['new','edit','del','save','import','reset'].includes(a))return;
- if(siteSettings&&(a==='saveset'||a==='prevss'))return;
- if(a==='new')dashTab('posts','new');
- else if(a==='edit')dashTab(curTab==='arch'?'posts':curTab,+id);
- else if(a==='cancel')dashTab('posts');
- else if(a==='del'){const p=POSTS.find(x=>x.id===+id);if(p&&confirm(`Padam "${p.title}"?`)){const next=POSTS.filter(x=>x.id!==+id);if(!savePosts(next)){toast('Gagal menyimpan. Storan pelayar mungkin penuh atau disekat.');return}refreshAll();dashTab(curTab);toast('Post dipadam')}}
- else if(a==='save'){
-  const title=$('#ftitle').value.trim(),date=$('#fdate').value,tag=$('#ftag').value,img=$('#fimg').value.trim(),text=$('#ftext').value;
-  if(!title||!date){toast('Tajuk dan tarikh diperlukan');return}
-  const next=POSTS.map(p=>({...p}));
-  if(id==='new')next.push({id:Math.max(0,...POSTS.map(p=>p.id))+1,title,date,tag,img,text});
-  else{const index=next.findIndex(p=>p.id===+id);if(index<0){toast('Post tidak ditemui');return}next[index]={...next[index],title,date,tag,img,text}}
-  const checked=validPosts(next);
-  if(checked===null){toast('Maklumat tidak sah: semak tarikh, URL gambar dan panjang kandungan');return}
-  if(!savePosts(checked)){toast('Gagal menyimpan. Storan pelayar mungkin penuh atau disekat.');return}
-  refreshAll();dashTab('posts');toast('Disimpan. Rak buku & arkib dikemas kini')
- }
- else if(a==='saveset'){const prev={...SETTINGS};Object.assign(SETTINGS,cleanSettings({ss:$('#sson').checked,idle:$('#ssidle').value,type:$('#sstype').value}));if(!saveSettings()){SETTINGS=prev;toast('Gagal menyimpan tetapan. Semak storan pelayar.');return}dashTab('set');toast(`Disimpan. Screensaver ${SETTINGS.ss?'aktif selepas '+SETTINGS.idle+'s':'dimatikan'}`)}
- else if(a==='prevss'){Object.assign(SETTINGS,cleanSettings({ss:true,idle:$('#ssidle').value,type:$('#sstype').value}));closeCC();setTimeout(()=>{lastAct=Date.now();startSS()},700)}
- else if(a==='export'){const bl=new Blob([JSON.stringify({posts:legacyPosts,settings:SETTINGS},null,2)],{type:'application/json'}),url=URL.createObjectURL(bl),l=document.createElement('a');l.href=url;l.download='content.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('content.json dieksport')}
- else if(a==='import')$('#fimport').click();
- else if(a==='reset'){if(confirm('Reset semua post kepada contoh?')){if(!savePosts(defaultPosts())){toast('Gagal menyimpan. Storan pelayar mungkin penuh atau disekat.');return}refreshAll();dashTab('set');toast('Dikembalikan kepada contoh')}}
- else if(a==='openarch'){closeCC();setTimeout(openBox,650)}});
-$('#fimport').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- if(f.size>5*1024*1024){toast('Fail terlalu besar (maksimum 5 MB)');e.target.value='';return}
- f.text().then(t=>{
-  const c=parseContent(JSON.parse(t));
-  if(c.posts===null||c.posts===undefined){toast('Fail tidak sah: semak struktur, tarikh, ID dan had kandungan');return}
-  if(postSource!=='legacy')return;
-  if(!savePosts(c.posts)){toast('Gagal menyimpan import. Semak ruang storan pelayar.');return}
-  if(c.settings){const prev={...SETTINGS};Object.assign(SETTINGS,c.settings);if(!saveSettings()){SETTINGS=prev;toast('Post diimport tetapi tetapan gagal disimpan.');}}
-  refreshAll();dashTab('posts');toast(`${c.posts.length} post diimport`)
- }).catch(()=>toast('Fail tidak sah atau rosak')).finally(()=>e.target.value='');
-});
-document.querySelectorAll('#dash nav button').forEach(b=>b.onclick=()=>dashTab(b.dataset.t));
 async function loadRoomContent(){
  const legacyContent = fetch('content.json',{cache:'no-store'})
   .then(response=>response.ok?response.json():null).then(parseContent).catch(()=>({}));
@@ -1036,7 +977,6 @@ async function loadRoomContent(){
  if(legacy.settings&&!hasLocalSet)Object.assign(SETTINGS,legacy.settings);
  POSTS=postSource==='legacy'?legacyPosts:publicPosts;
  refreshAll();
- if(ov==='cc' && $('#dash').classList.contains('show'))dashTab(curTab);
 }
 if(usesHttp)loadRoomContent();
 addEventListener('keydown',e=>{

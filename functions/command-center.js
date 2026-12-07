@@ -9,7 +9,7 @@ const privateHeaders = {
  // Native form POSTs need their same-origin Origin header for the check below.
  'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
- 'X-Trugate-Build': 'v36',
+ 'X-Trugate-Build': 'v39',
 };
 
 function denied(request, status, message) {

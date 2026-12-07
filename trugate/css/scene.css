@@ -319,7 +319,7 @@ body:not(.zm) #stage {
 .pc-color { padding-top: 9px; border-top: 1px solid #b0c8e429; }
 #pc-rgb { width: 50px; height: 34px; padding: 2px; background: #111925; border: 1px solid #b0c8e441; border-radius: 7px; cursor: pointer; }
 
-#cclogin, #dash, #gal {
+#cclogin, #gal {
  backdrop-filter: blur(var(--glass-blur));
 }
 #headphonehit { cursor: pointer; outline: none; }

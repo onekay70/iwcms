@@ -1,5 +1,5 @@
 import {
- PostInputError, cleanPost, getOwnerPost, importLegacyPosts, listOwnerPosts, readPostForm, writePost,
+ PostInputError, cleanPost, getOwnerPost, importLegacyPosts, listOwnerPosts, readPostForm, unpublishPost, writePost,
 } from './posts.js';
 
 const PATH = '/command-center';
@@ -10,6 +10,7 @@ const DATE = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kuala_Lumpur', ye
 const messages = {
  draft: 'Draf disimpan.',
  published: 'Post diterbitkan.',
+ unpublished: 'Post ditarik balik ke draf dan disembunyikan daripada paparan awam.',
 };
 
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -62,11 +63,25 @@ function editor(post, error, conflict = false) {
     <a class="button" href="${PATH}">Kembali ke senarai</a>
    </div>
   </form>
+  ${post.status === 'published' && !conflict ? `<details>
+   <summary>Tarik balik ke draf</summary>
+   <p>Post akan disembunyikan daripada paparan awam. Perubahan yang belum disimpan dalam borang di atas tidak akan disertakan.</p>
+   <form method="post" action="${PATH}" enctype="multipart/form-data">
+    <input type="hidden" name="id" value="${escapeHtml(post.id)}">
+    <input type="hidden" name="revision" value="${escapeHtml(post.revision)}">
+    <button type="submit" name="action" value="unpublish">Sahkan tarik balik</button>
+   </form>
+  </details>` : ''}
  </section>`;
 }
 
-function listing(posts, message, error, active = true) {
- const rows = posts.map(post => `<li class="post-row">
+function listing(posts, message, error, active = true, filters = {}) {
+ const {query = '', status = ''} = filters;
+ const term = query.toLocaleLowerCase('ms-MY');
+ const matches = posts.filter(post => (!status || post.status === status) &&
+  (!term || post.title.toLocaleLowerCase('ms-MY').includes(term) ||
+   post.tag.toLocaleLowerCase('ms-MY').includes(term)));
+ const rows = matches.map(post => `<li class="post-row">
   <div><a href="${PATH}?edit=${post.id}">${escapeHtml(post.title)}</a>
   <small>${escapeHtml(post.date)} · ${escapeHtml(post.tag)}</small></div>
   <span class="badge ${post.status}">${post.status === 'published' ? 'Diterbitkan' : 'Draf'}</span>
@@ -75,7 +90,20 @@ function listing(posts, message, error, active = true) {
   <div class="section-head"><h2 id="posts-title">Pengurusan Post</h2><a class="button primary" href="${PATH}?new=1">Post baharu</a></div>
   ${active ? '' : notice('Paparan awam masih menggunakan sumber lama. Aktifkan POSTS_SOURCE=d1 selepas selesai menyemak post.')}
   ${notice(message)}${notice(error, true)}
-  ${rows ? `<ul class="posts">${rows}</ul>` : '<p>Belum ada post dalam D1.</p>'}
+  <form class="editor" method="get" action="${PATH}">
+   <div class="fields">
+    <label>Cari post<input name="q" type="search" maxlength="160" placeholder="Tajuk atau tag" value="${escapeHtml(query)}"></label>
+    <label>Status<select name="status">
+     <option value="">Semua</option>
+     <option value="draft"${status === 'draft' ? ' selected' : ''}>Draf</option>
+     <option value="published"${status === 'published' ? ' selected' : ''}>Diterbitkan</option>
+    </select></label>
+   </div>
+   <div class="actions"><button type="submit">Tapis</button>
+    ${query || status ? `<a class="button" href="${PATH}">Kosongkan penapis</a>` : ''}
+   </div>
+  </form>
+  ${rows ? `<ul class="posts">${rows}</ul>` : `<p>${posts.length ? 'Tiada post yang sepadan.' : 'Belum ada post dalam D1.'}</p>`}
   <details class="import-panel"${error ? ' open' : ''}>
    <summary>Import post daripada JSON</summary>
    <div class="import-content">
@@ -124,7 +152,10 @@ export async function postEditor({request, env}) {
    const message = code === 'import' ?
     `${Number(url.searchParams.get('added')) || 0} post diimport, ${Number(url.searchParams.get('skipped')) || 0} dilangkau.` :
     Object.hasOwn(messages, code) ? messages[code] : '';
-   return {body: listing(await listOwnerPosts(db), message, '', env.POSTS_SOURCE === 'd1')};
+   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 160);
+   const requestedStatus = url.searchParams.get('status');
+   const status = requestedStatus === 'draft' || requestedStatus === 'published' ? requestedStatus : '';
+   return {body: listing(await listOwnerPosts(db), message, '', env.POSTS_SOURCE === 'd1', {query, status})};
   }
   const form = await readPostForm(request);
   const action = form.get('action');
@@ -134,15 +165,23 @@ export async function postEditor({request, env}) {
    const {imported, skipped} = await importLegacyPosts(db, form.get('file'), status);
    return redirect({saved: 'import', added: imported, skipped});
   }
-  if (action !== 'draft' && action !== 'publish') throw new PostInputError('Tindakan tidak sah.');
+  if (!['draft', 'publish', 'unpublish'].includes(action)) throw new PostInputError('Tindakan tidak sah.');
   const entry = key => typeof form.get(key) === 'string' ? form.get(key) : '';
   const id = idOf(entry('id'));
   const revision = idOf(entry('revision'));
   if ((entry('id') && !id) || (id && !revision)) throw new PostInputError('ID atau versi post tidak sah.');
   const creationKey = entry('creationKey');
+  if (!id && action === 'unpublish') throw new PostInputError('ID post diperlukan untuk menarik balik post.');
   if (!id && !CREATION_KEY.test(creationKey)) throw new PostInputError('Borang post baharu tidak sah. Buka borang baharu.');
   const current = id ? await getOwnerPost(db, id) : null;
   if (id && !current) return {status: 404, body: notice('Post tidak ditemui.', true)};
+  if (action === 'unpublish') {
+   const changed = await unpublishPost(db, id, revision);
+   return changed ? redirect({saved: 'unpublished'}) : {
+    status: 409,
+    body: editor(current, 'Status atau versi post telah berubah. Muat semula editor sebelum meneruskan.', true),
+   };
+  }
   const submitted = {
    id, revision, creationKey, title: entry('title'), date: entry('date'), tag: entry('tag'),
    img: entry('img'), text: entry('text'), status: current?.status,

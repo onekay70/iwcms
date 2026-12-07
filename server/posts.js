@@ -90,6 +90,13 @@ export async function writePost(db, id, revision, post, action, creationKey) {
   RETURNING id, status`).bind(...values, status, id, revision, status).first();
 }
 
+export function unpublishPost(db, id, revision) {
+ return db.prepare(`UPDATE trugate_posts
+  SET status = 'draft', revision = revision + 1
+  WHERE id = ? AND revision = ? AND status = 'published'
+  RETURNING id`).bind(id, revision).first();
+}
+
 export async function importLegacyPosts(db, file, status) {
  if (!(file instanceof File) || !file.size || file.size > MAX_IMPORT_BYTES) {
   throw new PostInputError('Pilih fail JSON dengan saiz maksimum 5 MB.');
