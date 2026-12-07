@@ -22,12 +22,12 @@ const SLOTS=document.querySelectorAll('.slot').length;
 const PAL_BOOK=[['#7b2d3a','#a8485a'],['#1f4e5f','#3a7a8f'],['#b8862f','#e3b25a'],['#3f6b3a','#6a9d5f'],['#5b3a7a','#8a64a8'],['#a84a2a','#d27a50']];
 const TAGS=['Panduan','Berita','Tip','Kajian','Lain','Nota','Tutorial','Snippet'],FOLD=[['#e8cd8f','#d3ac62'],['#c9dbe6','#9fc4d8'],['#ecc7c7','#d8a3a3'],['#cfe0c0','#b6d3a0']];
 function defaultPosts(){
- const T=['Panduan Bermula','Tip & Trik Web','Berita Syarikat','Memperkenalkan trugate.net','Panduan SEO asas','Reka bentuk responsif','Menulis kandungan menarik','Tip kelajuan laman','Warna & tipografi','Keselamatan laman web','Belajar HTML & CSS','Mengurus projek web','Kajian kes: portfolio','Alat produktiviti','Ringkasan tahun lepas'];
+ const T=['Panduan Bermula','Tip & Trik Web','Berita Syarikat','Memperkenalkan iTrugate','Panduan SEO asas','Reka bentuk responsif','Menulis kandungan menarik','Tip kelajuan laman','Warna & tipografi','Keselamatan laman web','Belajar HTML & CSS','Mengurus projek web','Kajian kes: portfolio','Alat produktiviti','Ringkasan tahun lepas'];
  const titles=T.concat(T.slice(3,15).map(t=>t+' (Bahagian 2)'));
  const fixed=['2026-12-05','2026-12-02','2026-11-27','2026-11-20','2026-11-12','2026-11-03','2026-10-28','2026-10-20'];
- const spec={0:`## Selamat datang\n\nIni ialah halaman pertama post anda. Gantikan teks ini dengan kandungan sebenar daripada trugate.net.\n\n## Langkah pertama\n\nSetiap post boleh ada tajuk kecil, perenggan dan gambar. Buku di rak dijana secara automatik daripada teks ini.\n\n## Senarai semak\n\nSediakan akaun, pilih tema, tulis post pertama dan kongsi dengan rakan.\n\n## Penutup\n\nTerima kasih kerana membaca. Selak halaman seterusnya untuk post lain.`,
+ const spec={0:`## Selamat datang\n\nIni ialah halaman pertama post anda. Gantikan teks ini dengan kandungan sebenar daripada iTrugate.\n\n## Langkah pertama\n\nSetiap post boleh ada tajuk kecil, perenggan dan gambar. Buku di rak dijana secara automatik daripada teks ini.\n\n## Senarai semak\n\nSediakan akaun, pilih tema, tulis post pertama dan kongsi dengan rakan.\n\n## Penutup\n\nTerima kasih kerana membaca. Selak halaman seterusnya untuk post lain.`,
   1:`## Reka bentuk bersih\n\nSusun kandungan dengan jarak yang selesa. Ruang kosong membantu mata berehat.\n\n## Warna\n\nPilih dua atau tiga warna utama dan kekalkan konsisten.\n\n## Kelajuan\n\nMampatkan gambar dan elakkan skrip yang tidak perlu supaya laman dimuatkan pantas.\n\n## Mudah alih\n\nRamai pengguna melayari melalui telefon. Uji laman anda pada skrin kecil.`,
-  2:`## Pengumuman\n\nKami gembira mengumumkan pelancaran laman web baharu trugate.net dengan pengalaman interaktif.\n\n## Apa yang baharu\n\nDesktop maya, galeri gambar, rak buku untuk membaca post dan kotak arkib untuk post lama.\n\n## Akan datang\n\nLebih banyak post, galeri yang diperluas dan mod malam.\n\n## Hubungi kami\n\nEmel: hello@trugate.net`};
+  2:`## Pengumuman\n\nKami gembira mengumumkan pelancaran laman web baharu iTrugate dengan pengalaman interaktif.\n\n## Apa yang baharu\n\nDesktop maya, galeri gambar, rak buku untuk membaca post dan kotak arkib untuk post lama.\n\n## Akan datang\n\nLebih banyak post, galeri yang diperluas dan mod malam.\n\n## Hubungi kami\n\nEmel: hello@trugate.net`};
  const posts = titles.map((t,i)=>{const d=i<8?fixed[i]:new Date(Date.UTC(2026,9,15)-(i-8)*9*864e5).toISOString().slice(0,10);
   return{id:27-i,title:t,date:d,tag:TAGS[i%4],img:i%2===0?'abc'[i%3]:'',text:spec[i]||`## Pengenalan\n\nIni ialah kandungan contoh untuk "${t}". Gantikan dengan teks sebenar anda.\n\n## Isi utama\n\nSetiap post boleh mempunyai beberapa tajuk kecil dan perenggan. Buku di rak dan fail di arkib dijana secara automatik daripada teks ini.\n\n## Penutup\n\nTerima kasih kerana membaca.`}});
  return [
@@ -110,7 +110,7 @@ function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelect
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title><rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text>`})}
 const portfolioProjects = [
  {
-  title: 'Trugate.net',
+  title: 'iTrugate',
   type: 'Laman interaktif',
   description: 'Portfolio peribadi dalam bentuk bilik yang boleh diteroka.',
   detail: 'Monitor membuka desktop, rak menyimpan post, dan tingkap mengawal suasana luar. Bilik ini juga mempunyai bunyi ambien dan kamera yang boleh dizum.',
@@ -163,7 +163,7 @@ function renderPortfolio() {
  </section>`;
 }
 
-const apps={about:['📁','About Us','<h2>Tentang trugate.net</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
+const apps={about:['📁','About Us','<h2>Tentang iTrugate</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
 posts:['📰','Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p><p style="margin-top:10px;font-size:12px;color:#666">Urus draf melalui Penyunting setempat di footer.</p>'],
 services:['🧰','Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
 contact:['✉️','Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
@@ -450,7 +450,7 @@ function cam(m,instant){
  fitDesktop();
 }
 function setMode(m){if(m)stopWheelZoom();mode=m;document.body.classList.toggle('shelfview',m==='shelf');document.body.classList.toggle('zm',!!m);document.body.classList.toggle('monitor-view',m==='screen');document.body.classList.toggle('guestbook-view',m==='guestbook')}
-function setHint(){hint.textContent=isOff?'PC dimatikan. Klik monitor untuk hidupkan semula':mode==='screen'?'Butang pada bezel atau Esc untuk kembali ke bilik':mode==='window'?'Nikmati pemandangan… (Esc untuk kembali)':mode==='box'?'Pilih fail case untuk dibuka (Esc untuk kembali)':mode==='shelf'&&!ov?'Pilih buku untuk dibaca, atau kotak arkib di atas (Esc untuk kembali)':ov==='book'?'Klik halaman atau guna ← → untuk selak (Esc tutup)':mode==='guestbook'?'Membuka buku…':ov==='gal'?'Guna ← → untuk lihat gambar (Esc tutup)':ov==='cc'?'Command Center · Esc untuk tutup':'Teroka ruang kerja Trugate'}
+function setHint(){hint.textContent=isOff?'PC dimatikan. Klik monitor untuk hidupkan semula':mode==='screen'?'Butang pada bezel atau Esc untuk kembali ke bilik':mode==='window'?'Nikmati pemandangan… (Esc untuk kembali)':mode==='box'?'Pilih fail case untuk dibuka (Esc untuk kembali)':mode==='shelf'&&!ov?'Pilih buku untuk dibaca, atau kotak arkib di atas (Esc untuk kembali)':ov==='book'?'Klik halaman atau guna ← → untuk selak (Esc tutup)':mode==='guestbook'?'Membuka buku…':ov==='gal'?'Guna ← → untuk lihat gambar (Esc tutup)':ov==='cc'?'Command Center · Esc untuk tutup':'Teroka ruang kerja iTrugate'}
 function zoom(on,instant){
  const wasZoomed=zoomed;
  zoomed=on;
@@ -630,13 +630,22 @@ function stopSS(){if(!ssOn)return;ssOn=false;ss.classList.remove('show');cancelA
 function act(e){if(e&&e.type==='mousemove'){if(lastMX>=0&&Math.abs(e.clientX-lastMX)+Math.abs(e.clientY-lastMY)<3)return;lastMX=e.clientX;lastMY=e.clientY}lastAct=Date.now();if(ssOn)stopSS()}
 ['mousemove','mousedown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true}));
 setInterval(()=>{const settings=siteSettings??SETTINGS;if(!document.hidden&&!ssOn&&settings.ss&&ready&&!isOff&&Date.now()-lastAct>settings.idle*1000)startSS()},1000);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSS()}else{lastAct=Date.now();lastMX=lastMY=-1}});
+const screensaverTimeZone = 'Asia/Kuala_Lumpur';
+const screensaverTimeOptions = {
+ timeZone: screensaverTimeZone, hour:'2-digit', minute:'2-digit', second:'2-digit',
+};
+const screensaverTime24 = new Intl.DateTimeFormat('en-GB', {...screensaverTimeOptions, hourCycle:'h23'});
+const screensaverTime12 = new Intl.DateTimeFormat('en-US', {...screensaverTimeOptions, hour12:true});
+const screensaverDate = new Intl.DateTimeFormat('ms-MY', {
+ timeZone: screensaverTimeZone, weekday:'long', day:'numeric', month:'long', year:'numeric',
+});
 function loopSS(){if(!ssOn)return;const W=ssc.width,H=ssc.height,t=(performance.now()-ssT0)/1000,c=sx,type=(siteSettings??SETTINGS).type;
  c.fillStyle='rgba(2,4,12,.35)';c.fillRect(0,0,W,H);
  for(const s of SSTARS){s.z-=type==='logo'?.0012:.0035;if(s.z<=.01){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1}const k=1/s.z,px=W/2+s.x*k*W*.12,py=H/2+s.y*k*H*.12;if(px<0||px>W||py<0||py>H){s.z=1;continue}c.globalAlpha=Math.min(1,(1-s.z)*1.4+.1);c.fillStyle='#cfe6ff';c.beginPath();c.arc(px,py,(1-s.z)*1.9+.3,0,6.283);c.fill()}c.globalAlpha=1;
  c.textAlign='center';c.textBaseline='middle';
- if(type==='stars'){const a=.65+.35*Math.sin(t*1.6),ox=Math.sin(t*.25)*60,oy=Math.cos(t*.2)*30;c.save();c.shadowColor='rgba(80,180,255,'+a+')';c.shadowBlur=26;c.fillStyle='rgba(235,245,255,'+(.75+.25*a)+')';c.font='300 54px Segoe UI,system-ui,sans-serif';c.fillText('trugate',W/2+ox-34,H/2+oy);c.fillStyle='#38bdf8';c.font='700 54px Segoe UI,system-ui,sans-serif';c.fillText('.net',W/2+ox+104,H/2+oy);c.restore()}
- else if(type==='logo'){c.font='700 38px Segoe UI,system-ui,sans-serif';const w=c.measureText('trugate.net').width+30,h=60;LG.x+=LG.vx;LG.y+=LG.vy;let hit=false;if(LG.x<0||LG.x+w>W){LG.vx*=-1;hit=true}if(LG.y<0||LG.y+h>H){LG.vy*=-1;hit=true}if(hit)LG.h=(LG.h+47)%360;LG.x=Math.max(0,Math.min(W-w,LG.x));LG.y=Math.max(0,Math.min(H-h,LG.y));c.save();c.shadowColor=`hsl(${LG.h} 90% 60%)`;c.shadowBlur=22;c.fillStyle=`hsl(${LG.h} 90% 68%)`;c.fillText('trugate.net',LG.x+w/2,LG.y+h/2);c.restore()}
- else{const d=new Date(),ox=Math.sin(t*.2)*40,oy=Math.cos(t*.17)*24;c.save();c.shadowColor='rgba(80,180,255,.6)';c.shadowBlur=22;c.fillStyle='#eaf4ff';c.font='200 96px Segoe UI,system-ui,sans-serif';c.fillText(fmt(d),W/2+ox,H/2-6+oy);c.shadowBlur=0;c.fillStyle='rgba(200,220,255,.7)';c.font='300 22px Segoe UI,system-ui,sans-serif';c.fillText(d.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),W/2+ox,H/2+58+oy);c.restore()}
+ if(type==='stars'){const a=.65+.35*Math.sin(t*1.6),ox=Math.sin(t*.25)*60,oy=Math.cos(t*.2)*30;c.save();c.shadowColor='rgba(80,180,255,'+a+')';c.shadowBlur=26;c.fillStyle='rgba(235,245,255,'+(.75+.25*a)+')';c.font='300 54px Segoe UI,system-ui,sans-serif';c.fillText('iTrugate',W/2+ox,H/2+oy);c.restore()}
+ else if(type==='logo'){c.font='700 38px Segoe UI,system-ui,sans-serif';const w=c.measureText('iTrugate').width+30,h=60;LG.x+=LG.vx;LG.y+=LG.vy;let hit=false;if(LG.x<0||LG.x+w>W){LG.vx*=-1;hit=true}if(LG.y<0||LG.y+h>H){LG.vy*=-1;hit=true}if(hit)LG.h=(LG.h+47)%360;LG.x=Math.max(0,Math.min(W-w,LG.x));LG.y=Math.max(0,Math.min(H-h,LG.y));c.save();c.shadowColor=`hsl(${LG.h} 90% 60%)`;c.shadowBlur=22;c.fillStyle=`hsl(${LG.h} 90% 68%)`;c.fillText('iTrugate',LG.x+w/2,LG.y+h/2);c.restore()}
+ else{const d=new Date(),ox=Math.sin(t*.2)*40,oy=Math.cos(t*.17)*24;c.save();c.shadowColor='rgba(80,180,255,.6)';c.shadowBlur=22;c.fillStyle='#eaf4ff';c.font='200 96px Segoe UI,system-ui,sans-serif';c.fillText((h12?screensaverTime12:screensaverTime24).format(d),W/2+ox,H/2-6+oy);c.shadowBlur=0;c.fillStyle='rgba(200,220,255,.7)';c.font='300 22px Segoe UI,system-ui,sans-serif';c.fillText(screensaverDate.format(d)+' · MYT',W/2+ox,H/2+58+oy);c.restore()}
  c.fillStyle='rgba(180,200,230,.35)';c.font='14px Segoe UI,system-ui,sans-serif';c.fillText('Gerakkan tetikus untuk bangun',W/2,H-24);
  ssRaf=requestAnimationFrame(loopSS)}
 let ai=-1,aq='';
@@ -646,7 +655,7 @@ function renderStack(){const L=filt();$('#acnt').textContent=L.length+' fail';
  document.querySelectorAll('.fold').forEach(f=>f.onclick=()=>showCase(+f.dataset.no))}
 function showCase(no){ai=no;const L=filt(),i=L.findIndex(a=>a.no===no);if(i<0)return;const a=L[i];document.querySelectorAll('.fold').forEach(f=>f.classList.toggle('on',+f.dataset.no===no));
  const body=blocks(a.text).map(b=>b.h?`<h3>${esc(b.h)}</h3>`:`<p>${esc(b.p).replace(/\n/g,'<br>')}</p>`).join('');
- $('#adet').innerHTML=`<div class="dos"><div class="paperwrap"><div class="cv">CASE #${a.no}<small>trugate.net · ARKIB</small></div><div class="paper"><div class="clip"></div><div class="stamp">ARKIB</div><div class="meta">Case #${a.no} · ${fmtD(a.date)}</div><h2>${esc(a.title)}</h2><div class="tags"><span>${esc(a.tag)}</span><span>ARKIB</span></div><br>${body}${imgHTML(a.img)}</div></div><div class="dnav"><button id="ap" ${i<=0?'disabled':''}>‹ Case #${i>0?L[i-1].no:'-'}</button><button id="an" ${i>=L.length-1?'disabled':''}>Case #${i<L.length-1?L[i+1].no:'-'} ›</button></div></div>`;
+ $('#adet').innerHTML=`<div class="dos"><div class="paperwrap"><div class="cv">CASE #${a.no}<small>iTrugate · ARKIB</small></div><div class="paper"><div class="clip"></div><div class="stamp">ARKIB</div><div class="meta">Case #${a.no} · ${fmtD(a.date)}</div><h2>${esc(a.title)}</h2><div class="tags"><span>${esc(a.tag)}</span><span>ARKIB</span></div><br>${body}${imgHTML(a.img)}</div></div><div class="dnav"><button id="ap" ${i<=0?'disabled':''}>‹ Case #${i>0?L[i-1].no:'-'}</button><button id="an" ${i>=L.length-1?'disabled':''}>Case #${i<L.length-1?L[i+1].no:'-'} ›</button></div></div>`;
  $('#ap').onclick=()=>showCase(L[i-1].no);$('#an').onclick=()=>showCase(L[i+1].no)}
 $('#asq').oninput=e=>{aq=e.target.value;renderStack()};$('#aclose').onclick=closeBox;
 function refreshAll(){renderShelf();if(mode==='shelf')renderShelfCategories();if($('#arch').classList.contains('show'))renderStack()}
@@ -672,11 +681,11 @@ document.querySelectorAll('.fhit[data-g]').forEach(f=>f.addEventListener('click'
 let CB=null,bk_k=0,bk_N=0,bk_g=null,bk_busy=false,bk_trigger=null;
 function sizeBook(){let H=Math.min(innerHeight*.74,640),W=H*.72;if(W*2>innerWidth*.94){W=innerWidth*.94/2;H=W/.72}const b=$('#bk');b.style.setProperty('--pw',W+'px');b.style.setProperty('--ph',H+'px');return[W,H]}
 function buildBook(){const B=CB,faces=[];
- faces.push(`<div class="cov"><div><div class="t">${esc(B.title)}</div><div class="s">${esc(B.sub)}</div></div><div class="e">T</div><div class="f">TRUGATE.NET</div></div>`);
- faces.push(`<div class="pg"><div class="tp"><h1>${esc(B.title)}</h1><p><small>${esc(B.sub)}</small></p><p><small>trugate.net</small></p></div></div>`);
+ faces.push(`<div class="cov"><div><div class="t">${esc(B.title)}</div><div class="s">${esc(B.sub)}</div></div><div class="e">T</div><div class="f">iTrugate</div></div>`);
+ faces.push(`<div class="pg"><div class="tp"><h1>${esc(B.title)}</h1><p><small>${esc(B.sub)}</small></p><p><small>iTrugate</small></p></div></div>`);
  B.pages.forEach((p,k)=>faces.push(`<div class="pg">${p}<div class="pn">${k+1}</div></div>`));
  if(faces.length%2===1)faces.push(`<div class="pg"></div>`);
- faces.push(`<div class="pg"><div class="tp"><h2>Tamat</h2><p><small>Terima kasih kerana membaca<br>trugate.net</small></p></div></div>`);
+ faces.push(`<div class="pg"><div class="tp"><h2>Tamat</h2><p><small>Terima kasih kerana membaca<br>iTrugate</small></p></div></div>`);
  faces.push(`<div class="cov back"><div class="e">T</div></div>`);
  const N=faces.length/2;bk_N=N;let h='';
  for(let j=0;j<N;j++)h+=`<div class="leaf" data-j="${j}"><div class="face f">${faces[2*j]}</div><div class="face b">${faces[2*j+1]}</div></div>`;
@@ -773,7 +782,7 @@ function guestBook(trigger, contact = false) {
   if (mode !== 'guestbook') return;
   const draft = {
    title: guestTitle,
-   sub: 'Trugate.net',
+   sub: 'iTrugate',
    c: ['#694852','#322738'],
    pages: [
     '<section class="guest-chapter"><h2>Hubungi</h2><p>Untuk pertanyaan atau maklum balas, hantar emel kepada kami.</p><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p></section>',
@@ -1044,7 +1053,7 @@ addEventListener('mousedown',e=>{const m=$(e.button===2?'#mR':'#mL');if(m)m.clas
 addEventListener('mouseup',()=>document.querySelectorAll('.mb.press').forEach(m=>m.classList.remove('press')));
 const wins=$('#wins'),tbapps=$('#tbapps'),W_={};
 Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('div');w.className='win';w.dataset.app=k;w.style.left=(110+i*22)+'px';w.style.top=(k==='projects'?36:24+i*18)+'px';
- w.innerHTML=`<div class="tbar"><span>${ic}&nbsp;<b>${t} — trugate.net</b></span><div class="ctl"><button type="button" class="mn" aria-label="Minimakan">—</button><button type="button" class="mx" aria-label="Maksimumkan atau pulihkan">▢</button><button type="button" class="x" aria-label="Tutup aplikasi">✕</button></div></div><div class="body">${h}</div>`;wins.appendChild(w);
+ w.innerHTML=`<div class="tbar"><span>${ic}&nbsp;<b>${t} — iTrugate</b></span><div class="ctl"><button type="button" class="mn" aria-label="Minimakan">—</button><button type="button" class="mx" aria-label="Maksimumkan atau pulihkan">▢</button><button type="button" class="x" aria-label="Tutup aplikasi">✕</button></div></div><div class="body">${h}</div>`;wins.appendChild(w);
  const b=document.createElement('button');b.type='button';b.className='tb';b.textContent=ic;b.setAttribute('aria-label',t);b.style.display='none';tbapps.appendChild(b);
  W_[k]={w,b,min:false};
  b.onclick=e=>{e.stopPropagation();hidePops();const s=W_[k];if(s.min)restore(k);else if(+w.style.zIndex===z+10)minimize(k);else focus(k)};

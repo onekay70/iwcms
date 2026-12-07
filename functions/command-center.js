@@ -5,11 +5,11 @@ import {settingsEditor} from '../server/site-settings.js';
 const privateHeaders = {
  'Cache-Control': 'private, no-store',
  'Content-Type': 'text/html; charset=utf-8',
- 'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+ 'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
  // Native form POSTs need their same-origin Origin header for the check below.
  'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
- 'X-Trugate-Build': 'v34',
+ 'X-Trugate-Build': 'v36',
 };
 
 function denied(request, status, message) {
@@ -62,12 +62,13 @@ export const onRequest = [
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="referrer" content="same-origin">
- <title>Command Center · Trugate.net</title>
+ <title>Command Center · iTrugate</title>
+ <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon">
  <link rel="stylesheet" href="/css/command-center-v34.css">
 </head>
 <body>
  <main>
-  <p class="site">Trugate.net</p>
+  <p class="site">iTrugate</p>
   <h1>Command Center</h1>
   <p>Sesi disahkan untuk <strong><!--email_off-->${escapeHtml(identity)}<!--/email_off--></strong>.</p>
   <nav aria-label="Command Center">
