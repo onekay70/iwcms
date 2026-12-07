@@ -30,7 +30,28 @@ body.night,body.night html{background:#3e4768}
 #glare{position:absolute;inset:0;pointer-events:none;z-index:45;background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 35%)}
 #boot{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:#e5f0ff;z-index:50;transition:opacity .6s}
 .brand{font-size:44px;font-weight:300;letter-spacing:4px}.brand b{font-weight:700;color:#38bdf8}
-.spin{width:34px;height:34px;border-radius:50%;border:4px solid #1e293b;border-top-color:#fff;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#boot .boot-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  opacity: 1;
+  filter: drop-shadow(0 0 9px rgba(103, 232, 249, .45));
+  animation: boot-glow 1.6s ease-in-out infinite;
+}
+@keyframes boot-glow {
+  0%, 100% {
+    opacity: .95;
+    filter: drop-shadow(0 0 10px rgba(103, 232, 249, .55));
+  }
+  50% {
+    opacity: .36;
+    filter: drop-shadow(0 0 2px rgba(103, 232, 249, .14));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boot .boot-logo { animation: none; }
+}
 #boot small{font-size:15px;color:#8aa}
 #desk{position:absolute;inset:0;background:radial-gradient(800px 480px at 25% 15%,#1e6fb8,transparent),radial-gradient(700px 500px at 85% 95%,#6d28d9,transparent),linear-gradient(150deg,#06162f,#12306a)}
 .wm{position:absolute;right:30px;bottom:70px;text-align:right;color:rgba(255,255,255,.85);font-size:34px;font-weight:300;letter-spacing:3px;pointer-events:none}.wm b{font-weight:700;color:#7dd3fc}.wm small{display:block;font-size:12px;letter-spacing:2px;opacity:.7}
