@@ -1,6 +1,6 @@
 # Trugate.net
 
-Trugate ialah ruang kerja maya interaktif. Bilik dilukis dengan SVG dan dikendalikan oleh HTML, CSS dan JavaScript. Objek dalam bilik membuka kandungan dan fungsi laman. Cawan kopi membawa pemilik ke **Command Center** melalui Cloudflare Access. Versi 32 menambah baik borang import dan penghantaran borang Pengurusan Post.
+Trugate ialah ruang kerja maya interaktif. Bilik dilukis dengan SVG dan dikendalikan oleh HTML, CSS dan JavaScript. Objek dalam bilik membuka kandungan dan fungsi laman. Cawan kopi membawa pemilik ke **Command Center** melalui Cloudflare Access. Versi 33 menambah penanda deployment untuk Command Center dan mengecualikan emel pemilik daripada pengekodan emel Cloudflare pada halaman tersebut.
 
 ## Navigasi bilik
 
@@ -104,13 +104,14 @@ Dalam `trugate/index.html`, cari borang dengan `id="cclogin"` dan ubah `data-acc
 | Laluan `/command-center` memberi 404 atau membuka halaman bilik | Semak lokasi `functions/`, akar binaan, kaedah deployment dan log binaan Pages |
 | Function memberi 401 | Semak hos dan laluan aplikasi Access, sesi dan nilai `ACCESS_AUD`. Cuba sesi pelayar baharu |
 | Function memberi 403 apabila membuka Command Center | Semak padanan emel sesi dengan `CC_OWNER_EMAIL` dan polisi Access |
-| Asal permintaan tidak dibenarkan selepas menghantar borang | Buka semula Command Center selepas deploy v32. Respons halaman menggunakan `Referrer-Policy: same-origin` supaya pelayar menghantar `Origin` bagi borang yang dihantar dalam domain yang sama. Jika masih gagal, semak jika peraturan Response Header Transform mengatasi polisi ini |
+| Asal permintaan tidak dibenarkan selepas menghantar borang | Pada domain produksi, buka Command Center dalam tab baharu. Dalam **Network**, pilih dokumen **GET /command-center** dan semak `X-Trugate-Build: v33` dan `Referrer-Policy: same-origin`. Jika penanda versi tiada dan halaman masih meminta `command-center.css`, semak commit, branch dan projek Pages untuk deployment **Production**. Jika versi baharu muncul tetapi polisi masih ditukar, semak **Rules → Transform Rules → Modify Response Header** untuk domain dan laluan tersebut. |
+| Console menunjukkan `email-decode.min.js` disekat | Semak penanda versi pada dokumen `GET /command-center`. Dari v33, bahagian emel pemilik dikecualikan daripada Email Address Obfuscation pada halaman ini. |
 | Function memberi 503 | Semak tiga pemboleh ubah runtime pada persekitaran yang digunakan, termasuk format `ACCESS_TEAM_DOMAIN`, kemudian deploy semula |
 | PIN belum diterima | Semak polisi emel, tetapan One-time PIN dan folder spam |
 
 ## Pengurusan Post dalam D1
 
-Jika D1 dan Pages sudah disediakan pada v31, deploy versi ini dengan konfigurasi sedia ada. Kekalkan `data-access-ready="true"` pada salinan produksi jika log masuk melalui cawan sudah diaktifkan. Buka semula Command Center sebelum mencuba borang import.
+Jika D1 dan Pages sudah disediakan, deploy versi ini dengan konfigurasi sedia ada. Kekalkan `data-access-ready="true"` pada salinan produksi jika log masuk melalui cawan sudah diaktifkan. Buka semula Command Center sebelum mencuba borang import.
 
 Jika naik taraf daripada v30, teruskan menggunakan aplikasi Access dan tiga pemboleh ubah sedia ada. Semua tindakan pemilik menggunakan laluan `/command-center` yang sama. `/api/posts` ialah laluan awam untuk membaca post yang telah diterbitkan.
 
