@@ -214,3 +214,87 @@
 @media (prefers-reduced-motion: reduce) {
  #monitor-power > circle, #desk-notebook-art, .guestbook-view #stage { transition: none; }
 }
+
+
+#task, #ui .pop, #ui .win {
+ backdrop-filter: blur(var(--glass-blur));
+}
+#task, #ui .pop, #ui .win {
+ background: rgb(24 38 51 / var(--glass-opacity));
+}
+
+#ui .win[data-app="projects"] {
+ width: 606px;
+ height: 424px;
+}
+#ui .portfolio h2 {
+ margin: 0 0 14px;
+ font-size: 25px;
+ letter-spacing: -.025em;
+}
+.portfolio-list { display: grid; gap: 9px; }
+.portfolio-project {
+ border: 1px solid var(--desk-line);
+ border-radius: 11px;
+ background: #10202c7a;
+ overflow: hidden;
+}
+.portfolio-project summary {
+ position: relative;
+ display: block;
+ list-style: none;
+ padding: 11px 36px 12px 13px;
+ cursor: pointer;
+}
+.portfolio-project summary::-webkit-details-marker { display: none; }
+.portfolio-project summary::after {
+ content: '+';
+ position: absolute;
+ top: 12px;
+ right: 13px;
+ color: var(--desk-accent);
+ font-size: 18px;
+ line-height: 1;
+}
+.portfolio-project[open] summary::after { content: '−'; }
+.portfolio-project summary:hover { background: #7bdcc913; }
+.portfolio-project summary:focus-visible { outline: 2px solid var(--desk-accent); outline-offset: -3px; }
+.portfolio-summary { display: grid; gap: 2px; }
+.portfolio-type {
+ color: var(--desk-accent);
+ font-size: 11px;
+ font-weight: 650;
+}
+.portfolio-title { font-size: 17px; font-weight: 650; line-height: 1.3; }
+.portfolio-description { color: #c2d2da; line-height: 1.45; }
+.portfolio-detail {
+ padding: 10px 13px 13px;
+ border-top: 1px solid var(--desk-line);
+}
+.portfolio-stack { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; list-style: none; }
+#ui .portfolio-stack li {
+ margin: 0;
+ padding: 2px 7px;
+ border: 1px solid var(--desk-line);
+ border-radius: 5px;
+ color: #c2e3df;
+ font-size: 11px;
+}
+.portfolio-demo {
+ margin-top: 12px;
+ padding: 5px 10px;
+ border-radius: 6px;
+ border: 1px solid var(--desk-line);
+ background: #7bdcc925;
+ color: var(--desk-paper);
+ cursor: pointer;
+}
+.portfolio-demo:hover { background: #7bdcc940; }
+
+@media (max-width: 600px) {
+ #ui .win[data-app="projects"] .body { font-size: 21px; }
+ #ui .portfolio h2 { font-size: 29px; }
+ .portfolio-title { font-size: 23px; }
+ .portfolio-type, #ui .portfolio-stack li { font-size: 17px; }
+ .portfolio-demo { font-size: 18px; }
+}

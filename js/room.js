@@ -19,7 +19,7 @@ const GT=['Senja di Bukit','Hutan Pagi','Laut Tenang','Kabus di Lembah','Padang 
 const GALLERY=GT.map((t,i)=>({title:t,desc:`Contoh gambar ${i+1}. Letak URL pada "src" untuk gambar sebenar.`,art:'abc'[i%3],src:''}));
 const SLOTS=document.querySelectorAll('.slot').length;
 const PAL_BOOK=[['#7b2d3a','#a8485a'],['#1f4e5f','#3a7a8f'],['#b8862f','#e3b25a'],['#3f6b3a','#6a9d5f'],['#5b3a7a','#8a64a8'],['#a84a2a','#d27a50']];
-const TAGS=['Panduan','Berita','Tip','Kajian','Lain'],FOLD=[['#e8cd8f','#d3ac62'],['#c9dbe6','#9fc4d8'],['#ecc7c7','#d8a3a3'],['#cfe0c0','#b6d3a0']];
+const TAGS=['Panduan','Berita','Tip','Kajian','Lain','Nota','Tutorial','Snippet'],FOLD=[['#e8cd8f','#d3ac62'],['#c9dbe6','#9fc4d8'],['#ecc7c7','#d8a3a3'],['#cfe0c0','#b6d3a0']];
 function defaultPosts(){
  const T=['Panduan Bermula','Tip & Trik Web','Berita Syarikat','Memperkenalkan trugate.net','Panduan SEO asas','Reka bentuk responsif','Menulis kandungan menarik','Tip kelajuan laman','Warna & tipografi','Keselamatan laman web','Belajar HTML & CSS','Mengurus projek web','Kajian kes: portfolio','Alat produktiviti','Ringkasan tahun lepas'];
  const titles=T.concat(T.slice(3,15).map(t=>t+' (Bahagian 2)'));
@@ -27,8 +27,18 @@ function defaultPosts(){
  const spec={0:`## Selamat datang\n\nIni ialah halaman pertama post anda. Gantikan teks ini dengan kandungan sebenar daripada trugate.net.\n\n## Langkah pertama\n\nSetiap post boleh ada tajuk kecil, perenggan dan gambar. Buku di rak dijana secara automatik daripada teks ini.\n\n## Senarai semak\n\nSediakan akaun, pilih tema, tulis post pertama dan kongsi dengan rakan.\n\n## Penutup\n\nTerima kasih kerana membaca. Selak halaman seterusnya untuk post lain.`,
   1:`## Reka bentuk bersih\n\nSusun kandungan dengan jarak yang selesa. Ruang kosong membantu mata berehat.\n\n## Warna\n\nPilih dua atau tiga warna utama dan kekalkan konsisten.\n\n## Kelajuan\n\nMampatkan gambar dan elakkan skrip yang tidak perlu supaya laman dimuatkan pantas.\n\n## Mudah alih\n\nRamai pengguna melayari melalui telefon. Uji laman anda pada skrin kecil.`,
   2:`## Pengumuman\n\nKami gembira mengumumkan pelancaran laman web baharu trugate.net dengan pengalaman interaktif.\n\n## Apa yang baharu\n\nDesktop maya, galeri gambar, rak buku untuk membaca post dan kotak arkib untuk post lama.\n\n## Akan datang\n\nLebih banyak post, galeri yang diperluas dan mod malam.\n\n## Hubungi kami\n\nEmel: hello@trugate.net`};
- return titles.map((t,i)=>{const d=i<8?fixed[i]:new Date(Date.UTC(2026,9,15)-(i-8)*9*864e5).toISOString().slice(0,10);
-  return{id:27-i,title:t,date:d,tag:TAGS[i%4],img:i%2===0?'abc'[i%3]:'',text:spec[i]||`## Pengenalan\n\nIni ialah kandungan contoh untuk "${t}". Gantikan dengan teks sebenar anda.\n\n## Isi utama\n\nSetiap post boleh mempunyai beberapa tajuk kecil dan perenggan. Buku di rak dan fail di arkib dijana secara automatik daripada teks ini.\n\n## Penutup\n\nTerima kasih kerana membaca.`}})}
+ const posts = titles.map((t,i)=>{const d=i<8?fixed[i]:new Date(Date.UTC(2026,9,15)-(i-8)*9*864e5).toISOString().slice(0,10);
+  return{id:27-i,title:t,date:d,tag:TAGS[i%4],img:i%2===0?'abc'[i%3]:'',text:spec[i]||`## Pengenalan\n\nIni ialah kandungan contoh untuk "${t}". Gantikan dengan teks sebenar anda.\n\n## Isi utama\n\nSetiap post boleh mempunyai beberapa tajuk kecil dan perenggan. Buku di rak dan fail di arkib dijana secara automatik daripada teks ini.\n\n## Penutup\n\nTerima kasih kerana membaca.`}});
+ return [
+  {id: 30, date: '2026-12-06', title: 'Semak reka bentuk responsif', tag: 'Nota', img: '',
+   text: '## Senarai semak\n\nUji 360px, 768px dan skrin lebar. Semak teks yang panjang, butang yang bersentuhan dan elemen yang terkeluar dari skrin.\n\n## Navigasi\n\nCuba Tab dan Enter. Pastikan fokus boleh dilihat dan setiap popup boleh ditutup.'},
+  {id: 29, date: '2026-12-06', title: 'Bina kad dengan gradien CSS', tag: 'Tutorial', img: '',
+   text: '## Pilih dua warna\n\nBuka Penjana CSS dalam Alatan Web. Pilih warna mula dan akhir, kemudian laras sudut sehingga peralihan warna sesuai dengan reka bentuk.\n\n## Kemaskan kad\n\nLaras bucu dan bayang. Salin kod, tampal dalam fail CSS, kemudian tambah kelas card pada elemen yang hendak digayakan.'},
+  {id: 28, date: '2026-12-06', title: 'Lebar kad yang fleksibel', tag: 'Snippet', img: '',
+   text: '## CSS\n\n.card { width: min(100%, 32rem); margin-inline: auto; }\n\n## Kegunaan\n\nKad kekal selebar ruang yang ada pada telefon dan berhenti membesar pada 32rem. margin-inline memusatkan kad.'},
+  ...posts,
+ ];
+}
 let hasLocal=false;
 function validPosts(a){
  if(!Array.isArray(a)||a.length>500)return null;
@@ -50,6 +60,7 @@ function validPosts(a){
   seen.add(id);out.push({id,title,date,tag,img,text:body});
  }
  return out;
+
 }
 function parseContent(j){
  if(Array.isArray(j))return{posts:validPosts(j)};
@@ -61,8 +72,21 @@ let POSTS=loadPosts();
 function savePosts(next=POSTS){try{localStorage.setItem('tg_posts_v1',JSON.stringify(next));hasLocal=true;POSTS=next;return true}catch(e){return false}}
 const byDate=(a,b)=>b.date.localeCompare(a.date)||b.id-a.id;
 function caseNo(){const s=[...POSTS].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id),m={};s.forEach((p,i)=>m[p.id]=i+1);return m}
-const computeShelf=()=>[...POSTS].sort(byDate).slice(0,SLOTS);
-function archList(){const sh=new Set(computeShelf().map(p=>p.id)),m=caseNo();return[...POSTS].sort(byDate).filter(p=>!sh.has(p.id)).map(p=>({...p,no:m[p.id]}))}
+let shelfCategory = '', archiveCategory = '';
+const categoryPosts = (tag = '') => POSTS.filter(post => !tag || post.tag === tag);
+const computeShelf = (tag = '') => categoryPosts(tag).sort(byDate).slice(0,SLOTS);
+function archList(tag = '') {
+ const shelf = new Set(computeShelf(tag).map(post => post.id)), cases = caseNo();
+ return categoryPosts(tag).sort(byDate).filter(post => !shelf.has(post.id)).map(post => ({...post, no: cases[post.id]}));
+}
+const shelfSelect = $('#shelf-category');
+function renderShelfCategories() {
+ const tags = [...new Set(POSTS.map(post => post.tag))].sort((a,b) => a.localeCompare(b, 'ms'));
+ shelfSelect.innerHTML = '<option value="">Semua</option>'+tags.map(tag => `<option value="${esc(tag)}">${esc(tag)}</option>`).join('');
+ shelfSelect.value = shelfCategory;
+ const shown = computeShelf(shelfCategory).length;
+ $('#shelf-count').textContent = `${shown} / ${categoryPosts(shelfCategory).length} buku`;
+}
 const fmtD=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'})};
 function blocks(t){return String(t).split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?{h:s.slice(3).trim()}:{p:s})}
 let artInstance = 0;
@@ -75,16 +99,71 @@ function bookPages(p){const bl=blocks(p.text),pages=[],MAX=520;let cur='',len=0;
  if(p.img){cur+=imgHTML(p.img);len+=230}
  for(const b of bl){if(b.h){if(len+90>MAX)push();cur+=`<h2>${esc(b.h)}</h2>`;len+=90}else{let t=b.p;if(len>MAX-120)push();while(t.length){const room=Math.max(120,MAX-len);if(t.length<=room){cur+=`<p>${esc(t).replace(/\n/g,'<br>')}</p>`;len+=t.length+40;t=''}else{let cut=t.lastIndexOf(' ',room);if(cut<60)cut=room;cur+=`<p>${esc(t.slice(0,cut))}</p>`;t=t.slice(cut).trim();push()}}}}
  push();if(!pages.length)pages.push('<p>(Kosong)</p>');return pages}
-function renderShelf(){const sh=computeShelf();document.querySelectorAll('.slot').forEach(g=>{const i=+g.dataset.i,x=+g.dataset.x,b=+g.dataset.b,h=+g.dataset.h,w=22,p=sh[i];g.classList.remove('out');g.classList.toggle('fbook',!!p);g.setAttribute('tabindex',p?'0':'-1');if(p){g.setAttribute('role','button');g.setAttribute('aria-label',p.title)}else{g.removeAttribute('role');g.removeAttribute('aria-label')}
+function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelectorAll('.slot').forEach(g=>{const i=+g.dataset.i,x=+g.dataset.x,b=+g.dataset.b,h=+g.dataset.h,w=22,p=sh[i];g.classList.remove('out');g.classList.toggle('fbook',!!p);g.setAttribute('tabindex',p?'0':'-1');if(p){g.setAttribute('role','button');g.setAttribute('aria-label',p.title)}else{g.removeAttribute('role');g.removeAttribute('aria-label')}
  if(!p){delete g.dataset.book;g.innerHTML=`<rect x="${x}" y="${b-h*.8}" width="${w}" height="${h*.8}" fill="#7b6a58"/><rect x="${x}" y="${b-h*.8+7}" width="${w}" height="2" fill="#f3e4b8" opacity=".6"/>`;return}
  const c=PAL_BOOK[p.id%PAL_BOOK.length],avail=h-24;let t=p.title,fs=7.6;const cap=f=>Math.floor(avail/(f*.56));
  if(t.length>cap(fs)){fs=Math.max(5.2,avail/(t.length*.56));if(t.length>cap(fs))t=t.slice(0,Math.max(3,cap(fs)-1))+'…'}
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title><rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text>`})}
+const portfolioProjects = [
+ {
+  title: 'Trugate.net',
+  type: 'Laman interaktif',
+  description: 'Portfolio peribadi dalam bentuk bilik yang boleh diteroka.',
+  detail: 'Monitor membuka desktop, rak menyimpan post, dan tingkap mengawal suasana luar. Bilik ini juga mempunyai bunyi ambien dan kamera yang boleh dizum.',
+  stack: ['JavaScript', 'SVG', 'CSS', 'Web Audio'],
+  roomDemo: true,
+ },
+ {
+  title: 'TAW',
+  type: 'Permainan',
+  description: 'Permainan RPG kad dengan pembinaan dek dan pertempuran berperingkat.',
+  detail: 'Mulakan dengan kad permulaan, bina dek dan kemaskan kad melalui naik taraf atau fusion. Pertempuran menyokong mod auto dan kelajuan 2×.',
+  stack: ['Godot 4', 'GDScript', 'HTML5'],
+ },
+ {
+  title: 'Deadly Wars',
+  type: 'Permainan',
+  description: 'RPG kad dengan penekanan pada perkembangan hero dan koleksi kad.',
+  detail: 'Kad boleh diurus dalam inventori dan dipilih untuk dek. Perkembangan hero dan sesi summon menjadi sebahagian daripada aliran permainan.',
+  stack: ['Godot 4', 'GDScript'],
+ },
+ {
+  title: 'HIDUP+',
+  type: 'Konsep aplikasi',
+  description: 'Konsep aplikasi gaya hidup untuk senaman, pemakanan, rehat dan pengurusan stres.',
+  detail: 'Skop reka bentuk meliputi peringatan tabiat, penjejakan aktiviti dan anggaran kalori. Integrasi Apple Health dan Google Health dirancang sebagai sebahagian daripada konsep.',
+  stack: ['Flutter', 'Android', 'iOS'],
+ },
+];
+
+function renderPortfolio() {
+ return `<section class="portfolio" aria-label="Projek &amp; portfolio">
+  <h2>Projek &amp; portfolio</h2>
+  <div class="portfolio-list">
+   ${portfolioProjects.map(project => `
+    <details class="portfolio-project">
+     <summary>
+      <span class="portfolio-summary">
+       <span class="portfolio-type">${esc(project.type)}</span>
+       <span class="portfolio-title">${esc(project.title)}</span>
+       <span class="portfolio-description">${esc(project.description)}</span>
+      </span>
+     </summary>
+     <div class="portfolio-detail">
+      <p>${esc(project.detail)}</p>
+      <ul class="portfolio-stack" aria-label="Teknologi">${project.stack.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
+      ${project.roomDemo ? '<button type="button" class="portfolio-demo">Teroka bilik</button>' : ''}
+     </div>
+    </details>`).join('')}
+  </div>
+ </section>`;
+}
+
 const apps={about:['📁','About Us','<h2>Tentang trugate.net</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
 posts:['📰','Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p><p style="margin-top:10px;font-size:12px;color:#666">Urus draf melalui Penyunting setempat di footer.</p>'],
 services:['🧰','Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
 contact:['✉️','Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
-projects:['💻','Projects','<h2>Projek &amp; portfolio</h2><p>Ruang untuk aplikasi, eksperimen dan permainan.</p>'],
+projects:['💻','Projects',renderPortfolio()],
 bin:['🗑️','Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
 let z=1,ready=false,zoomed=false,mode=null,activity=.05,isOff=false,h12=false,ov=null;
 try{h12=localStorage.getItem('tg12')==='1'}catch(e){}
@@ -134,55 +213,217 @@ function projectMonitor(width,height,stageWidth,stageHeight){
 }
 
 const roomFraming = $('#room-framing');
-const roomViews = {left: 0, center: .52, right: 1};
-let roomView = 'center';
+const roomFooter = $('#foot');
+const roomWidth = 1400, roomHeight = 965, stageHeightUnits = 790;
+const maxRoomZoom = 8;
+let roomCamera;
+const fitRoom = {zoom: 1, x: roomWidth / 2, y: roomHeight / 2};
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function roomViewport(width, height, stageWidth, stageHeight) {
+ const top = 50;
+ const bottom = height - (roomFooter.offsetHeight || 38) - 56;
+ const visibleHeight = Math.max(1, bottom - top);
+ const fit = Math.min(width / roomWidth, visibleHeight / roomHeight);
+ return {width, top, visibleHeight, fit, originX: (width - stageWidth) / 2,
+  originY: (height - stageHeight) / 2, centerX: width / 2, centerY: top + visibleHeight / 2};
+}
+
+function getRoomViewport() {
+ return roomViewport(view.clientWidth, view.clientHeight, stage.clientWidth, stage.clientHeight);
+}
+
+function initialRoomCamera(bounds) {
+ return view.clientWidth / view.clientHeight <= 1.5
+  ? {zoom: clamp(bounds.width / (600 * bounds.fit), 1, maxRoomZoom), x: 719, y: 435}
+  : fitRoom;
+}
+
+function boundedCenter(value, roomSize, visibleSize) {
+ const half = visibleSize / 2;
+ return clamp(value, Math.min(half, roomSize - half), Math.max(half, roomSize - half));
+}
 
 function frameRoom(width, height, stageWidth, stageHeight) {
- const narrow = width / height <= 1.5;
- const close = narrow && roomView !== 'overview';
- document.body.classList.toggle('room-narrow', narrow);
- document.body.classList.toggle('room-framed', close);
- if (!close) {
-  // The SVG uses the original coordinates for its hotspots and extends to y=965.
-  const fullRoomHeight = stageHeight * 965 / 790;
-  const top = narrow ? 94 : 52;
-  const availableHeight = height - top - 48;
-  const scale = Math.min(width / stageWidth, Math.max(1, availableHeight) / fullRoomHeight);
-  const x = (stageWidth - stageWidth * scale) / 2;
-  const y = top + (availableHeight - fullRoomHeight * scale) / 2 - (height - stageHeight) / 2;
-  stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+ const bounds = roomViewport(width, height, stageWidth, stageHeight);
+ const camera = roomCamera || initialRoomCamera(bounds);
+ const sceneScale = bounds.fit * camera.zoom;
+ const x = bounds.centerX - camera.x * sceneScale - bounds.originX;
+ const y = bounds.centerY - camera.y * sceneScale - bounds.originY;
+ stage.style.transform = `translate(${x}px,${y}px) scale(${sceneScale * roomWidth / stageWidth})`;
+ document.body.classList.toggle('room-desk-close', !roomCamera && width / height <= 1.5);
+ $('#room-zoom-value').textContent = `${Math.round(camera.zoom * 100)}%`;
+ $('#room-zoom-out').disabled = camera.zoom <= 1;
+ $('#room-zoom-in').disabled = camera.zoom >= maxRoomZoom;
+}
+
+function moveRoom(nextZoom, from, to = from) {
+ const bounds = getRoomViewport();
+ const camera = roomCamera || initialRoomCamera(bounds);
+ const zoom = clamp(nextZoom, 1, maxRoomZoom);
+ const previousScale = bounds.fit * camera.zoom;
+ const scale = bounds.fit * zoom;
+ roomCamera = {
+  zoom,
+  x: boundedCenter(camera.x + (from.x - bounds.centerX) / previousScale -
+   (to.x - bounds.centerX) / scale, roomWidth, bounds.width / scale),
+  y: boundedCenter(camera.y + (from.y - bounds.centerY) / previousScale -
+   (to.y - bounds.centerY) / scale, roomHeight, bounds.visibleHeight / scale),
+ };
+ cam(null, true);
+}
+
+function canMoveRoom() {
+ return !mode && !ov && !document.querySelector('dialog[open]');
+}
+
+function zoomRoomBy(factor) {
+ if (!canMoveRoom()) return;
+ stopWheelZoom();
+ const bounds = getRoomViewport();
+ const camera = roomCamera || initialRoomCamera(bounds);
+ moveRoom(camera.zoom * factor, {x: bounds.centerX, y: bounds.centerY});
+}
+
+if (typeof ResizeObserver !== 'undefined') {
+ const footerObserver = new ResizeObserver(() => {
+  view.style.setProperty('--room-footer-height', `${roomFooter.offsetHeight}px`);
+  if (!mode && !ov) cam(null, true);
+ });
+ footerObserver.observe(roomFooter);
+}
+
+$('#room-zoom-in').addEventListener('click', () => zoomRoomBy(1.26));
+$('#room-zoom-out').addEventListener('click', () => zoomRoomBy(1 / 1.26));
+$('#room-zoom-fit').addEventListener('click', () => {
+ if (!canMoveRoom()) return;
+ stopWheelZoom();
+ roomCamera = fitRoom;
+ cam(null);
+});
+
+// Ease in logarithmic zoom so in/out steps feel balanced at any magnification.
+let wheelZoomTarget = 0;
+let wheelZoomAnchor;
+let wheelZoomFrame = 0;
+let wheelZoomTime = 0;
+
+function stopWheelZoom() {
+ if (wheelZoomFrame) cancelAnimationFrame(wheelZoomFrame);
+ wheelZoomFrame = 0;
+ wheelZoomTime = 0;
+}
+
+function animateWheelZoom(time) {
+ if (!canMoveRoom()) {
+  stopWheelZoom();
   return;
  }
- // Bring the objects forward while keeping the original scene proportions.
- const top = 78;
- const scale = Math.max(width / stageWidth, (height - top + 15) / stageHeight);
- const overflow = stageWidth * scale - width;
- const x = -(width - stageWidth) / 2 - overflow * roomViews[roomView];
- const y = top - (height - stageHeight) / 2;
- stage.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-}
-
-function selectRoomView(next) {
- roomView = next;
- for (const button of roomFraming.querySelectorAll('button')) {
-  button.setAttribute('aria-pressed', String(button.dataset.roomView === next));
+ const camera = roomCamera || initialRoomCamera(getRoomViewport());
+ const current = Math.log(camera.zoom);
+ const remaining = wheelZoomTarget - current;
+ if (Math.abs(remaining) < .001) {
+  moveRoom(Math.exp(wheelZoomTarget), wheelZoomAnchor);
+  stopWheelZoom();
+  return;
  }
- cam(null);
+ const dt = wheelZoomTime ? Math.min(time - wheelZoomTime, 56) : 16;
+ wheelZoomTime = time;
+ const easedStep = remaining * (1 - Math.exp(-dt / 125));
+ const speedLimit = dt * .00085;
+ moveRoom(Math.exp(current + clamp(easedStep, -speedLimit, speedLimit)), wheelZoomAnchor);
+ wheelZoomFrame = requestAnimationFrame(animateWheelZoom);
 }
 
-roomFraming.addEventListener('click', event => {
- const button = event.target.closest('button[data-room-view]');
- if (button && !mode && !ov) selectRoomView(button.dataset.roomView);
+view.addEventListener('wheel', event => {
+ if (!canMoveRoom() || roomFraming.contains(event.target) || !event.deltaY) return;
+ event.preventDefault();
+ const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.clientHeight : 1;
+ const camera = roomCamera || initialRoomCamera(getRoomViewport());
+ const current = Math.log(camera.zoom);
+ const amount = clamp(event.deltaY * units, -140, 140) * .0009;
+ const target = wheelZoomFrame ? wheelZoomTarget : current;
+ // Limit queued motion so fast scrolling stops promptly when the wheel stops.
+ const min = Math.max(0, current - .22);
+ const max = Math.min(Math.log(maxRoomZoom), current + .22);
+ wheelZoomTarget = clamp(target - amount, min, max);
+ wheelZoomAnchor = {x: event.clientX, y: event.clientY};
+ if (motionReduced()) {
+  stopWheelZoom();
+  moveRoom(Math.exp(wheelZoomTarget), wheelZoomAnchor);
+ } else if (!wheelZoomFrame && Math.abs(wheelZoomTarget - current) > .0001) {
+  wheelZoomFrame = requestAnimationFrame(animateWheelZoom);
+ }
+}, {passive: false});
+
+const roomPointers = new Map();
+let draggingRoom = false;
+let suppressRoomClick = false;
+const pointerPoint = event => ({x: event.clientX, y: event.clientY});
+const midpoint = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+view.addEventListener('pointerdown', event => {
+ if (!canMoveRoom() || roomFraming.contains(event.target) || event.button !== 0 || roomPointers.size >= 2) return;
+ stopWheelZoom();
+ if (!roomPointers.size) suppressRoomClick = false;
+ roomPointers.set(event.pointerId, pointerPoint(event));
+ if (roomPointers.size === 2) {
+  draggingRoom = true;
+  for (const id of roomPointers.keys()) view.setPointerCapture(id);
+ }
+});
+view.addEventListener('pointermove', event => {
+ const previous = roomPointers.get(event.pointerId);
+ if (!previous || !canMoveRoom()) return;
+ const next = pointerPoint(event);
+ if (!draggingRoom && distance(previous, next) < 6) return;
+ if (!draggingRoom) {
+  draggingRoom = true;
+  view.setPointerCapture(event.pointerId);
+ }
+ roomPointers.set(event.pointerId, next);
+ const camera = roomCamera || initialRoomCamera(getRoomViewport());
+ if (roomPointers.size === 2) {
+  const other = [...roomPointers].find(([id]) => id !== event.pointerId)[1];
+  const ratio = distance(next, other) / Math.max(1, distance(previous, other));
+  moveRoom(camera.zoom * ratio, midpoint(previous, other), midpoint(next, other));
+ } else {
+  moveRoom(camera.zoom, previous, next);
+ }
+});
+function releaseRoomPointer(event) {
+ if (!roomPointers.delete(event.pointerId)) return;
+ if (draggingRoom) suppressRoomClick = true;
+ if (!roomPointers.size) draggingRoom = false;
+}
+// A room drag can cross the footer or other text outside the stage.
+addEventListener('selectstart', event => {
+ if (roomPointers.size && canMoveRoom()) event.preventDefault();
+}, true);
+addEventListener('pointerup', releaseRoomPointer);
+addEventListener('pointercancel', releaseRoomPointer);
+view.addEventListener('click', event => {
+ if (!suppressRoomClick || !event.detail) return;
+ suppressRoomClick = false;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+}, true);
+addEventListener('blur', () => {
+ stopWheelZoom();
+ roomPointers.clear();
+ draggingRoom = false;
+ suppressRoomClick = false;
 });
 
 stage.addEventListener('focusin', event => {
- if (mode || ov || !document.body.classList.contains('room-framed') || !event.target.matches(':focus-visible')) return;
- const bounds = event.target.getBoundingClientRect();
- const targetX = (bounds.left + bounds.right) / 2;
- if (targetX >= 12 && targetX <= view.clientWidth - 12) return;
- const roomBounds = stage.getBoundingClientRect();
- const relativeX = (targetX - roomBounds.left) / roomBounds.width;
- selectRoomView(relativeX < .32 ? 'left' : relativeX > .70 ? 'right' : 'center');
+ if (mode || ov || !event.target.matches(':focus-visible')) return;
+ const rect = event.target.getBoundingClientRect();
+ const bounds = getRoomViewport();
+ const x = (rect.left + rect.right) / 2, y = (rect.top + rect.bottom) / 2;
+ if (x >= 12 && x <= bounds.width - 12 && y >= bounds.top && y <= bounds.top + bounds.visibleHeight) return;
+ const camera = roomCamera || initialRoomCamera(bounds);
+ moveRoom(camera.zoom, {x, y}, {x: bounds.centerX, y: bounds.centerY});
 });
 
 function cam(m,instant){
@@ -190,7 +431,7 @@ function cam(m,instant){
  const vw=view.clientWidth||innerWidth,vh=view.clientHeight||innerHeight;
  stage.style.transition=instant?'none':'';
  if(!m){frameRoom(vw,vh,W,H);fitDesktop();return}
- document.body.classList.remove('room-framed');
+ document.body.classList.remove('room-desk-close');
  const bx=(vw-W)/2,by=(vh-H)/2;
  if(m==='screen'){
   const {xScale,yScale}=projectMonitor(vw,vh,W,H);
@@ -204,8 +445,8 @@ function cam(m,instant){
  stage.style.transform=`translate(${vw/2-W*fx*scale-bx}px,${vh/2-H*fy*scale-by}px) scale(${scale})`;
  fitDesktop();
 }
-function setMode(m){mode=m;document.body.classList.toggle('shelfview',m==='shelf');document.body.classList.toggle('zm',!!m);document.body.classList.toggle('monitor-view',m==='screen');document.body.classList.toggle('guestbook-view',m==='guestbook')}
-function setHint(){hint.textContent=isOff?'PC dimatikan. Klik monitor untuk hidupkan semula':mode==='screen'?'Butang pada bezel atau Esc untuk kembali ke bilik':mode==='window'?'Nikmati pemandangan… (Esc untuk kembali)':mode==='box'?'Pilih fail case untuk dibuka (Esc untuk kembali)':mode==='shelf'&&!ov?'Pilih buku untuk dibaca, atau kotak arkib di atas (Esc untuk kembali)':ov==='book'?'Klik halaman atau guna ← → untuk selak (Esc tutup)':mode==='guestbook'?'Buku tetamu':ov==='gal'?'Guna ← → untuk lihat gambar (Esc tutup)':ov==='cc'?'Command Center · Esc untuk tutup':'Teroka ruang kerja Trugate'}
+function setMode(m){if(m)stopWheelZoom();mode=m;document.body.classList.toggle('shelfview',m==='shelf');document.body.classList.toggle('zm',!!m);document.body.classList.toggle('monitor-view',m==='screen');document.body.classList.toggle('guestbook-view',m==='guestbook')}
+function setHint(){hint.textContent=isOff?'PC dimatikan. Klik monitor untuk hidupkan semula':mode==='screen'?'Butang pada bezel atau Esc untuk kembali ke bilik':mode==='window'?'Nikmati pemandangan… (Esc untuk kembali)':mode==='box'?'Pilih fail case untuk dibuka (Esc untuk kembali)':mode==='shelf'&&!ov?'Pilih buku untuk dibaca, atau kotak arkib di atas (Esc untuk kembali)':ov==='book'?'Klik halaman atau guna ← → untuk selak (Esc tutup)':mode==='guestbook'?'Membuka buku…':ov==='gal'?'Guna ← → untuk lihat gambar (Esc tutup)':ov==='cc'?'Command Center · Esc untuk tutup':'Teroka ruang kerja Trugate'}
 function zoom(on,instant){
  const wasZoomed=zoomed;
  zoomed=on;
@@ -238,6 +479,7 @@ function showMonitorPower(on){
  $('#pwr').style.opacity=on?1:0;
  $('#mglow').classList.toggle('on',on);
  document.body.classList.toggle('room-powered',on);
+ globalThis.roomAudio?.updateFan();
 }
 
 function powerOn(duration=650){
@@ -256,6 +498,7 @@ function powerOn(duration=650){
   ready=true;
   ui.inert=!zoomed;
   boot.hidden=true;
+  globalThis.roomAudio?.boot();
   lastAct=Date.now();
   setHint();
  },duration);
@@ -278,12 +521,89 @@ function returnFromMonitor(){
  if(zoomed)zoom(false);
 }
 monitorPower.addEventListener('click',returnFromMonitor);
-function openWin(){if(mode||ov)return;setMode('window');cam('window');$('#back').style.display='block';setHint();setTimeout(()=>{if(mode==='window')vista.classList.add('show')},950)}
-function closeWin(){vista.classList.remove('show');setMode(null);setTimeout(()=>{if(!mode)cam(null)},500);$('#back').style.display='none';setHint()}
-function openShelf(){if(mode||ov)return;setMode('shelf');cam('shelf');$('#back').style.display='block';setHint()}
-function closeShelf(){setMode(null);cam(null);$('#back').style.display='none';setHint()}
-function openBox(){if((mode&&mode!=='shelf')||ov)return;setMode('box');cam('box');$('#back').style.display='block';renderStack();$('#adet').innerHTML='<div class="ahint">📂 Pilih satu fail di sebelah kiri untuk dibuka</div>';ai=-1;setHint();setTimeout(()=>{if(mode==='box'){$('#arch').classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#arch').classList.add('in')))}},1000)}
-function closeBox(){$('#arch').classList.remove('in');setTimeout(()=>$('#arch').classList.remove('show'),600);setMode(null);setTimeout(()=>{if(!mode)cam(null)},350);$('#back').style.display='none';setHint()}
+function openWin() {
+ if (mode || ov) return;
+ setMode('window');
+ cam('window');
+ $('#back').style.display = 'block';
+ setHint();
+ setTimeout(() => {
+  if (mode !== 'window') return;
+  vista.inert = false;
+  vista.classList.add('show');
+  $('#window-opening').focus({preventScroll: true});
+ }, 950);
+}
+
+function closeWin() {
+ if (document.activeElement === $('#window-opening') || document.activeElement === $('#explore-open')) $('#winhit').focus({preventScroll: true});
+ vista.inert = true;
+ vista.classList.remove('show');
+ setMode(null);
+ setTimeout(() => { if (!mode) cam(null); }, 500);
+ $('#back').style.display = 'none';
+ setHint();
+}
+function openShelf() {
+ if (mode || ov) return;
+ renderShelfCategories();
+ setMode('shelf');
+ cam('shelf');
+ $('#back').style.display = 'block';
+ setHint();
+}
+
+function resetShelfFilter() {
+ if (!shelfCategory) return;
+ shelfCategory = '';
+ renderShelf();
+}
+
+function closeShelf() {
+ resetShelfFilter();
+ setMode(null);
+ cam(null);
+ $('#back').style.display = 'none';
+ setHint();
+}
+
+function openBox() {
+ if ((mode && mode !== 'shelf') || ov) return;
+ archiveCategory = mode === 'shelf' ? shelfCategory : '';
+ aq = '';
+ $('#asq').value = '';
+ $('#archive-category').textContent = archiveCategory;
+ setMode('box');
+ cam('box');
+ $('#back').style.display = 'block';
+ ai = -1;
+ renderStack();
+ $('#adet').innerHTML = '<div class="ahint">Pilih fail untuk dibaca.</div>';
+ setHint();
+ setTimeout(() => {
+  if (mode !== 'box') return;
+  $('#arch').classList.add('show');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#arch').classList.add('in')));
+ }, 1000);
+}
+
+function closeBox() {
+ $('#arch').classList.remove('in');
+ setTimeout(() => $('#arch').classList.remove('show'), 600);
+ resetShelfFilter();
+ setMode(null);
+ setTimeout(() => { if (!mode) cam(null); }, 350);
+ $('#back').style.display = 'none';
+ setHint();
+}
+
+shelfSelect.addEventListener('change', () => {
+ shelfCategory = shelfSelect.value;
+ renderShelf();
+ const shown = computeShelf(shelfCategory).length;
+ $('#shelf-count').textContent = `${shown} / ${categoryPosts(shelfCategory).length} buku`;
+});
+$('#shelf-archive').addEventListener('click', openBox);
 function goBack(){if(mode==='window')closeWin();else if(mode==='box')closeBox();else if(mode==='shelf')closeShelf();else if(mode==='guestbook')closeGuestCamera();else zoom(false)}
 addEventListener('resize',()=>{cam(mode,true);if(ov==='book')sizeBook()});cam(null,true);
 $('#winhit').addEventListener('click',openWin);$('#fbox').addEventListener('click',openBox);$('#shelfhit').addEventListener('click',openShelf);
@@ -316,16 +636,16 @@ function loopSS(){if(!ssOn)return;const W=ssc.width,H=ssc.height,t=(performance.
  c.fillStyle='rgba(180,200,230,.35)';c.font='14px Segoe UI,system-ui,sans-serif';c.fillText('Gerakkan tetikus untuk bangun',W/2,H-24);
  ssRaf=requestAnimationFrame(loopSS)}
 let ai=-1,aq='';
-function filt(){const q=aq.trim().toLowerCase();return archList().filter(a=>!q||a.title.toLowerCase().includes(q)||String(a.no)===q||('case #'+a.no).includes(q)||a.tag.toLowerCase().includes(q))}
+function filt(){const q=aq.trim().toLowerCase();return archList(archiveCategory).filter(a=>!q||a.title.toLowerCase().includes(q)||String(a.no)===q||('case #'+a.no).includes(q)||a.tag.toLowerCase().includes(q))}
 function renderStack(){const L=filt();$('#acnt').textContent=L.length+' fail';
  $('#astack').innerHTML=L.map((a,i)=>{const f=FOLD[a.no%4];return`<div class="fold ${a.no===ai?'on':''}" data-no="${a.no}" style="--tx:${(i%3)*33.5}%;--fc:${f[0]};--fc2:${f[1]};z-index:${i+1}"><div class="tab">CASE #${a.no}</div><div class="bd">${esc(a.title)}</div></div>`}).join('')||'<div class="ahint">Tiada fail dijumpai</div>';
  document.querySelectorAll('.fold').forEach(f=>f.onclick=()=>showCase(+f.dataset.no))}
-function showCase(no){ai=no;const L=archList(),i=L.findIndex(a=>a.no===no);if(i<0)return;const a=L[i];document.querySelectorAll('.fold').forEach(f=>f.classList.toggle('on',+f.dataset.no===no));
+function showCase(no){ai=no;const L=filt(),i=L.findIndex(a=>a.no===no);if(i<0)return;const a=L[i];document.querySelectorAll('.fold').forEach(f=>f.classList.toggle('on',+f.dataset.no===no));
  const body=blocks(a.text).map(b=>b.h?`<h3>${esc(b.h)}</h3>`:`<p>${esc(b.p).replace(/\n/g,'<br>')}</p>`).join('');
  $('#adet').innerHTML=`<div class="dos"><div class="paperwrap"><div class="cv">CASE #${a.no}<small>trugate.net · ARKIB</small></div><div class="paper"><div class="clip"></div><div class="stamp">ARKIB</div><div class="meta">Case #${a.no} · ${fmtD(a.date)}</div><h2>${esc(a.title)}</h2><div class="tags"><span>${esc(a.tag)}</span><span>ARKIB</span></div><br>${body}${imgHTML(a.img)}</div></div><div class="dnav"><button id="ap" ${i<=0?'disabled':''}>‹ Case #${i>0?L[i-1].no:'-'}</button><button id="an" ${i>=L.length-1?'disabled':''}>Case #${i<L.length-1?L[i+1].no:'-'} ›</button></div></div>`;
  $('#ap').onclick=()=>showCase(L[i-1].no);$('#an').onclick=()=>showCase(L[i+1].no)}
 $('#asq').oninput=e=>{aq=e.target.value;renderStack()};$('#aclose').onclick=closeBox;
-function refreshAll(){renderShelf();if($('#arch').classList.contains('show'))renderStack()}
+function refreshAll(){renderShelf();if(mode==='shelf')renderShelfCategories();if($('#arch').classList.contains('show'))renderStack()}
 let gi=0;
 const framedArt=[
  ['lake','Tasik Alpen','Siluet gunung dan pantulan tasik waktu senja.'],
@@ -382,7 +702,16 @@ function updBook(){const b=$('#bk');b.classList.toggle('open',bk_k>0&&bk_k<bk_N)
 function flip(j,to){const l=document.querySelector(`.leaf[data-j="${j}"]`);l.style.zIndex=1000;l.classList.toggle('fl',to);bookDelay(()=>{l.style.zIndex=to?j+1:bk_N-j},550)}
 function bNext(){if(bk_k>=bk_N)return;flip(bk_k,true);bk_k++;updBook()}
 function bPrev(){if(bk_k<=0)return;bk_k--;flip(bk_k,false);updBook()}
-function spineEl(g,c){const f=$('#flyer');f.style.background=`linear-gradient(90deg,${c[1]},${c[0]} 30%,${c[0]})`;f.innerHTML=`<div class="sp"><span>${esc(CB.title)}</span></div>`;const r=g.getBoundingClientRect();Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',display:'block'});return f}
+function spineEl(anchor, book) {
+ const flyer = $('#flyer');
+ const [front, spine] = book.c;
+ flyer.style.background = `linear-gradient(90deg,${spine},${front} 30%,${front})`;
+ flyer.innerHTML = book.guest ? '' : `<div class="sp"><span>${esc(book.title)}</span></div>`;
+ const rect = anchor.getBoundingClientRect();
+ Object.assign(flyer.style, {left: rect.left+'px', top: rect.top+'px',
+  width: rect.width+'px', height: rect.height+'px', display: 'block'});
+ return flyer;
+}
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bookDelay = (fn, duration) => setTimeout(fn, motionReduced() ? 0 : duration);
 const guestStorageKey = 'tg_guestbook_v1';
@@ -461,7 +790,7 @@ function closeGuestCamera() {
 }
 
 function bookBackground(inert) {
- for (const selector of ['#view','#foot','#theme','#back']) $(selector).inert = inert;
+ for (const selector of ['#view','#foot','#theme','#back','#shelf-controls']) $(selector).inert = inert;
 }
 
 function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
@@ -471,7 +800,7 @@ function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
  bk_g = anchor;
  bk_trigger = restoreTarget;
  const [width,height] = sizeBook();
- const flyer = spineEl(anchor, content.c);
+ const flyer = spineEl(anchor, content);
  const layer = $('#bv');
  layer.classList.add('show');
  layer.focus({preventScroll:true});
@@ -483,7 +812,7 @@ function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
  requestAnimationFrame(() => requestAnimationFrame(() => {
   Object.assign(flyer.style, {left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',
    width:width+'px',height:height+'px'});
-  flyer.querySelector('.sp').style.opacity = 0;
+  if (!content.guest) flyer.querySelector('.sp').style.opacity = 0;
  }));
  bookDelay(() => {
   buildBook();
@@ -501,7 +830,7 @@ function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
 
 function openBook(index, anchor) {
  if ((mode && mode !== 'shelf') || ov || bk_busy) return;
- const post = computeShelf()[index];
+ const post = computeShelf(shelfCategory)[index];
  if (!post) return;
  const cases = caseNo();
  showBook({title:post.title,sub:`Case #${cases[post.id]} · ${fmtD(post.date)}`,
@@ -522,7 +851,7 @@ function closeBook() {
  bookDelay(() => {
   const flyer=$('#flyer'), colors=CB.c;
   flyer.style.background=`linear-gradient(135deg,${colors[1]},${colors[0]})`;
-  flyer.innerHTML=`<div class="sp" style="opacity:0"><span>${esc(CB.title)}</span></div>`;
+  flyer.innerHTML=CB.guest ? '' : `<div class="sp" style="opacity:0"><span>${esc(CB.title)}</span></div>`;
   Object.assign(flyer.style,{left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',
    width:width+'px',height:height+'px',display:'block'});
   $('#bk').classList.remove('vis');
@@ -530,7 +859,7 @@ function closeBook() {
   $('#bv').classList.remove('dim');
   requestAnimationFrame(() => requestAnimationFrame(() => {
    Object.assign(flyer.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-   flyer.querySelector('.sp').style.opacity=1;
+   if (!CB.guest) flyer.querySelector('.sp').style.opacity=1;
   }));
   bookDelay(() => {
    flyer.style.display='none';
@@ -587,7 +916,7 @@ function openCC(editor = false) {
  requestAnimationFrame(() => {
   if (ov !== 'cc') return;
   cc.classList.add('in');
-  $(editor ? '#dash nav button.on' : '#cu').focus();
+  $(editor ? '#dash nav button.on' : '#cc-sign-in').focus();
  });
  setHint();
 }
@@ -609,13 +938,16 @@ $('#mughit').addEventListener('click', () => openCC());
 $('#open-local-editor').addEventListener('click', () => openCC(true));
 $('#cclogin').addEventListener('submit', event => {
  event.preventDefault();
- $('#cp').value = '';
- $('#ccmsg').textContent = 'Log masuk belum tersedia.';
+ if (location.protocol === 'file:' || event.currentTarget.dataset.accessReady !== 'true') {
+  $('#ccmsg').textContent = 'Log masuk tersedia selepas Cloudflare Access dikonfigurasi.';
+  return;
+ }
+ location.assign('/command-center');
 });
 
 function toast(t){hint.textContent=t;setTimeout(setHint,2400)}
 function editForm(e){const p=e==='new'?{title:'',date:new Date().toISOString().slice(0,10),tag:'Panduan',img:'',text:''}:POSTS.find(x=>x.id===e);if(!p)return'<p>Tidak dijumpai.</p>';
- return`<h3>${e==='new'?'Post baharu':'Edit post'}</h3><div class="fld"><label>Tajuk</label><input id="ftitle" value="${esc(p.title)}"></div><div class="fld"><label>Tarikh</label><input id="fdate" type="date" value="${esc(p.date)}"></div><div class="fld"><label>Tag</label><select id="ftag">${TAGS.map(t=>`<option ${t===p.tag?'selected':''}>${t}</option>`).join('')}</select></div><div class="fld"><label>Gambar (a, b, c atau URL; kosongkan jika tiada)</label><input id="fimg" value="${esc(p.img||'')}"></div><div class="fld"><label>Kandungan (guna "## Tajuk kecil", dan baris kosong antara perenggan)</label><textarea id="ftext">${esc(p.text)}</textarea></div><div class="bar"><button class="dbtn pri" data-act="save" data-id="${e}">Simpan</button><button class="dbtn" data-act="cancel">Batal</button></div><p class="note">Rak buku memaparkan ${SLOTS} post terbaru secara automatik. Post yang lebih lama masuk ke arkib.</p>`}
+ return`<h3>${e==='new'?'Post baharu':'Edit post'}</h3><div class="fld"><label>Tajuk</label><input id="ftitle" value="${esc(p.title)}"></div><div class="fld"><label>Tarikh</label><input id="fdate" type="date" value="${esc(p.date)}"></div><div class="fld"><label>Tag</label><select id="ftag">${[...new Set([...TAGS,p.tag])].map(t=>`<option ${t===p.tag?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="fld"><label>Gambar (a, b, c atau URL; kosongkan jika tiada)</label><input id="fimg" value="${esc(p.img||'')}"></div><div class="fld"><label>Kandungan (guna "## Tajuk kecil", dan baris kosong antara perenggan)</label><textarea id="ftext">${esc(p.text)}</textarea></div><div class="bar"><button class="dbtn pri" data-act="save" data-id="${e}">Simpan</button><button class="dbtn" data-act="cancel">Batal</button></div><p class="note">Rak buku memaparkan ${SLOTS} post terbaru secara automatik. Post yang lebih lama masuk ke arkib.</p>`}
 function dashTab(t,edit=null){curTab=t;document.querySelectorAll('#dash nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const m=caseNo(),shelfIds=new Set(computeShelf().map(p=>p.id)),sorted=[...POSTS].sort(byDate);let h='';
  const rows=(L)=>L.map(p=>`<tr><td>#${m[p.id]}</td><td>${esc(p.title)}</td><td>${fmtD(p.date)}</td><td>${esc(p.tag)}</td><td><span class="badge ${shelfIds.has(p.id)?'rak':''}">${shelfIds.has(p.id)?'Rak':'Arkib'}</span></td><td><button data-act="edit" data-id="${p.id}">Edit</button> <button class="dng" data-act="del" data-id="${p.id}">Padam</button></td></tr>`).join('');
  if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${SETTINGS.ss?`aktif selepas ${SETTINGS.idle}s`:'dimatikan'}</li></ul><p class="note">Data post disimpan dalam pelayar ini (localStorage). Untuk terbit untuk semua pelawat, eksport <b>content.json</b> (tab Tetapan) atau sambungkan ke CMS/pelayan.</p>`;
@@ -659,7 +991,7 @@ $('#fimport').addEventListener('change',e=>{
 document.querySelectorAll('#dash nav button').forEach(b=>b.onclick=()=>dashTab(b.dataset.t));
 if(/^https?:$/.test(location.protocol)&&(!hasLocal||!hasLocalSet)){fetch('content.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const c=parseContent(j);if(c.posts&&!hasLocal){POSTS=c.posts;refreshAll()}if(c.settings&&!hasLocalSet)Object.assign(SETTINGS,c.settings)}).catch(()=>{})}
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#tools').open||guestDialog.open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
+ if(e.key==='Escape'){if($('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
  if(ov==='book'&&!bk_busy&&!guestDialog.open&&!e.target?.closest?.('input,textarea,select')){
   if(e.key==='ArrowRight')bNext();
   if(e.key==='ArrowLeft')bPrev();
@@ -671,7 +1003,7 @@ addEventListener('blur',()=>document.querySelectorAll('.kc.press').forEach(k=>k.
 addEventListener('mousedown',e=>{const m=$(e.button===2?'#mR':'#mL');if(m)m.classList.add('press')});
 addEventListener('mouseup',()=>document.querySelectorAll('.mb.press').forEach(m=>m.classList.remove('press')));
 const wins=$('#wins'),tbapps=$('#tbapps'),W_={};
-Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('div');w.className='win';w.style.left=(110+i*22)+'px';w.style.top=(24+i*18)+'px';
+Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('div');w.className='win';w.dataset.app=k;w.style.left=(110+i*22)+'px';w.style.top=(k==='projects'?36:24+i*18)+'px';
  w.innerHTML=`<div class="tbar"><span>${ic}&nbsp;<b>${t} — trugate.net</b></span><div class="ctl"><button type="button" class="mn" aria-label="Minimakan">—</button><button type="button" class="mx" aria-label="Maksimumkan atau pulihkan">▢</button><button type="button" class="x" aria-label="Tutup aplikasi">✕</button></div></div><div class="body">${h}</div>`;wins.appendChild(w);
  const b=document.createElement('button');b.type='button';b.className='tb';b.textContent=ic;b.setAttribute('aria-label',t);b.style.display='none';tbapps.appendChild(b);
  W_[k]={w,b,min:false};
@@ -683,6 +1015,10 @@ Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('
  w.addEventListener('mousedown',()=>focus(k));
  w.querySelector('.tbar').onmousedown=e=>{if(e.target.closest('.ctl')||w.classList.contains('max'))return;const rect=screen.getBoundingClientRect(),scaleX=rect.width/desktopWidth,scaleY=rect.height/desktopHeight,sx0=e.clientX,sy0=e.clientY,ox=w.offsetLeft,oy=w.offsetTop;
   w.style.transition='none';const mv=ev=>{w.style.left=Math.max(0,Math.min(desktopWidth-w.offsetWidth,ox+(ev.clientX-sx0)/scaleX))+'px';w.style.top=Math.max(0,Math.min(desktopHeight-w.offsetHeight-64,oy+(ev.clientY-sy0)/scaleY))+'px'},up=()=>{w.style.transition='';removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)}});
+W_.projects.w.querySelector('.portfolio-demo').addEventListener('click', event => {
+ event.stopPropagation();
+ returnFromMonitor();
+});
 function focus(k){W_[k].w.style.zIndex=++z+10;refresh()}
 function minimize(k){const s=W_[k];s.min=true;s.w.classList.add('minz');refresh()}
 function restore(k){const s=W_[k];s.min=false;s.w.classList.remove('minz');focus(k)}
