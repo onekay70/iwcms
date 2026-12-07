@@ -106,7 +106,7 @@ function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelect
  const c=PAL_BOOK[p.id%PAL_BOOK.length],avail=h-24;let t=p.title,fs=7.6;const cap=f=>Math.floor(avail/(f*.56));
  if(t.length>cap(fs)){fs=Math.max(5.2,avail/(t.length*.56));if(t.length>cap(fs))t=t.slice(0,Math.max(3,cap(fs)-1))+'…'}
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title><rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text>`})}
-const portfolioProjects = [
+const fallbackProjects = [
  {
   title: 'iTrugate',
   type: 'Laman interaktif',
@@ -138,11 +138,25 @@ const portfolioProjects = [
  },
 ];
 
+let portfolioProjects = usesHttp ? null : fallbackProjects;
+
+function portfolioLink(value, text) {
+ if (typeof value !== 'string' || !value.startsWith('https://')) return '';
+ try {
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password) return '';
+  return `<a class="portfolio-demo" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+ } catch {
+  return '';
+ }
+}
+
 function renderPortfolio() {
  return `<section class="portfolio" aria-label="Projek &amp; portfolio">
   <h2>Projek &amp; portfolio</h2>
   <div class="portfolio-list">
-   ${portfolioProjects.map(project => `
+   ${!portfolioProjects ? '<p>Portfolio belum dapat dimuatkan.</p>' :
+    !portfolioProjects.length ? '<p>Belum ada projek yang diterbitkan.</p>' : portfolioProjects.map(project => `
     <details class="portfolio-project">
      <summary>
       <span class="portfolio-summary">
@@ -154,7 +168,11 @@ function renderPortfolio() {
      <div class="portfolio-detail">
       <p>${esc(project.detail)}</p>
       <ul class="portfolio-stack" aria-label="Teknologi">${project.stack.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
-      ${project.roomDemo ? '<button type="button" class="portfolio-demo">Teroka bilik</button>' : ''}
+      <div class="portfolio-links">
+       ${project.roomDemo ? '<button type="button" class="portfolio-demo">Teroka bilik</button>' : ''}
+       ${portfolioLink(project.demoUrl, 'Buka demo')}
+       ${portfolioLink(project.githubUrl, 'GitHub')}
+      </div>
      </div>
     </details>`).join('')}
   </div>
@@ -162,7 +180,7 @@ function renderPortfolio() {
 }
 
 const apps={about:['📁','About Us','<h2>Tentang iTrugate</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
-posts:['📰','Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p><p style="margin-top:10px;font-size:12px;color:#666">Urus draf melalui Penyunting setempat di footer.</p>'],
+posts:['📰','Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p>'],
 services:['🧰','Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
 contact:['✉️','Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
 projects:['💻','Projects',renderPortfolio()],
@@ -957,8 +975,14 @@ async function loadRoomContent(){
   const response = await fetch('/api/posts',{cache:'no-store'});
   if (response.status === 404 || (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))) {
    postSource = 'legacy';
+   portfolioProjects = fallbackProjects;
   } else {
    const data = await response.json();
+   if (Object.hasOwn(data,'projects')) {
+    portfolioProjects = Array.isArray(data.projects) ? data.projects : null;
+   } else if (response.ok) {
+    portfolioProjects = fallbackProjects;
+   }
    if(typeof data.settings?.ss==='boolean' && Number.isInteger(data.settings.idle) &&
       data.settings.idle>=3 && data.settings.idle<=3600 && ['stars','logo','clock'].includes(data.settings.type)){
     siteSettings=cleanSettings(data.settings);
@@ -976,6 +1000,7 @@ async function loadRoomContent(){
  if(legacy.posts&&!hasLocal)legacyPosts=legacy.posts;
  if(legacy.settings&&!hasLocalSet)Object.assign(SETTINGS,legacy.settings);
  POSTS=postSource==='legacy'?legacyPosts:publicPosts;
+ W_.projects.w.querySelector('.body').innerHTML = renderPortfolio();
  refreshAll();
 }
 if(usesHttp)loadRoomContent();
@@ -1004,7 +1029,8 @@ Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('
  w.addEventListener('mousedown',()=>focus(k));
  w.querySelector('.tbar').onmousedown=e=>{if(e.target.closest('.ctl')||w.classList.contains('max'))return;const rect=screen.getBoundingClientRect(),scaleX=rect.width/desktopWidth,scaleY=rect.height/desktopHeight,sx0=e.clientX,sy0=e.clientY,ox=w.offsetLeft,oy=w.offsetTop;
   w.style.transition='none';const mv=ev=>{w.style.left=Math.max(0,Math.min(desktopWidth-w.offsetWidth,ox+(ev.clientX-sx0)/scaleX))+'px';w.style.top=Math.max(0,Math.min(desktopHeight-w.offsetHeight-64,oy+(ev.clientY-sy0)/scaleY))+'px'},up=()=>{w.style.transition='';removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};addEventListener('mousemove',mv);addEventListener('mouseup',up)}});
-W_.projects.w.querySelector('.portfolio-demo').addEventListener('click', event => {
+W_.projects.w.addEventListener('click', event => {
+ if (!event.target.closest('button.portfolio-demo')) return;
  event.stopPropagation();
  returnFromMonitor();
 });

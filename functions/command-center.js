@@ -1,5 +1,6 @@
 import cloudflareAccess from '@cloudflare/pages-plugin-cloudflare-access';
 import {escapeHtml, postEditor} from '../server/post-editor.js';
+import {projectEditor} from '../server/project-editor.js';
 import {settingsEditor} from '../server/site-settings.js';
 
 const privateHeaders = {
@@ -9,7 +10,7 @@ const privateHeaders = {
  // Native form POSTs need their same-origin Origin header for the check below.
  'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
- 'X-Trugate-Build': 'v39',
+ 'X-Trugate-Build': 'v42',
 };
 
 function denied(request, status, message) {
@@ -53,8 +54,10 @@ export const onRequest = [
   if (request.method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) {
    return denied(request, 403, 'Asal permintaan tidak dibenarkan.');
   }
-  const viewingSettings = new URL(request.url).searchParams.get('tab') === 'settings';
-  const result = await (viewingSettings ? settingsEditor(context) : postEditor(context));
+  const tab = new URL(request.url).searchParams.get('tab');
+  const editors = {settings: settingsEditor, projects: projectEditor};
+  const editor = Object.hasOwn(editors, tab) ? editors[tab] : postEditor;
+  const result = await editor(context);
   if (result instanceof Response) return result;
   const html = `<!doctype html>
 <html lang="ms">
@@ -72,8 +75,9 @@ export const onRequest = [
   <h1>Command Center</h1>
   <p>Sesi disahkan untuk <strong><!--email_off-->${escapeHtml(identity)}<!--/email_off--></strong>.</p>
   <nav aria-label="Command Center">
-   <a href="/command-center"${viewingSettings ? '' : ' aria-current="page"'}>Pengurusan Post</a>
-   <a href="/command-center?tab=settings"${viewingSettings ? ' aria-current="page"' : ''}>Tetapan Laman</a>
+   <a href="/command-center"${editor === postEditor ? ' aria-current="page"' : ''}>Pengurusan Post</a>
+   <a href="/command-center?tab=projects"${editor === projectEditor ? ' aria-current="page"' : ''}>Pengurusan Projek</a>
+   <a href="/command-center?tab=settings"${editor === settingsEditor ? ' aria-current="page"' : ''}>Tetapan Laman</a>
    <a href="/">Kembali ke bilik</a>
    <a href="/cdn-cgi/access/logout">Log keluar</a>
   </nav>

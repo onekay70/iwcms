@@ -298,3 +298,7 @@
  .portfolio-type, #ui .portfolio-stack li { font-size: 17px; }
  .portfolio-demo { font-size: 18px; }
 }
+
+.portfolio-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.portfolio-links:empty { display: none; }
+.portfolio-links a.portfolio-demo { display: inline-block; text-decoration: none; }
