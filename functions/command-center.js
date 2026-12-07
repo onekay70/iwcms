@@ -1,5 +1,6 @@
 import cloudflareAccess from '@cloudflare/pages-plugin-cloudflare-access';
 import {escapeHtml, postEditor} from '../server/post-editor.js';
+import {guestbookEditor} from '../server/guestbook-editor.js';
 import {projectEditor} from '../server/project-editor.js';
 import {settingsEditor} from '../server/site-settings.js';
 
@@ -10,7 +11,7 @@ const privateHeaders = {
  // Native form POSTs need their same-origin Origin header for the check below.
  'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
- 'X-Trugate-Build': 'v42',
+ 'X-Trugate-Build': 'v43',
 };
 
 function denied(request, status, message) {
@@ -55,7 +56,7 @@ export const onRequest = [
    return denied(request, 403, 'Asal permintaan tidak dibenarkan.');
   }
   const tab = new URL(request.url).searchParams.get('tab');
-  const editors = {settings: settingsEditor, projects: projectEditor};
+  const editors = {settings: settingsEditor, projects: projectEditor, guestbook: guestbookEditor};
   const editor = Object.hasOwn(editors, tab) ? editors[tab] : postEditor;
   const result = await editor(context);
   if (result instanceof Response) return result;
@@ -77,6 +78,7 @@ export const onRequest = [
   <nav aria-label="Command Center">
    <a href="/command-center"${editor === postEditor ? ' aria-current="page"' : ''}>Pengurusan Post</a>
    <a href="/command-center?tab=projects"${editor === projectEditor ? ' aria-current="page"' : ''}>Pengurusan Projek</a>
+   <a href="/command-center?tab=guestbook"${editor === guestbookEditor ? ' aria-current="page"' : ''}>Buku Tetamu</a>
    <a href="/command-center?tab=settings"${editor === settingsEditor ? ' aria-current="page"' : ''}>Tetapan Laman</a>
    <a href="/">Kembali ke bilik</a>
    <a href="/cdn-cgi/access/logout">Log keluar</a>

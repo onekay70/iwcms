@@ -749,48 +749,99 @@ const guestDialog = $('#guest-sign');
 const guestForm = $('#guest-sign-form');
 let guestCameraTimer;
 let guestEntries = [];
+let guestLoadState = usesHttp ? 'loading' : 'ready';
+let guestRequest;
+let guestSubmitting = false;
 
-try {
- const saved = JSON.parse(localStorage.getItem(guestStorageKey) || '[]');
- if (Array.isArray(saved)) {
-  guestEntries = saved.filter(entry => typeof entry?.name === 'string' && entry.name.length <= 40 &&
-   typeof entry.message === 'string' && entry.message.length <= 240).slice(0, 20);
- }
-} catch {}
+if (!usesHttp) {
+ try {
+  const saved = JSON.parse(localStorage.getItem(guestStorageKey) || '[]');
+  if (Array.isArray(saved)) {
+   guestEntries = saved.filter(entry => typeof entry?.name === 'string' && entry.name.length <= 40 &&
+    typeof entry.message === 'string' && entry.message.length <= 240).slice(0, 20);
+  }
+ } catch {}
+}
 
 function renderGuestEntries() {
  const list = $('#guest-messages');
  if (!list) return;
- list.innerHTML = guestEntries.length ? guestEntries.map(entry =>
-  `<div class="guest-entry"><strong>${esc(entry.name)}</strong><p>${esc(entry.message)}</p></div>`).join('') :
-  '<p>Belum ada catatan.</p>';
+ if (guestLoadState === 'loading') {
+  list.textContent = 'Memuatkan catatan…';
+ } else if (guestLoadState === 'error') {
+  list.textContent = 'Catatan belum dapat dimuatkan. Buka semula buku untuk cuba lagi.';
+ } else {
+  list.innerHTML = guestEntries.length ? guestEntries.map(entry =>
+   `<div class="guest-entry"><strong>${esc(entry.name)}</strong><p>${esc(entry.message)}</p></div>`).join('') :
+   '<p>Belum ada catatan.</p>';
+ }
 }
 
-guestForm.addEventListener('submit', event => {
+async function loadGuestEntries() {
+ guestLoadState = 'loading';
+ renderGuestEntries();
+ try {
+  const response = await fetch('/api/guestbook',{cache:'no-store'});
+  if (!response.ok) throw new Error('Buku tetamu tidak tersedia');
+  const data = await response.json();
+  if (!Array.isArray(data.entries)) throw new Error('Respons buku tetamu tidak sah');
+  guestEntries = data.entries;
+  guestLoadState = 'ready';
+ } catch {
+  guestLoadState = 'error';
+ }
+ renderGuestEntries();
+}
+
+guestForm.addEventListener('submit', async event => {
  event.preventDefault();
+ if (guestSubmitting) return;
  const name = $('#guest-name').value.trim(), message = $('#guest-message').value.trim();
  const feedback = $('#guest-sign-status');
  if (!name || !message || name.length > 40 || message.length > 240) {
   feedback.textContent = 'Isi nama dan mesej yang sah.';
   return;
  }
- const next = [{name,message}, ...guestEntries].slice(0, 20);
+ const submit = guestForm.querySelector('[type="submit"]');
+ guestSubmitting = true;
+ submit.disabled = true;
+ feedback.textContent = 'Menghantar catatan…';
  try {
-  localStorage.setItem(guestStorageKey, JSON.stringify(next));
+  if (usesHttp) {
+   if (guestRequest?.name !== name || guestRequest?.message !== message) {
+    guestRequest = {id:crypto.randomUUID(),name,message};
+   }
+   const response = await fetch('/api/guestbook',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(guestRequest),
+   });
+   const result = await response.json();
+   if (response.status !== 202 || result.status !== 'pending') {
+    feedback.textContent = typeof result.error === 'string' ? result.error : 'Catatan belum dihantar.';
+    return;
+   }
+   guestRequest = null;
+  } else {
+   const next = [{name,message}, ...guestEntries].slice(0,20);
+   localStorage.setItem(guestStorageKey,JSON.stringify(next));
+   guestEntries = next;
+   renderGuestEntries();
+  }
+  const status = $('#guest-page-status');
+  if (status) status.textContent = usesHttp ? 'Catatan diterima dan sedang menunggu semakan.' : 'Catatan disimpan pada pelayar ini.';
+  guestForm.reset();
+  guestDialog.close();
  } catch {
-  feedback.textContent = 'Storan pelayar tidak tersedia. Catatan belum disimpan.';
-  return;
+  feedback.textContent = 'Catatan belum dapat disahkan. Cuba hantar semula.';
+ } finally {
+  guestSubmitting = false;
+  submit.disabled = false;
  }
- guestEntries = next;
- renderGuestEntries();
- $('#guest-page-status').textContent = 'Catatan disimpan.';
- guestForm.reset();
- guestDialog.close();
 });
 
 function guestBook(trigger, contact = false) {
  if (mode || ov || bk_busy) return;
  setMode('guestbook');
+ if (usesHttp) loadGuestEntries();
  cam('guestbook');
  $('#back').style.display = 'block';
  setHint();
@@ -802,7 +853,7 @@ function guestBook(trigger, contact = false) {
    c: ['#694852','#322738'],
    pages: [
     '<section class="guest-chapter"><h2>Hubungi</h2><p>Untuk pertanyaan atau maklum balas, hantar emel kepada kami.</p><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p></section>',
-    '<section class="guest-chapter"><h2>Catatan tetamu</h2><p>Catatan disimpan dalam pelayar ini sahaja.</p><button type="button" id="guest-sign-open">Tulis catatan</button><p id="guest-page-status" role="status"></p><div id="guest-messages"></div></section>',
+    `<section class="guest-chapter"><h2>Catatan tetamu</h2><p>${usesHttp ? 'Catatan akan dipaparkan selepas diluluskan.' : 'Catatan disimpan pada pelayar ini.'}</p><button type="button" id="guest-sign-open">Tulis catatan</button><p id="guest-page-status" role="status"></p><div id="guest-messages"></div></section>`,
    ],
    guest: true,
   };

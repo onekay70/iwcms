@@ -1,23 +1,26 @@
-# Trugate.net
+# iTrugate
 
-Trugate ialah ruang kerja maya interaktif. Bilik dilukis dengan SVG dan dikendalikan oleh HTML, CSS dan JavaScript. Objek dalam bilik membuka kandungan dan fungsi laman. Cawan kopi membawa pemilik ke **Command Center** melalui Cloudflare Access. Versi 31 menambah Pengurusan Post dengan storan Cloudflare D1.
+[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v43**.
 
-## Navigasi bilik
+## Teroka bilik
 
-| Objek | Fungsi |
+| Objek | Apa yang boleh dibuat |
 | --- | --- |
-| Rak buku dan kotak arkib | Baca post atau tapis mengikut kategori |
-| Monitor | Buka desktop maya, aplikasi dan portfolio. Tekan ikon ⏻ pada bezel atau `Esc` untuk kembali ke bilik |
-| Papan kekunci | Buka Alatan Web, termasuk pengekod URL dan Penjana CSS |
-| Cawan kopi | Buka pintu masuk Command Center |
-| Buku nota | Selak buku tetamu dan buka Hubungi |
-| Tingkap | Laras bukaan dan teroka pautan |
-| Pokok kecil di rak dinding | Buka Koleksi dan Wishlist |
-| PC, headphone dan lampu | Laras kipas RGB, audio bilik dan pencahayaan |
+| Monitor | Buka desktop maya, menu aplikasi, carian, kalendar dan **Projects**. Tekan simbol ⏻ pada bezel atau `Esc` untuk kembali ke bilik. |
+| Rak buku dan kotak arkib | Pilih post pada tulang buku. Tapis mengikut kategori atau buka arkib untuk post yang lebih lama. |
+| Cawan kopi | Buka Command Center dan log masuk melalui Cloudflare Access. |
+| Buku nota di atas meja | Selak buku tetamu, hantar catatan atau buka halaman Hubungi. Alamat hubungan ialah `hello@trugate.net`. |
+| Papan kekunci | Buka **Alatan Web**, termasuk pengekod dan penyahkod URL serta Penjana CSS. |
+| Tingkap | Laras bukaan untuk mengubah kelantangan bunyi luar. Pilih **Teroka pautan** untuk melihat atau menyimpan rujukan. |
+| Pokok kecil atau **Sudut Peribadi** | Urus Koleksi dan Wishlist pada pelayar semasa. |
+| Tower PC, headphone dan lampu | Laras RPM serta warna kipas RGB, kawal audio atau uji bunyi boot, dan gunalah suis lampu pada batang di bawah tudung. |
+| Bingkai lukisan | Buka galeri lima lukisan. |
 
-Scroll atau cubit untuk zum, dan seret untuk alih pandangan. Klik angka peratus di bawah kanan untuk kembali ke paparan seluruh bilik. **Kaca** membuka tetapan kabus panel.
+Scroll atau cubit untuk zum. Seret untuk mengalih pandangan. Butang **−** dan **+** mengezum dari tengah, dan klik angka peratus untuk memuatkan seluruh bilik. **Kaca** membuka pelaras kesan kabus panel. Butang di kanan atas menukar mod siang, malam dan automatik.
 
-## Struktur projek
+Bilik SVG mempunyai lapisan kayu, cahaya dan bayang. Lampu, wap kopi dan kipas PC bergerak atau berubah mengikut keadaan bilik. Audio dijana dalam pelayar dan bermula selepas interaksi. Pada skrin potret sempit, monitor melaras lebar mengikut ruang yang ada.
+
+## Struktur repo
 
 ```text
 .
@@ -26,126 +29,166 @@ Scroll atau cubit untuk zum, dan seret untuk alih pandangan. Klik angka peratus 
 ├── package-lock.json
 ├── functions/
 │   ├── command-center.js
-│   └── api/posts.js
-├── migrations/0001_trugate_posts.sql
+│   └── api/
+│       ├── posts.js
+│       └── guestbook.js
+├── migrations/
+│   ├── 0001_trugate_posts.sql
+│   ├── 0002_trugate_site_settings.sql
+│   ├── 0003_trugate_projects.sql
+│   └── 0004_trugate_guestbook.sql
 ├── server/
 └── trugate/
     ├── index.html
+    ├── favicon.ico
+    ├── assets/itrugate-boot.png
     ├── css/
-    ├── js/
-    └── README.md
+    └── js/room.js
 ```
 
-`trugate/` ialah direktori aset awam. `functions/command-center.js` memproses `/command-center` di Cloudflare. Kekalkan `functions/` dan `trugate/` pada aras yang sama dalam akar projek. Fail README dalam `trugate/` menerangkan butiran interaksi bilik.
+`trugate/` ialah direktori aset awam. `index.html` memuatkan bilik SVG, struktur desktop dan borang. `base.css` mengandungi gaya asas termasuk skrin boot, `scene.css` menggayakan suasana bilik, dan `desktop.css` menggayakan desktop, bezel dan buku tetamu. `room.js` mengendalikan navigasi, interaksi dan pemuatan kandungan. Pages Functions berada di `functions/` dengan logik aplikasi di `server/`. Simpan kandungan peribadi di luar direktori aset awam.
 
 ## Pratonton setempat
 
-Dari akar projek, jalankan pelayan statik dan buka [http://localhost:8000](http://localhost:8000).
+Jalankan dari akar repo dan buka [http://localhost:8000](http://localhost:8000).
 
 ```bash
 python3 -m http.server 8000 --directory trugate
 ```
 
-Untuk melihat bilik sahaja, buka juga `trugate/index.html` terus dalam pelayar. Pelayan statik digunakan untuk menguji bilik dan pemuatan `content.json`. Ujian log masuk penuh menggunakan domain deployment yang sudah dilindungi Cloudflare Access.
+Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajikan aset statik, jadi gunakan deployment Pages yang dikonfigurasi untuk menguji Cloudflare Access, D1, dan penghantaran catatan tetamu. Apabila `trugate/index.html` dibuka terus sebagai fail, buku tetamu menggunakan storan pelayar untuk pratonton offline.
 
-## Persediaan Cloudflare Pages dan Access
+## Persediaan Cloudflare Pages
 
-### 1. Bina dan deploy projek
+### Binaan dan deployment
 
-Untuk repo yang disambungkan ke Pages, gunakan konfigurasi ini.
-
-| Tetapan | Nilai |
+| Tetapan Pages | Nilai |
 | --- | --- |
-| Framework preset | None |
-| Root directory | Kosong jika fail di atas berada di akar repo. Jika projek berada dalam subfolder, masukkan laluan ke folder yang mengandungi `functions/`, `package.json` dan `trugate/` |
-| Build command | Biarkan kosong jika Pages memasang dependensi secara automatik. Gunakan `npm ci` jika pemasangan automatik dimatikan |
+| Framework preset | **None** |
+| Root directory | Kosong jika `functions/`, `package.json` dan `trugate/` berada di akar repo. Jika semuanya dalam subfolder, isi laluan subfolder itu. |
+| Build command | Kosong jika Pages memasang dependensi secara automatik. Gunakan `npm ci` jika pemasangan automatik dimatikan. |
 | Build output directory | `trugate` |
+| Custom domain | `i.trugate.net` |
 
-Jika projek menggunakan **Direct Upload**, jalankan arahan ini dari akar projek. Gantikan `NAMA_PROJEK_PAGES` dengan nama projek Pages yang sedia ada. Wrangler memerlukan sesi Cloudflare dengan akses kepada projek tersebut.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. ZIP kemas kini bergantung pada fail repo daripada versi sebelumnya.
+
+Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
 ```bash
 npm ci
 npx wrangler pages deploy trugate --project-name NAMA_PROJEK_PAGES
 ```
 
-Muat naik drag-and-drop dalam dashboard hanya sesuai untuk aset statik. Deployment ini memerlukan Git integration atau Wrangler untuk menyertakan Pages Functions.
+### Cloudflare Access dan pemboleh ubah runtime
 
-### 2. Hadkan Command Center kepada pemilik
+1. Tambah `i.trugate.net` pada **Custom domains** untuk projek Pages sedia ada.
+2. Dalam Cloudflare Zero Trust, aktifkan **One-time PIN**. Dalam aplikasi Access jenis **Self-hosted**, tambah destinasi `i.trugate.net/command-center`. Bilik di `/` dan API awam kekal terbuka.
+3. Tambah polisi **Allow** dengan syarat **Emails** untuk alamat pemilik sahaja. Salin nilai **Application Audience (AUD)** bagi aplikasi tersebut.
+4. Dalam Pages, tetapkan nilai berikut untuk **Production**. Semak bahawa borang `cclogin` dalam `trugate/index.html` menggunakan `data-access-ready="true"`. Deploy semula selepas mengubah konfigurasi.
 
-1. Dalam Cloudflare Zero Trust, aktifkan **One-time PIN** sebagai kaedah log masuk.
-2. Cipta atau semak aplikasi Access jenis **Self-hosted** untuk domain sebenar yang digunakan oleh pelawat. Tetapkan laluan kepada `/command-center` supaya bilik di `/` kekal awam.
-3. Pilih **One-time PIN** untuk aplikasi itu. Tetapkan polisi **Allow** dengan syarat **Emails** dan masukkan alamat emel pemilik sahaja.
-4. Salin nilai **Application Audience (AUD)** aplikasi tersebut dan semak nama pasukan Zero Trust.
-
-### 3. Tetapkan pemboleh ubah Pages
-
-Isi nilai ini dalam tetapan runtime projek Pages untuk **Production**. Jika Preview memerlukan log masuk, sediakan juga aplikasi Access dan nilai yang sepadan dengan domain Preview. Simpan nilai dalam tetapan Pages.
-
-| Pemboleh ubah | Nilai |
+| Nama | Nilai |
 | --- | --- |
-| `ACCESS_TEAM_DOMAIN` | URL pasukan seperti `https://nama-pasukan.cloudflareaccess.com` tanpa slash di hujung |
-| `ACCESS_AUD` | Application Audience bagi aplikasi yang melindungi `/command-center` |
+| `ACCESS_TEAM_DOMAIN` | URL pasukan seperti `https://nama-pasukan.cloudflareaccess.com`, tanpa slash di hujung |
+| `ACCESS_AUD` | Application Audience bagi aplikasi Access untuk `/command-center` |
 | `CC_OWNER_EMAIL` | Alamat emel pemilik yang sama seperti dalam polisi Access |
+| `POSTS_SOURCE` | `d1` apabila rak dan arkib sudah menggunakan post daripada D1 |
+| `TRUGATE_DB` | Binding jenis **D1 database** yang menunjuk kepada pangkalan data Production |
 
-### 4. Aktifkan pintu masuk dari cawan kopi
+Untuk Preview, sediakan tetapan Access dan pangkalan data Preview sendiri jika diperlukan. Apabila memindahkan deployment dari host lama, uji log masuk, rak, screensaver dan buku tetamu pada `i.trugate.net` sebelum membuat pengalihan dari host lama.
 
-Dalam `trugate/index.html`, cari borang dengan `id="cclogin"` dan ubah `data-access-ready="false"` kepada `data-access-ready="true"`. Deploy semula supaya tetapan runtime dan perubahan HTML digunakan. Pada versi HTTP atau HTTPS, butang pada panel cawan akan membawa pengguna ke `/command-center`. Jika Access sudah berfungsi di produksi, pastikan atribut tersebut kekal `true` apabila menyalin versi baharu.
+### Migrasi D1
 
-## Semakan selepas deploy
+Cipta atau pilih pangkalan data D1 dan tambah binding **TRUGATE_DB** melalui **Pages → Settings → Bindings**. Jalankan fail migrasi yang belum digunakan mengikut turutan di bawah. Gantikan `iwcms-db` jika binding menunjuk kepada pangkalan data dengan nama lain.
 
-1. Buka domain utama dalam pelayar persendirian. Pastikan bilik boleh digunakan tanpa log masuk.
-2. Klik **cawan kopi**, teruskan ke Cloudflare Access dan log masuk dengan PIN yang dihantar ke emel pemilik. Pastikan Command Center memaparkan emel yang betul.
-3. Klik **Log keluar**. Semak bahawa membuka semula laluan peribadi dalam sesi pelayar baharu memerlukan pengesahan sekali lagi. Sesi penyedia identiti yang masih aktif boleh mempengaruhi sama ada Cloudflare meminta PIN baharu dalam pelayar yang sama.
-4. Semak `/command-center` daripada pelayar tanpa sesi dan, jika URL `pages.dev` tersedia, semak URL itu juga. Paparan Command Center hanya boleh muncul dengan akses pemilik yang sah. Hos tanpa aplikasi Access yang sepadan boleh memulangkan respons ralat terus daripada Function.
+```powershell
+npx wrangler d1 execute iwcms-db --remote --file=migrations/0001_trugate_posts.sql
+npx wrangler d1 execute iwcms-db --remote --file=migrations/0002_trugate_site_settings.sql
+npx wrangler d1 execute iwcms-db --remote --file=migrations/0003_trugate_projects.sql
+npx wrangler d1 execute iwcms-db --remote --file=migrations/0004_trugate_guestbook.sql
+```
+
+| Migrasi | Kandungan |
+| --- | --- |
+| `0001` | Jadual dan indeks post, dengan had keseluruhan 500 post. |
+| `0002` | Jadual tetapan screensaver. Tetapan awam digunakan selepas simpanan pertama. |
+| `0003` | Jadual projek dan empat projek asal sebagai **Diterbitkan**. Migrasi berulang mengekalkan suntingan dan status sedia ada. |
+| `0004` | Jadual catatan dan status semakan buku tetamu. |
+
+### Cache pada domain custom
+
+Tetapkan **Bypass cache** untuk kedua-dua laluan API pada domain Production. Jika ada rule caching lain yang turut sepadan, susun rule bypass selepas rule itu.
+
+```text
+(http.host eq "i.trugate.net" and http.request.uri.path in {"/api/posts" "/api/guestbook"})
+```
+
+`/api/posts` menghantar post yang diterbitkan, tetapan screensaver dan projek yang diterbitkan. `/api/guestbook` menerima catatan baharu dan menghantar catatan yang diluluskan. Kedua-duanya menggunakan `Cache-Control: no-store`. Jika respons lama masih dicache, purge URL yang terjejas dan periksa respons baharu dalam **Network**.
+
+## Command Center
+
+| Modul | Aliran kerja |
+| --- | --- |
+| **Pengurusan Post** | Cari ikut tajuk atau tag, atau tapis **Draf / Diterbitkan**. Simpan sebagai draf, terbitkan, atau pilih **Tarik balik ke draf** pada post terbitan. Rak memaparkan post terbaru dan arkib menyediakan post yang selebihnya. |
+| **Tetapan Laman** | Aktifkan atau matikan screensaver dan pilih **Angkasa bintang + logo**, **Logo melantun** atau **Jam digital**. Tetapkan masa tunggu 3–3600 saat. Jam dan tarikhnya ikut `Asia/Kuala_Lumpur` serta memaparkan label **MYT**. |
+| **Pengurusan Projek** | Isi tajuk, jenis, penerangan, butiran, teknologi dipisahkan koma, dan pautan HTTPS untuk demo atau GitHub. Simpan draf, terbitkan atau tarik balik. Projek terbitan muncul dalam **Projects** pada desktop. Empat projek permulaan ialah iTrugate, TAW, Deadly Wars dan HIDUP+. |
+| **Buku Tetamu** | Semak catatan baharu dalam **Menunggu semakan**. Pilih **Luluskan** atau **Tolak**. Catatan diluluskan boleh **Disembunyikan** semula. Buku awam menunjukkan hingga 20 catatan terbaru yang diluluskan. Pelawat mengisi nama hingga 40 aksara dan mesej hingga 240 aksara. |
+
+Apabila menarik balik post atau projek, kandungan yang sudah disimpan kekal dalam draf. Untuk mengambil kira perubahan dalam borang, simpan perubahan itu sebelum menarik balik. Pilihan audio, kesan kaca, Koleksi dan Wishlist kekal mengikut pelayar.
+
+### Import kandungan lama
+
+**Penyunting setempat** telah dikeluarkan daripada footer sejak v39. Gunakan salinan `content.json` yang tersedia. Jika masih perlu mengeksport kandungan lama, gunakan versi yang masih mempunyai Penyunting setempat dalam profil pelayar dan host asal yang menyimpan data tersebut.
+
+1. Dalam **Pengurusan Post**, buka **Import post daripada JSON**, kemudian pilih fail sehingga 5 MB.
+2. Pilih **Draf**, iaitu pilihan lalai. Pilih **Diterbitkan** selepas memeriksa kandungan yang memang hendak dipaparkan kepada umum. Eksport lama menyimpan post tanpa beza status, dan ID yang sudah pernah diimport akan dilangkau pada import seterusnya.
+3. Semak kandungan dalam Command Center. Tetapkan `POSTS_SOURCE=d1` dan deploy semula apabila bersedia menggunakan D1 sebagai sumber rak dan arkib.
+
+Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dijadikan aset awam dalam penggunaan sumber lama. Tetapan screensaver global disimpan secara berasingan melalui **Tetapan Laman**. Catatan tetamu lama dalam storan pelayar kekal setempat sehingga dihantar semula secara sengaja.
+
+## Semakan produksi
+
+1. Buka [i.trugate.net](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` versi ini memulangkan `X-Trugate-Build: v43`. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
+4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
+5. Hantar catatan dalam incognito. Semak bahawa ia muncul dalam senarai semakan dahulu, kemudian masuk dalam buku selepas diluluskan. Semak tindakan **Sembunyikan** selepas itu.
 
 | Simptom | Semakan |
 | --- | --- |
-| Cawan masih menunjukkan mesej konfigurasi | Semak `data-access-ready="true"` dalam deployment semasa dan gunakan domain HTTP(S) |
-| Laluan `/command-center` memberi 404 atau membuka halaman bilik | Semak lokasi `functions/`, akar binaan, kaedah deployment dan log binaan Pages |
-| Function memberi 401 | Semak hos dan laluan aplikasi Access, sesi dan nilai `ACCESS_AUD`. Cuba sesi pelayar baharu |
-| Function memberi 403 | Semak padanan emel sesi dengan `CC_OWNER_EMAIL` dan polisi Access |
-| Function memberi 503 | Semak tiga pemboleh ubah runtime pada persekitaran yang digunakan, termasuk format `ACCESS_TEAM_DOMAIN`, kemudian deploy semula |
-| PIN belum diterima | Semak polisi emel, tetapan One-time PIN dan folder spam |
+| Cawan masih meminta konfigurasi | Semak `data-access-ready="true"` dan sahkan HTML yang dihantar datang daripada deployment semasa. |
+| `/command-center` memulangkan 404 atau laman bilik | Semak akar repo, output `trugate`, lokasi `functions/` dan log deployment Production. |
+| 401, 403 atau PIN belum diterima ketika log masuk | Semak destinasi Access, polisi emel, AUD, sesi pelayar dan tetapan One-time PIN. Semak juga folder spam. |
+| Borang memaparkan “Asal permintaan tidak dibenarkan” | Semak GET `/command-center` untuk penanda build dan `Referrer-Policy: same-origin`. Pastikan borang dibuka dan dihantar dari host sama, dan semak Response Header Transform jika polisi ditulis semula. |
+| Command Center memaparkan ralat konfigurasi atau 503 | Semak nilai runtime, binding `TRUGATE_DB` dan migrasi bagi modul yang gagal. |
+| Post, projek atau catatan belum berubah | Semak status dalam Command Center dan muat semula laman. Semak `/api/posts` atau `/api/guestbook` dan rule bypass pada host Production. |
+| Ikon atau JavaScript lama masih kelihatan | Semak URL aset yang dirujuk oleh HTML dalam **Network**. Purge URL aset yang masih dicache jika perlu. |
 
-## Pengurusan Post dalam D1
+## Sejarah versi
 
-Jika naik taraf daripada v30, teruskan menggunakan aplikasi Access dan tiga pemboleh ubah sedia ada. Semua tindakan pemilik menggunakan laluan `/command-center` yang sama. `/api/posts` ialah laluan awam untuk membaca post yang telah diterbitkan.
-
-1. **Buat salinan kandungan lama.** Pada domain dan profil pelayar yang menyimpan draf lama, buka **Penyunting setempat → Tetapan → Eksport content.json**. Simpan juga salinan `content.json` yang pernah diterbitkan, jika ada. Semak fail sebelum import kerana eksport lama menyimpan semua post dalam satu senarai tanpa status draf atau terbit.
-2. **Sediakan D1.** Cipta pangkalan data seperti `trugate-room` dalam akaun Cloudflare. Jalankan migrasi dari akar projek selepas log masuk ke Wrangler. Ganti `trugate-room` jika nama pangkalan data berbeza.
-
-   ```bash
-   npx wrangler d1 execute trugate-room --remote --file=migrations/0001_trugate_posts.sql
-   ```
-
-3. **Sambungkan D1 ke Pages.** Dalam projek Pages, buka **Settings → Bindings → Add → D1 database** dan gunakan `TRUGATE_DB` sebagai nama binding. Pilih pangkalan data tadi untuk **Production**. Jika menguji Preview, gunakan pangkalan data berasingan. Deploy v31 dan biarkan `POSTS_SOURCE` belum ditetapkan supaya kandungan awam masih datang daripada sumber lama semasa import.
-4. **Import dan semak.** Log masuk melalui cawan kopi dan buka **Import content.json**. Pilihan lalai ialah **Draf**. Fail yang sudah disemak dan hanya mengandungi post awam boleh diimport sebagai **Diterbitkan**. Jika salinan awam dan eksport draf berkongsi ID, import satu versi untuk setiap ID atau sunting versi yang telah diimport dalam Command Center. Import kedua melangkau ID lama yang sudah ada. Tetapan dalam eksport kekal sebagai salinan untuk fasa seterusnya.
-5. **Tukar paparan awam ke D1.** Selepas kandungan disemak, set pemboleh ubah teks `POSTS_SOURCE=d1` dalam persekitaran Pages yang sama dan deploy semula. Buka bilik dalam tetingkap persendirian, semak rak dan arkib. Rak memilih post terbaru dan bakinya masuk ke arkib. Jika D1 kosong, rak dan arkib tidak mempunyai post. Mengosongkan `POSTS_SOURCE` dan deploy semula akan menghidupkan kembali sumber lama, termasuk sebarang fail statik yang memang telah diterbitkan.
-
-### Gunakan editor
-
-- **Post baharu → Simpan draf** untuk menyimpan tanpa memasukkan post ke rak dan arkib.
-- Klik tajuk draf untuk menyuntingnya, kemudian klik **Terbitkan**. Bagi post yang sudah diterbitkan, **Terbitkan perubahan** mengemas kini versi yang dibaca pelawat.
-- Fail import terhad kepada 5 MB. Jumlah draf dan post diterbitkan dalam modul ini terhad kepada 500.
-- Apabila sumber D1 aktif, **Penyunting setempat** masih tersedia untuk tetapan screensaver dan eksport salinan post lama. Suntingan post dilakukan dari Command Center. Pilihan pelawat seperti audio dan kesan kaca disimpan dalam pelayar masing-masing.
-
-### Semak aliran terbit
-
-1. Simpan satu draf daripada Command Center. Pastikan tajuknya tidak muncul dalam rak, arkib atau `/api/posts` semasa `POSTS_SOURCE=d1`.
-2. Terbitkan post itu dan muat semula bilik sebagai pelawat. Semak post muncul mengikut tarikh dan kategorinya.
-3. Jika Command Center memaparkan arahan menyambung D1, semak binding `TRUGATE_DB`. Jika modul gagal memuat selepas binding dibuat, semak migrasi dan deployment persekitaran tersebut.
-
-## Fasa seterusnya
-
-Pindahkan tetapan laman seperti screensaver ke Command Center. Selepas tetapan boleh diurus di sana dan salinan lama telah disemak, pautan Penyunting setempat boleh dikeluarkan daripada footer.
+| Versi | Perubahan |
+| --- | --- |
+| v34 | **Tetapan Laman** berpindah ke D1. Pemilik boleh menentukan jenis, masa tunggu dan status screensaver. |
+| v35 | Jam digital screensaver ikut waktu Malaysia. Favicon monitor biru dengan huruf T diperkenalkan. |
+| v36 | Penjenamaan **iTrugate**, persediaan domain `i.trugate.net` dan ikon berwarna berinspirasikan nod rangkaian, kelopak serta bintang. |
+| v37 | Latar biru gelap dibuang daripada ikon berwarna. Favicon dilengkapi fail ICO telus bersaiz 16, 32, 48 dan 64 piksel. |
+| v38 | Skrin boot menggunakan nama iTrugate. Post terbitan boleh ditarik balik ke draf. |
+| v39 | Penyunting setempat dikeluarkan daripada footer. Carian tajuk atau tag dan tapisan status ditambah pada Pengurusan Post. |
+| v40 | Spinner boot diganti dengan ikon iTrugate yang menyala–malap. |
+| v41 | Tajuk boot melaras saiz mengikut skrin monitor. Ikon berpusing sambil menyala–malap. |
+| v42 | Pengurusan Projek disambung ke D1 dan aplikasi **Projects**. Empat projek asal disediakan melalui migrasi. |
+| v43 | Buku Tetamu disambung ke D1 dan Command Center menambah semakan untuk meluluskan, menolak atau menyembunyikan catatan. |
 
 ## Rujukan
 
 - [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/get-started/)
 - [Konfigurasi binaan Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/)
 - [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+- [Custom domains untuk Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/)
+- [Cloudflare Access untuk aplikasi self-hosted](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)
 - [Plugin Cloudflare Access untuk Pages Functions](https://developers.cloudflare.com/pages/functions/plugins/cloudflare-access/)
 - [One-time PIN](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/)
 - [Sesi dan log keluar Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/)
 - [Binding D1 untuk Pages Functions](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases)
-- [Arahan SQL dalam Cloudflare D1](https://developers.cloudflare.com/d1/sql-api/sql-statements/)
+- [Arahan Wrangler untuk D1](https://developers.cloudflare.com/d1/wrangler-commands/#d1-execute)
+- [Tetapan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
+- [Turutan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/order/)
