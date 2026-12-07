@@ -3,6 +3,7 @@ const SETTINGS_DEF={ss:true,idle:15,type:'stars'};
 const $=s=>document.querySelector(s),stage=$('#stage'),screen=$('#screen'),ui=$('#ui'),hint=$('#hint'),vista=$('#vista');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let SETTINGS={...SETTINGS_DEF},hasLocalSet=false;
+let siteSettings=null;
 function cleanSettings(s){
  const o={};
  if(s&&typeof s==='object'&&!Array.isArray(s)){
@@ -624,12 +625,12 @@ setInterval(()=>{if(ready&&!isOff&&Math.random()<.3){activity=.5;setTimeout(()=>
 const ss=$('#ss'),ssc=$('#ssc'),sx=ssc.getContext('2d');let ssOn=false,ssRaf=0,lastAct=Date.now(),ssT0=0,lastMX=-1,lastMY=-1;
 const SSTARS=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*.98+.02}));
 const LG={x:120,y:90,vx:1.3,vy:1,h:200};
-function startSS(){if(ssOn||!SETTINGS.ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;ss.classList.add('show');ssT0=performance.now();ssRaf=requestAnimationFrame(loopSS)}
+function startSS(){if(ssOn||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;ss.classList.add('show');ssT0=performance.now();ssRaf=requestAnimationFrame(loopSS)}
 function stopSS(){if(!ssOn)return;ssOn=false;ss.classList.remove('show');cancelAnimationFrame(ssRaf)}
 function act(e){if(e&&e.type==='mousemove'){if(lastMX>=0&&Math.abs(e.clientX-lastMX)+Math.abs(e.clientY-lastMY)<3)return;lastMX=e.clientX;lastMY=e.clientY}lastAct=Date.now();if(ssOn)stopSS()}
 ['mousemove','mousedown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true}));
-setInterval(()=>{if(!document.hidden&&!ssOn&&SETTINGS.ss&&ready&&!isOff&&Date.now()-lastAct>SETTINGS.idle*1000)startSS()},1000);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSS()}else{lastAct=Date.now();lastMX=lastMY=-1}});
-function loopSS(){if(!ssOn)return;const W=ssc.width,H=ssc.height,t=(performance.now()-ssT0)/1000,c=sx,type=SETTINGS.type;
+setInterval(()=>{const settings=siteSettings??SETTINGS;if(!document.hidden&&!ssOn&&settings.ss&&ready&&!isOff&&Date.now()-lastAct>settings.idle*1000)startSS()},1000);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSS()}else{lastAct=Date.now();lastMX=lastMY=-1}});
+function loopSS(){if(!ssOn)return;const W=ssc.width,H=ssc.height,t=(performance.now()-ssT0)/1000,c=sx,type=(siteSettings??SETTINGS).type;
  c.fillStyle='rgba(2,4,12,.35)';c.fillRect(0,0,W,H);
  for(const s of SSTARS){s.z-=type==='logo'?.0012:.0035;if(s.z<=.01){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1}const k=1/s.z,px=W/2+s.x*k*W*.12,py=H/2+s.y*k*H*.12;if(px<0||px>W||py<0||py>H){s.z=1;continue}c.globalAlpha=Math.min(1,(1-s.z)*1.4+.1);c.fillStyle='#cfe6ff';c.beginPath();c.arc(px,py,(1-s.z)*1.9+.3,0,6.283);c.fill()}c.globalAlpha=1;
  c.textAlign='center';c.textBaseline='middle';
@@ -956,13 +957,14 @@ function dashTab(t,edit=null){curTab=t;document.querySelectorAll('#dash nav butt
  if(postSource!=='legacy'&&(t==='posts'||t==='arch'))h=postSource==='loading'
   ? '<p>Memuatkan sumber post…</p>'
   : '<p>Post kini diurus dalam Command Center. Klik cawan kopi untuk log masuk.</p>';
- else if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${SETTINGS.ss?`aktif selepas ${SETTINGS.idle}s`:'dimatikan'}</li></ul><p class="note">${postSource==='d1'?'Paparan ini mengira post yang telah diterbitkan. Urus post dalam Command Center.':'Eksport content.json dalam tab Tetapan untuk membuat salinan post setempat.'}</p>`;
+ else if(t==='ov')h=`<h3>Ringkasan</h3><div class="stats"><div class="stat"><span>Jumlah post</span><b>${POSTS.length}</b></div><div class="stat"><span>Di rak buku</span><b>${shelfIds.size}</b></div><div class="stat"><span>Dalam arkib</span><b>${POSTS.length-shelfIds.size}</b></div><div class="stat"><span>Pelawat hari ini (contoh)</span><b>1,284</b></div></div><h3>Aktiviti terkini</h3><ul class="act"><li>✅ Post terbaru: "${esc(sorted[0]?sorted[0].title:'-')}"</li><li>📁 ${POSTS.length-shelfIds.size} fail dalam arkib</li><li>🖼️ Galeri: ${GALLERY.length} gambar</li><li>💤 Screensaver: ${(siteSettings??SETTINGS).ss?`aktif selepas ${(siteSettings??SETTINGS).idle}s`:'dimatikan'}</li></ul><p class="note">${postSource==='d1'?'Paparan ini mengira post yang telah diterbitkan. Urus post dalam Command Center.':'Eksport content.json dalam tab Tetapan untuk membuat salinan post setempat.'}</p>`;
  else if(t==='posts'){if(edit!==null)h=editForm(edit);else h=`<h3>Post (${POSTS.length})</h3><div class="bar"><button class="dbtn pri" data-act="new">+ Post baharu</button></div><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted)}</table><p class="note">Rak buku = ${SLOTS} post terbaru (automatik). Selebihnya masuk arkib.</p>`}
  else if(t==='arch')h=`<h3>Arkib (${POSTS.length-shelfIds.size} fail)</h3><table class="tbl"><tr><th>CASE</th><th>TAJUK</th><th>TARIKH</th><th>TAG</th><th>LOKASI</th><th></th></tr>${rows(sorted.filter(p=>!shelfIds.has(p.id)))}</table><p class="note"><button class="dbtn" data-act="openarch">Buka kotak arkib</button></p>`;
- else h=`<h3>Tetapan</h3><div class="card2"><h3>💤 Screensaver monitor</h3><div class="fld chk"><label><input type="checkbox" id="sson" ${SETTINGS.ss?'checked':''}> Aktifkan screensaver apabila tiada aktiviti</label></div><div class="fld"><label>Masa tunggu sebelum screensaver (saat)</label><input id="ssidle" type="number" min="3" max="3600" value="${SETTINGS.idle}"></div><div class="fld"><label>Jenis</label><select id="sstype"><option value="stars" ${SETTINGS.type==='stars'?'selected':''}>Angkasa bintang + logo</option><option value="logo" ${SETTINGS.type==='logo'?'selected':''}>Logo melantun</option><option value="clock" ${SETTINGS.type==='clock'?'selected':''}>Jam digital</option></select></div><div class="bar"><button class="dbtn pri" data-act="saveset">Simpan</button><button class="dbtn" data-act="prevss">Pratonton</button></div></div><div class="card2"><h3>📦 Kandungan</h3><div class="bar"><button class="dbtn pri" data-act="export">⬇ Eksport content.json</button>${postSource==='legacy'?'<button class="dbtn" data-act="import">⬆ Import content.json</button><button class="dbtn dng" data-act="reset">Reset ke contoh</button>':''}</div><p class="note">${postSource==='d1'?'Eksport ini mengandungi salinan post lama dalam pelayar dan tetapan setempat.':'Eksport menghasilkan content.json yang mengandungi post setempat dan tetapan.'}</p></div>`;
+ else h=`<h3>Tetapan</h3>${siteSettings?'<p class="note">Screensaver kini diurus dalam Command Center → Tetapan Laman.</p>':`<div class="card2"><h3>💤 Screensaver monitor</h3><div class="fld chk"><label><input type="checkbox" id="sson" ${SETTINGS.ss?'checked':''}> Aktifkan screensaver apabila tiada aktiviti</label></div><div class="fld"><label>Masa tunggu sebelum screensaver (saat)</label><input id="ssidle" type="number" min="3" max="3600" value="${SETTINGS.idle}"></div><div class="fld"><label>Jenis</label><select id="sstype"><option value="stars" ${SETTINGS.type==='stars'?'selected':''}>Angkasa bintang + logo</option><option value="logo" ${SETTINGS.type==='logo'?'selected':''}>Logo melantun</option><option value="clock" ${SETTINGS.type==='clock'?'selected':''}>Jam digital</option></select></div><div class="bar"><button class="dbtn pri" data-act="saveset">Simpan</button><button class="dbtn" data-act="prevss">Pratonton</button></div></div>`}<div class="card2"><h3>📦 Kandungan</h3><div class="bar"><button class="dbtn pri" data-act="export">⬇ Eksport content.json</button>${postSource==='legacy'?'<button class="dbtn" data-act="import">⬆ Import content.json</button><button class="dbtn dng" data-act="reset">Reset ke contoh</button>':''}</div><p class="note">${postSource==='d1'?'Eksport ini mengandungi salinan post lama dalam pelayar dan tetapan setempat.':'Eksport menghasilkan content.json yang mengandungi post setempat dan tetapan.'}</p></div>`;
  $('#dmain').innerHTML=h}
 $('#dmain').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(postSource!=='legacy'&&['new','edit','del','save','import','reset'].includes(a))return;
+ if(siteSettings&&(a==='saveset'||a==='prevss'))return;
  if(a==='new')dashTab('posts','new');
  else if(a==='edit')dashTab(curTab==='arch'?'posts':curTab,+id);
  else if(a==='cancel')dashTab('posts');
@@ -1007,6 +1009,12 @@ async function loadRoomContent(){
    postSource = 'legacy';
   } else {
    const data = await response.json();
+   if(typeof data.settings?.ss==='boolean' && Number.isInteger(data.settings.idle) &&
+      data.settings.idle>=3 && data.settings.idle<=3600 && ['stars','logo','clock'].includes(data.settings.type)){
+    siteSettings=cleanSettings(data.settings);
+    lastAct=Date.now();
+    stopSS();
+   }
    if(response.ok && data.source==='legacy')postSource='legacy';
    else if(response.ok && data.source==='d1')publicPosts=validPosts(data.posts)??[];
   }

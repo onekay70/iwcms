@@ -1,5 +1,6 @@
 import cloudflareAccess from '@cloudflare/pages-plugin-cloudflare-access';
 import {escapeHtml, postEditor} from '../server/post-editor.js';
+import {settingsEditor} from '../server/site-settings.js';
 
 const privateHeaders = {
  'Cache-Control': 'private, no-store',
@@ -8,7 +9,7 @@ const privateHeaders = {
  // Native form POSTs need their same-origin Origin header for the check below.
  'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
- 'X-Trugate-Build': 'v33',
+ 'X-Trugate-Build': 'v34',
 };
 
 function denied(request, status, message) {
@@ -52,7 +53,8 @@ export const onRequest = [
   if (request.method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) {
    return denied(request, 403, 'Asal permintaan tidak dibenarkan.');
   }
-  const result = await postEditor(context);
+  const viewingSettings = new URL(request.url).searchParams.get('tab') === 'settings';
+  const result = await (viewingSettings ? settingsEditor(context) : postEditor(context));
   if (result instanceof Response) return result;
   const html = `<!doctype html>
 <html lang="ms">
@@ -61,14 +63,16 @@ export const onRequest = [
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="referrer" content="same-origin">
  <title>Command Center · Trugate.net</title>
- <link rel="stylesheet" href="/css/command-center-v32.css">
+ <link rel="stylesheet" href="/css/command-center-v34.css">
 </head>
 <body>
  <main>
   <p class="site">Trugate.net</p>
   <h1>Command Center</h1>
   <p>Sesi disahkan untuk <strong><!--email_off-->${escapeHtml(identity)}<!--/email_off--></strong>.</p>
-  <nav aria-label="Tindakan sesi">
+  <nav aria-label="Command Center">
+   <a href="/command-center"${viewingSettings ? '' : ' aria-current="page"'}>Pengurusan Post</a>
+   <a href="/command-center?tab=settings"${viewingSettings ? ' aria-current="page"' : ''}>Tetapan Laman</a>
    <a href="/">Kembali ke bilik</a>
    <a href="/cdn-cgi/access/logout">Log keluar</a>
   </nav>
