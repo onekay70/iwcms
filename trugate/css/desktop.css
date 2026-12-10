@@ -302,3 +302,42 @@
 .portfolio-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .portfolio-links:empty { display: none; }
 .portfolio-links a.portfolio-demo { display: inline-block; text-decoration: none; }
+
+/* A cloth-bound visitor's book with ruled ivory pages and a landscape bookplate. */
+.guestbook-view #bk .pg {
+ background: linear-gradient(90deg,#d7c8a9,#f7efdb 10%,#fbf5e6 70%,#eee4cf);
+}
+.guestbook-view #bk .face.b .pg {
+ background: linear-gradient(270deg,#d7c8a9,#f7efdb 10%,#fbf5e6 70%,#eee4cf);
+}
+.guestbook-view #bk .pg::before {
+ content: ""; position: absolute; inset: 4%; border: 1px solid #b39a6d75; pointer-events: none;
+}
+.guestbook-view #bk .tp::before {
+ content: ""; display: block; width: 65%; height: 39%; margin: 0 auto 5%;
+ background: center / contain no-repeat url("../assets/guestbook-exlibris.svg");
+}
+.guestbook-view #bk .cov {
+ background: linear-gradient(90deg,#3f2737 1%,#895661 5%,#593443 8%,transparent 12%),
+ repeating-linear-gradient(32deg,#fff1dc09 0 1px,transparent 1px 3px),
+ linear-gradient(140deg,#89545c,#532f41 75%);
+}
+.guest-chapter h2 {
+ color: #543141; border-bottom: 3px double #b6a077; padding-bottom: .35em;
+ font-family: Georgia,serif; line-height: 1.2;
+}
+.guestbook-view .guest-chapter p { text-align: start; }
+.guest-entry { border-color: #bdab82; padding: .65em 0; }
+.guest-entry strong { color: #3c544a; overflow-wrap: anywhere; }
+.guest-entry p { line-height: 1.65; }
+.guest-chapter button, #guest-sign button {
+ background: #553344; color: #fff7e3; border-color: #896b57;
+ box-shadow: inset 0 1px #cda97b66; border-radius: 4px;
+}
+#guest-sign {
+ border: 1px solid #a78d64; border-inline-start: 7px solid #613a4b;
+ background: linear-gradient(115deg,#fbf6e9,#efe4ce); border-radius: 5px 11px 11px 5px;
+ box-shadow: 0 20px 65px #160f1a66;
+}
+#guest-sign h2 { color: #573745; border-bottom: 3px double #b8a179; padding-bottom: .4em; }
+#guest-sign-form label { color: #514439; font-weight: 600; }

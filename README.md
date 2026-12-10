@@ -9,7 +9,7 @@
 | Monitor | Buka desktop maya, menu aplikasi, carian, kalendar dan **Projects**. Tekan simbol ⏻ pada bezel atau `Esc` untuk kembali ke bilik. |
 | Rak buku dan kotak arkib | Pilih post pada tulang buku. Tapis mengikut kategori atau buka arkib untuk post yang lebih lama. |
 | Cawan kopi | Buka Command Center dan log masuk melalui Cloudflare Access. |
-| Buku nota di atas meja | Selak buku tetamu, hantar catatan atau buka halaman **Hubungi** untuk melihat alamat emel. |
+| Buku nota di atas meja | Buka **Catatan tetamu** untuk membaca atau menghantar catatan. Pautan **Hubungi** di footer membuka halaman alamat emel. |
 | Papan kekunci | Buka **Alatan Web**, termasuk pengekod dan penyahkod URL serta Penjana CSS. |
 | Tingkap | Laras bukaan untuk mengubah kelantangan bunyi luar. Pilih **Teroka pautan** untuk melihat atau menyimpan rujukan. |
 | Pokok kecil atau **Sudut Peribadi** | Urus Koleksi dan Wishlist pada pelayar semasa. |
@@ -151,7 +151,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` versi ini memulangkan `X-Trugate-Build: v43`. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
-5. Hantar catatan dalam incognito. Semak bahawa ia muncul dalam senarai semakan dahulu, kemudian masuk dalam buku selepas diluluskan. Semak tindakan **Sembunyikan** selepas itu.
+5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
 
 | Simptom | Semakan |
 | --- | --- |

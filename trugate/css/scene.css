@@ -508,3 +508,9 @@ body:not(.zm) #stage {
 #css-preview { width: min(70%, 180px); height: 56px; }
 #css-output { font-family: monospace; font-size: .8rem; }
 #css-status { align-self: center; }
+
+/* Two-tone keycaps share the same shaped sides and animated key travel. */
+#keyboard-model .kc rect:nth-of-type(2) { fill: url(#petrol-key); }
+#keyboard-model .kc:is([data-code^="Key"], [data-code^="Digit"], [data-code="Space"]) rect:nth-of-type(2) { fill: url(#porcelain-key); }
+#keyboard-model .kc:is([data-code^="Key"], [data-code^="Digit"], [data-code="Space"]) text { fill: #343b38; }
+#keyboard-model .kc:is([data-code="Enter"], [data-code="Backquote"]) rect:nth-of-type(2) { fill: #aa6653; }

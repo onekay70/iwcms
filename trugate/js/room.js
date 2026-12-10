@@ -856,7 +856,7 @@ function guestBook(trigger, contact = false) {
    ],
    guest: true,
   };
-  showBook(draft, $('#guestbookhit'), trigger, contact ? 2 : 1);
+  showBook(draft, $('#guestbookhit'), trigger, contact ? 1 : 2);
  }, 620);
 }
 
