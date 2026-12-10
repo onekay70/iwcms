@@ -1,6 +1,6 @@
 # iTrugate
 
-[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v43**.
+[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v47**.
 
 ## Teroka bilik
 
@@ -162,6 +162,10 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 | Command Center memaparkan ralat konfigurasi atau 503 | Semak nilai runtime, binding `TRUGATE_DB` dan migrasi bagi modul yang gagal. |
 | Post, projek atau catatan belum berubah | Semak status dalam Command Center dan muat semula laman. Semak `/api/posts` atau `/api/guestbook` dan rule bypass pada host Production. |
 | Ikon atau JavaScript lama masih kelihatan | Semak URL aset yang dirujuk oleh HTML dalam **Network**. Purge URL aset yang masih dicache jika perlu. |
+
+## Tema kaca v47
+
+Kawalan bilik, menu desktop maya, borang dan Command Center menggunakan gaya dalam `trugate/css/studio-glass.css`. Di bilik, buka **Kaca** untuk melaras kekaburan dan kelegapan panel. Pelayar menyimpan pilihan itu untuk lawatan seterusnya. Command Center menggunakan kemasan kaca lalai.
 
 ## Sejarah versi
 

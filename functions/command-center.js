@@ -69,8 +69,9 @@ export const onRequest = [
  <title>Command Center · iTrugate</title>
  <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon">
  <link rel="stylesheet" href="/css/command-center-v34.css">
+ <link rel="stylesheet" href="/css/studio-glass.css?v=47">
 </head>
-<body>
+<body class="studio-admin">
  <main>
   <p class="site">iTrugate</p>
   <h1>Command Center</h1>

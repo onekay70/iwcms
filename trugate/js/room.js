@@ -179,12 +179,15 @@ function renderPortfolio() {
  </section>`;
 }
 
-const apps={about:['📁','About Us','<h2>Tentang iTrugate</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
-posts:['📰','Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p>'],
-services:['🧰','Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
-contact:['✉️','Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
-projects:['💻','Projects',renderPortfolio()],
-bin:['🗑️','Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
+function appIcon(name) {
+ return `<svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-${name}"/></svg>`;
+}
+const apps={about:[appIcon('about'),'About Us','<h2>Tentang iTrugate</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
+posts:[appIcon('posts'),'Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p>'],
+services:[appIcon('services'),'Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
+contact:[appIcon('contact'),'Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
+projects:[appIcon('projects'),'Projects',renderPortfolio()],
+bin:[appIcon('bin'),'Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
 let z=1,ready=false,zoomed=false,mode=null,activity=.05,isOff=false,h12=false,ov=null;
 try{h12=localStorage.getItem('tg12')==='1'}catch(e){}
 let themePref='night';try{themePref=localStorage.getItem('tgtheme')||'night'}catch(e){}
@@ -635,7 +638,7 @@ function enterMonitor(){
 screen.addEventListener('click',enterMonitor);
 screen.addEventListener('keydown',event=>{if(event.target===screen&&(event.key==='Enter'||event.key===' ')){event.preventDefault();enterMonitor()}});
 $('#back').onclick=goBack;
-document.querySelectorAll('#foot nav a').forEach(a=>a.addEventListener('click',()=>{if(mode||ov||!ready||isOff)return;zoom(true);setTimeout(()=>openApp(a.dataset.a),1300)}));
+document.querySelectorAll('#foot nav [data-a]').forEach(a=>a.addEventListener('click',()=>{if(mode||ov||!ready||isOff)return;zoom(true);setTimeout(()=>openApp(a.dataset.a),1300)}));
 (function t(){if(document.hidden){$('#hdd').style.opacity=0;setTimeout(t,500);return}$('#hdd').style.opacity=isOff?0:(Math.random()<activity?1:.08);setTimeout(t,30+Math.random()*130)})();
 setInterval(()=>{if(ready&&!isOff&&Math.random()<.3){activity=.5;setTimeout(()=>activity=.05,600+Math.random()*900)}},3000);
 const ss=$('#ss'),ssc=$('#ssc'),sx=ssc.getContext('2d');let ssOn=false,ssRaf=0,lastAct=Date.now(),ssT0=0,lastMX=-1,lastMY=-1;
@@ -1069,7 +1072,7 @@ addEventListener('mouseup',()=>document.querySelectorAll('.mb.press').forEach(m=
 const wins=$('#wins'),tbapps=$('#tbapps'),W_={};
 Object.entries(apps).forEach(([k,[ic,t,h]],i)=>{const w=document.createElement('div');w.className='win';w.dataset.app=k;w.style.left=(110+i*22)+'px';w.style.top=(k==='projects'?36:24+i*18)+'px';
  w.innerHTML=`<div class="tbar"><span>${ic}&nbsp;<b>${t} — iTrugate</b></span><div class="ctl"><button type="button" class="mn" aria-label="Minimakan">—</button><button type="button" class="mx" aria-label="Maksimumkan atau pulihkan">▢</button><button type="button" class="x" aria-label="Tutup aplikasi">✕</button></div></div><div class="body">${h}</div>`;wins.appendChild(w);
- const b=document.createElement('button');b.type='button';b.className='tb';b.textContent=ic;b.setAttribute('aria-label',t);b.style.display='none';tbapps.appendChild(b);
+ const b=document.createElement('button');b.type='button';b.className='tb';b.innerHTML=ic;b.setAttribute('aria-label',t);b.style.display='none';tbapps.appendChild(b);
  W_[k]={w,b,min:false};
  b.onclick=e=>{e.stopPropagation();hidePops();const s=W_[k];if(s.min)restore(k);else if(+w.style.zIndex===z+10)minimize(k);else focus(k)};
  w.querySelector('.x').onclick=e=>{e.stopPropagation();w.classList.remove('open','max','minz');w.querySelector('.mx').textContent='▢';b.style.display='none';W_[k].min=false};

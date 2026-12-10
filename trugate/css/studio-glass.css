@@ -1,0 +1,156 @@
+/* Shared optical finish. The room writes --glass-blur and --glass-opacity
+   from its existing Kaca control. Server-rendered pages use these defaults. */
+:root {
+ --glass-blur: 16px;
+ --glass-opacity: .8;
+ --glass-ink: #f7faf5;
+ --glass-muted: #d0dcd8;
+ --glass-accent: #c0ead8;
+ --glass-depth: 26 42 41;
+ --glass-base: 18 30 34;
+ --glass-shadow: inset 0 1px 0 #fff9, inset 1px 0 0 #f4fff324, inset 0 -1px 0 #b3dcd12b, 0 8px 25px #0a141a47;
+}
+body {
+ --glass-face: linear-gradient(145deg, #e1fff329, transparent 28%, transparent 72%, #f6deb619),
+   linear-gradient(150deg, rgb(var(--glass-depth) / var(--glass-opacity)), rgb(var(--glass-base) / var(--glass-opacity)));
+}
+body.night { --glass-depth: 44 52 67; --glass-base: 22 29 42; }
+.ui-glyph { display: inline-block; width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -.15em; }
+:is(.room-glass,#theme,#hint,#back,#bctl,#foot nav,#tools,#cclogin,#task,#ui .win,#ui .pop,.studio-admin main) {
+ background: var(--glass-face);
+ -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+ backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+ border: 1px solid #e5f6f350;
+ box-shadow: var(--glass-shadow);
+ color: var(--glass-ink);
+}
+#foot {
+ padding: 5px max(14px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-bottom));
+ background: linear-gradient(transparent,#14172285); font-family: system-ui,sans-serif;
+}
+#foot nav { padding: 3px; gap: 1px; border-radius: 24px; }
+#foot nav button {
+ display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+ min-height: 34px; padding: 5px 12px; margin: 0; border: 0; border-radius: 20px;
+ color: var(--glass-ink); font: 550 12px/1.25 system-ui,sans-serif; background: transparent;
+}
+#foot nav button:hover, #foot nav button:focus-visible { background: #e6f7ec23; text-decoration: none; }
+#foot nav .ui-glyph { width: 16px; height: 16px; color: #d9e8dd; }
+#room-framing { gap: 2px; padding: 4px; }
+#room-framing #glass-settings-open {
+ display: inline-flex; align-items: center; gap: 5px;
+ background: #d7f9eb22; border-color: #d7f9eb44;
+}
+#room-gesture-guide { border-radius: 17px; padding: 11px 14px; }
+#room-gesture-guide strong span { color: var(--glass-accent); }
+#theme,#hint,#back { border-radius: 22px; font-family: system-ui,sans-serif; }
+#theme::before { content: "☀"; margin-right: .48em; color: #f5d9a2; }
+.night #theme::before { content: "☾"; color: #ecdfc7; }
+
+dialog.room-glass,#tools,#glass-settings,#pc-settings,#audio-room,#explore-panel,#personal-corner,#cclogin { border-radius: 23px; }
+dialog.room-glass { color-scheme: dark; }
+dialog.room-glass::backdrop, #guest-sign::backdrop { background: #10172165; }
+dialog.room-glass .pc-settings-header {
+ padding: 17px 19px 14px; border-bottom: 1px solid #e6f6ef22;
+ background: linear-gradient(115deg,#e0fff20d,transparent);
+}
+dialog.room-glass h2 { display: flex; align-items: center; gap: 10px; color: var(--glass-ink); }
+dialog.room-glass h2 .ui-glyph {
+ box-sizing: content-box; width: 20px; height: 20px; padding: 8px;
+ border-radius: 12px; color: #e0fff1; background: linear-gradient(145deg,#bedfcd40,#88b0bb13);
+ border: 1px solid #d2f4e74a; box-shadow: inset 0 1px #e8fff438;
+}
+dialog.room-glass .pc-settings-body,dialog.room-glass .stage4-body { padding: 16px 19px 19px; gap: 14px; }
+dialog.room-glass .pc-settings-header button, #tools .tools-close button {
+ width: 34px; height: 34px; padding: 0; border-radius: 50%; color: #f9fbf8; background: #f5ffff12;
+}
+dialog.room-glass .pc-field output, .window-controls output { font-variant-numeric: tabular-nums; color: var(--glass-accent); }
+dialog.room-glass input, dialog.room-glass select, .window-controls input { accent-color: #b9e4d2; }
+#audio-room input[type=checkbox] {
+ appearance: none; width: 42px; height: 25px; border-radius: 20px; border: 1px solid #dbe8e861;
+ background: radial-gradient(circle at 12px 50%,#f5f8f6 0 8px,transparent 9px),#424955; cursor: pointer;
+}
+#audio-room input[type=checkbox]:checked {
+ background: radial-gradient(circle at calc(100% - 12px) 50%,#fbfff9 0 8px,transparent 9px),#327b66;
+}
+#pc-settings .pc-presets button, #tools .tool-switch button { border-radius: 14px; }
+#pc-settings button[aria-pressed=true],#tools .tool-switch [aria-pressed=true] {
+ color: #172e2b; background: #bae0ce; border-color: #d1ecde;
+}
+#tools :is(textarea,select), .personal-form :is(input,select), #ui #sq {
+ background: #101d27be; color: #f2f7f6; border: 1px solid #c2d7dc55; border-radius: 10px;
+}
+#tools-title { margin-bottom: 16px; }
+#tools .tool-switch { padding-bottom: 8px; }
+#bctl button, #gal .xbtn, #gal .gnav { border-radius: 20px; }
+#gal { background: linear-gradient(125deg,#151925e6,#273432cf); }
+#arch { background: radial-gradient(ellipse at 20% 0%,#52504af2,transparent 62%),#20252cee; }
+#arch .ahead, #gal .xbtn, #bctl button { background-color: #243039e6; color: var(--glass-ink); }
+.window-controls { border-radius: 18px; }
+#guest-sign { box-shadow: inset 0 1px #fff, 0 18px 56px #0e131a55; }
+#task { border-radius: 22px; padding-inline: 8px; }
+#ui .win { border-radius: 17px; }
+#ui .pop { border-radius: 21px; }
+#ui .tbar { background: #dffbf211; border-color: #cbe9e32c; }
+#ui .tbar .ui-glyph { color: var(--glass-accent); }
+#ui .icon .g,#ui .app .g {
+ --tile-top: #648c85; --tile-base: #31595b;
+ color: #f6f8eb; border: 1px solid #d6ece775;
+ background: linear-gradient(145deg,var(--tile-top),var(--tile-base));
+ box-shadow: inset 0 1px #faffef80,0 3px 7px #02152336;
+}
+#ui :is([data-a=posts],[data-k=posts]) .g { --tile-top:#a38975; --tile-base:#754e49; }
+#ui :is([data-a=services],[data-k=services]) .g { --tile-top:#8183a7; --tile-base:#504c72; }
+#ui :is([data-a=projects],[data-k=projects]) .g { --tile-top:#7194ab; --tile-base:#39556f; }
+#ui .g .ui-glyph { width: 1em; height: 1em; }
+#ui .icon .g .ui-glyph,#ui .app .g .ui-glyph { width: 25px; height: 25px; }
+#ui .tb .ui-glyph { width: 19px; height: 19px; }
+#ui .win .body { color: #f3f8f4; }
+#ui :is(.body a,.body h2) { color: #bee7d6; }
+
+.studio-admin {
+ color-scheme: dark; color: var(--glass-ink);
+ background: radial-gradient(ellipse at 15% 7%, #685844,transparent 51%),
+  radial-gradient(ellipse at 87% 65%,#315057,transparent 55%),#141c26;
+ background-attachment: fixed; padding: clamp(14px,4vw,54px);
+}
+.studio-admin main { width: min(900px,100%); border-radius: 26px; padding: clamp(20px,4vw,40px); }
+.studio-admin .site { color: #c6e9d9; letter-spacing: .04em; font-weight: 650; }
+.studio-admin h1 { letter-spacing: -.045em; margin-bottom: .3em; }
+.studio-admin nav { gap: 6px; }
+.studio-admin nav a { border-radius: 18px; background: #fff1; text-decoration: none; }
+.studio-admin nav a[aria-current=page],.studio-admin button.primary {
+ color: #1b3332; background: #c5e7d8; border-color: #d5efdf;
+}
+.studio-admin .editor :is(input,textarea,select) { background: #121f28cf; border-radius: 10px; }
+.studio-admin .post-row { padding: 14px 0; }
+.studio-admin .panel { border-color: #d8eee334; }
+.studio-admin :is(button,.button) { border-radius: 12px; }
+:is(#foot,.room-glass,.studio-admin) :focus-visible { outline: 2px solid #ecd5a2; outline-offset: 2px; }
+
+@media (max-width: 650px) {
+ #foot { display: grid; justify-content: stretch; padding: 2px 5px max(4px,env(safe-area-inset-bottom)); }
+ #foot > span { display: none; }
+ #foot nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-radius: 17px; }
+ #foot nav button { flex-direction: column; gap: 3px; padding: 4px 1px; min-height: 43px; font-size: 10px; letter-spacing: 0; }
+ #foot nav .ui-glyph { width: 16px; height: 16px; }
+ #hint { max-width: 51vw; }
+}
+@media (prefers-reduced-transparency: reduce) {
+ :is(.room-glass,#theme,#hint,#back,#bctl,#foot nav,#tools,#cclogin,#task,#ui .win,#ui .pop,.studio-admin main) {
+  background: #25333c; -webkit-backdrop-filter:none; backdrop-filter:none;
+ }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+ :is(.room-glass,#theme,#hint,#back,#bctl,#foot nav,#tools,#cclogin,#task,#ui .win,#ui .pop,.studio-admin main) { background: #26353c; }
+}
+@media (forced-colors: active) {
+ #audio-room input[type=checkbox] { appearance:auto; }
+}
+@media (max-width: 650px) {
+ body:not(.zm) #hint {
+  left: max(8px,env(safe-area-inset-left)); transform: none;
+  max-width: calc(100% - 138px);
+ }
+ .zm #hint { visibility: hidden; }
+}
