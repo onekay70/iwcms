@@ -1,52 +1,57 @@
 # iTrugate
 
-[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v49**.
+iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
+
+Panduan ini menerangkan **v49**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+
+[Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
 ## Teroka bilik
 
-| Objek | Apa yang boleh dibuat |
+| Objek atau kawalan | Cara guna |
 | --- | --- |
-| Monitor | Buka desktop maya, menu aplikasi, carian, kalendar dan **Projects**. Tekan simbol ⏻ pada bezel atau `Esc` untuk kembali ke bilik. |
-| Rak buku dan kotak arkib | Pilih post pada tulang buku. Tapis mengikut kategori atau buka arkib untuk post yang lebih lama. |
-| Cawan kopi | Buka Command Center dan log masuk melalui Cloudflare Access. |
-| Buku nota di atas meja | Buka **Catatan tetamu** untuk membaca atau menghantar catatan. Pautan **Hubungi** di footer membuka halaman alamat emel. |
-| Papan kekunci | Buka **Alatan Web**, termasuk pengekod dan penyahkod URL serta Penjana CSS. |
-| Tingkap | Laras bukaan untuk mengubah kelantangan bunyi luar. Pilih **Teroka pautan** untuk melihat atau menyimpan rujukan. |
-| Pokok kecil atau **Sudut Peribadi** | Urus Koleksi dan Wishlist pada pelayar semasa. |
-| Tower PC, headphone dan lampu | Laras RPM serta warna kipas RGB, kawal audio atau uji bunyi boot, dan gunalah suis lampu pada batang di bawah tudung. |
-| Bingkai foto | Buka galeri lima foto landskap. |
+| Monitor | Klik untuk mengezum ke skrin dan bezel. Dok terapung menyediakan menu aplikasi, carian, kalendar dan **Projects**. Klik ⏻ di kanan bawah bezel atau tekan `Esc` untuk kembali ke bilik. Aplikasi yang dibuka kekal aktif. |
+| Rak buku dan kotak arkib | Buka rak dan pilih tulang buku untuk membaca post. Buku ditarik keluar, berpusing dan terbuka. Tutup untuk mengembalikannya ke slot asal. Pilih **Kategori** untuk menapis ikut tag. **Arkib** membawa tapisan yang sama ke senarai post lama. |
+| Buku nota di atas meja | Klik untuk mengangkat dan membuka buku pada **Catatan tetamu**. Pilih **Tulis catatan** untuk menghantar mesej. Pautan **Hubungi** di footer membuka halaman buku dengan alamat emel [hello@trugate.net](mailto:hello@trugate.net). |
+| Cawan kopi | Klik untuk membuka Command Center melalui Cloudflare Access. |
+| Papan kekunci atau **Alatan Web** | Enkod dan nyahkod URL. Dalam **Penjana CSS**, laras gradien, sudut, bucu dan bayang, kemudian salin kod daripada pratonton. |
+| Bingkai foto | Klik mana-mana lima bingkai untuk membesarkan foto landskap yang sama dalam galeri. Pilih lakaran kecil untuk bertukar foto. |
+| Tingkap | Klik untuk melihat panorama penuh. Gunakan pelaras **Bukaan tingkap** untuk mengangkat panel bawah dan mendengar bunyi luar dengan lebih jelas. **Teroka pautan** membuka rujukan yang boleh disimpan ke Koleksi. |
+| Pokok kecil di rak dinding atau **Sudut Peribadi** | Tambah, sunting dan buang item Koleksi serta Wishlist. Kedua-duanya disimpan dalam pelayar semasa. |
+| Tower PC dan headphone | Klik tower untuk melaras RPM simulasi dan warna kipas RGB. Klik headphone untuk menghidupkan audio, melaras kelantangan atau menguji bunyi boot. |
+| Lampu berdiri | Klik suis pada batang di bawah tudung untuk menghidupkan atau memadamkan lampu. |
 
-Scroll atau cubit untuk zum. Seret untuk mengalih pandangan. Butang **−** dan **+** mengezum dari tengah, dan klik angka peratus untuk memuatkan seluruh bilik. **Kaca** membuka pelaras kesan kabus panel. Butang di kanan atas menukar mod siang, malam dan automatik.
+### Pandangan, cahaya dan bunyi
 
-Bilik SVG mempunyai lapisan kayu, cahaya dan bayang. Lampu, wap kopi dan kipas PC bergerak atau berubah mengikut keadaan bilik. Audio dijana dalam pelayar dan bermula selepas interaksi. Pada skrin potret sempit, monitor melaras lebar mengikut ruang yang ada.
+Tatal pada kedudukan kursor atau cubit pada skrin sentuh untuk zum. Seret untuk mengalih pandangan. Butang **−** dan **+** mengezum dari tengah. Klik angka peratus untuk memuatkan seluruh bilik. Pada skrin potret yang sempit, monitor menggunakan lebar yang tersedia.
+
+Bilik dilukis dalam SVG. Siling, dinding dan lantai berkongsi kanvas yang sama pada skrin lebar. Ira meja walnut, anyaman alas, permukaan kekunci dan kaki monitor memberi kedalaman pada meja. Pantulan lampu dan bias skrin mengikut cahaya bilik. Cuba halakan kursor pada cawan atau beri fokus papan kekunci pada tingkap untuk melihat tindak balas objek.
+
+Wap kopi, ketukan kekunci, kipas dan lampu aktiviti PC bergerak dalam pelayar. Audio bermula selepas interaksi. Kipas berbunyi semasa PC hidup. Bunyi burung pada siang hari, cengkerik pada malam hari, air dan angin kedengaran sekali-sekala. Pelayar menyimpan tetapan RPM dan warna kipas.
+
+Kawalan bilik, desktop, dialog dan Command Center menggunakan tema kaca. Buka **Kaca** di bilik untuk melaras kekaburan dan kelegapan panel. Pelayar mengingati pilihan itu pada lawatan seterusnya. Command Center menggunakan kemasan kaca lalai.
+
+### Panorama tingkap
+
+Dari meja atau pandangan penuh, tingkap menghadap tasik dan banjaran yang sama. Awan bergerak dan air beriak sepanjang animasi. Butang di kanan atas menukar **Mod siang**, **Mod malam** dan **Ikut waktu**. Mod automatik menggunakan waktu Malaysia (MYT), dengan siang dari 07:00 hingga sebelum 19:00. Pada waktu malam, bulan dan bintang menerangi panorama.
+
+Dalam mod siang, kabus muncul antara 06:00 dan 10:00 MYT dan paling tebal sekitar 08:00. Cuaca simulasi berubah daripada cerah kepada hujan, sesekali menjadi ribut, kemudian reda. **Jeda pemandangan** menghentikan gerakan dan kiraan masa cuaca dalam kedua-dua pandangan. **Reduce Motion** atau **Data Saver** yang dikesan pelayar memulakan panorama dalam keadaan dijeda. Reduce Motion juga membuka buku terus.
 
 ## Struktur repo
 
-```text
-.
-├── README.md
-├── package.json
-├── package-lock.json
-├── functions/
-│   ├── command-center.js
-│   └── api/
-│       ├── posts.js
-│       └── guestbook.js
-├── migrations/
-│   ├── 0001_trugate_posts.sql
-│   ├── 0002_trugate_site_settings.sql
-│   ├── 0003_trugate_projects.sql
-│   └── 0004_trugate_guestbook.sql
-├── server/
-└── trugate/
-    ├── index.html
-    ├── favicon.ico
-    ├── assets/itrugate-boot.png
-    ├── css/
-    └── js/room.js
-```
+| Laluan dari akar repo | Peranan |
+| --- | --- |
+| `package.json`, `package-lock.json` | Dependensi Pages Functions, termasuk pemalam Cloudflare Access. |
+| `functions/command-center.js` | Laluan pentadbiran dan semakan akses pemilik. |
+| `functions/api/posts.js`, `functions/api/guestbook.js` | API awam untuk kandungan laman dan buku tetamu. |
+| `server/` | Logik post, projek, tetapan laman dan moderasi buku tetamu. |
+| `migrations/` | Empat migrasi D1. Nama fail dan turutan pelaksanaan disenaraikan dalam bahagian Migrasi D1. |
+| `trugate/index.html`, `trugate/favicon.ico` | Titik masuk awam, model bilik SVG, desktop, panel dan ikon laman. |
+| `trugate/css/` | `base.css` untuk gaya asas dan boot, `scene.css` untuk bilik, `desktop.css` untuk desktop dan bezel, `studio-glass.css` untuk kaca, `gallery-books.css` untuk galeri dan buku, serta `valley.css` untuk panorama. |
+| `trugate/js/` | `room.js` mengurus kamera, navigasi dan pemuatan kandungan. `valley.js` mengurus cuaca. Skrip lain mengendalikan audio, kipas, kaca, alat CSS dan interaksi bilik. |
+| `trugate/assets/` | Ikon boot, hiasan buku tetamu, lima foto dalam `scenery/` dan lapisan panorama dalam `valley/`. |
 
-`trugate/` ialah direktori aset awam. `index.html` memuatkan bilik SVG, struktur desktop dan borang. `base.css` mengandungi gaya asas termasuk skrin boot, `scene.css` menggayakan suasana bilik, dan `desktop.css` menggayakan desktop, bezel dan buku tetamu. `room.js` mengendalikan navigasi, interaksi dan pemuatan kandungan. Pages Functions berada di `functions/` dengan logik aplikasi di `server/`. Simpan kandungan peribadi di luar direktori aset awam.
+`trugate/` ialah direktori aset awam. Simpan kandungan peribadi di luar direktori ini.
 
 ## Pratonton setempat
 
@@ -70,7 +75,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. ZIP kemas kini bergantung pada fail repo daripada versi sebelumnya.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v49 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -122,7 +127,7 @@ Tetapkan **Bypass cache** untuk kedua-dua laluan API pada domain Production. Jik
 (http.host eq "i.trugate.net" and http.request.uri.path in {"/api/posts" "/api/guestbook"})
 ```
 
-`/api/posts` menghantar post yang diterbitkan, tetapan screensaver dan projek yang diterbitkan. `/api/guestbook` menerima catatan baharu dan menghantar catatan yang diluluskan. Kedua-duanya menggunakan `Cache-Control: no-store`. Jika respons lama masih dicache, purge URL yang terjejas dan periksa respons baharu dalam **Network**.
+Dengan `POSTS_SOURCE=d1`, `GET /api/posts` menghantar post yang diterbitkan bersama tetapan screensaver dan projek terbitan. Dalam mod lama, API menghantar penanda `legacy` serta tetapan dan projek yang tersedia. `/api/guestbook` menerima catatan baharu dan menghantar catatan yang diluluskan. Kedua-duanya menggunakan `Cache-Control: no-store`. Jika respons lama masih dicache, purge URL yang terjejas dan periksa respons baharu dalam **Network**.
 
 ## Command Center
 
@@ -143,15 +148,23 @@ Apabila menarik balik post atau projek, kandungan yang sudah disimpan kekal dala
 2. Pilih **Draf**, iaitu pilihan lalai. Pilih **Diterbitkan** selepas memeriksa kandungan yang memang hendak dipaparkan kepada umum. Eksport lama menyimpan post tanpa beza status, dan ID yang sudah pernah diimport akan dilangkau pada import seterusnya.
 3. Semak kandungan dalam Command Center. Tetapkan `POSTS_SOURCE=d1` dan deploy semula apabila bersedia menggunakan D1 sebagai sumber rak dan arkib.
 
-Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dijadikan aset awam dalam penggunaan sumber lama. Tetapan screensaver global disimpan secara berasingan melalui **Tetapan Laman**. Catatan tetamu lama dalam storan pelayar kekal setempat sehingga dihantar semula secara sengaja.
+Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dijadikan aset awam dalam penggunaan sumber lama. Tetapan screensaver global disimpan secara berasingan melalui **Tetapan Laman**. Untuk berkongsi catatan lama yang tersimpan dalam pelayar, hantar semula melalui borang awam untuk semakan pemilik.
+
+### Aliran catatan tetamu
+
+1. Pelawat membuka buku nota dan memilih **Tulis catatan**. Borang menghantar nama dan mesej melalui `POST /api/guestbook`. Respons `202` dengan status `pending` bermaksud catatan sudah diterima untuk semakan.
+2. Pemilik membuka **Command Center → Buku Tetamu → Menunggu semakan** dan memilih **Luluskan** atau **Tolak**.
+3. Apabila pelawat membuka semula buku, `GET /api/guestbook` memuatkan sehingga 20 catatan terbaru yang diluluskan. Pemilik boleh menyembunyikan catatan yang pernah diterbitkan.
 
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` versi ini memulangkan `X-Trugate-Build: v43`. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antaramuka v49. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
+6. Klik bingkai foto dan semak gambar yang sama terbuka dalam galeri. Di rak, buka sebuah buku dan tutup semula. Di meja, semak buku tetamu kembali ke tempatnya selepas ditutup.
+7. Di tingkap, cuba **Mod siang**, **Mod malam** dan **Ikut waktu**. Semak butang jeda, bukaan tingkap dan susun atur pada skrin telefon.
 
 | Simptom | Semakan |
 | --- | --- |
@@ -163,14 +176,26 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 | Post, projek atau catatan belum berubah | Semak status dalam Command Center dan muat semula laman. Semak `/api/posts` atau `/api/guestbook` dan rule bypass pada host Production. |
 | Ikon atau JavaScript lama masih kelihatan | Semak URL aset yang dirujuk oleh HTML dalam **Network**. Purge URL aset yang masih dicache jika perlu. |
 
-## Tema kaca v47
-
-Kawalan bilik, menu desktop maya, borang dan Command Center menggunakan gaya dalam `trugate/css/studio-glass.css`. Di bilik, buka **Kaca** untuk melaras kekaburan dan kelegapan panel. Pelayar menyimpan pilihan itu untuk lawatan seterusnya. Command Center menggunakan kemasan kaca lalai.
-
 ## Sejarah versi
+
+Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 
 | Versi | Perubahan |
 | --- | --- |
+| Portal Trugate asal | Portal peribadi dengan Worker, aset `public/`, pangkalan data D1 dan Command Center. Lihat [arkib portal](#arkib-portal-trugate) untuk seni bina, aliran admin, patch dan migrasi asal. |
+| Prototaip bilik, Fasa 2 | Gambar bilik malam 1672 × 941 menjadi paparan hadapan. **Bilik asal** membawa pengguna ke `legacy.html`. Draf, screensaver dan eksport `content.json` diurus dalam pelayar. |
+| Prototaip bilik, Fasa 3 | Objek pada gambar menjadi pintasan ke rak, desktop, galeri, tingkap, alat URL dan lampu. Telefon mendapat pintasan sendiri. `Tab` dan `Enter` memilih objek, manakala `Esc` menutup paparan aktif. Cawan membuka pratonton borang admin. |
+| Bilik SVG asal, v2–v3 | Bilik dilukis semula dengan objek dan pencahayaan berasingan. Siling, dinding dan lantai bersambung pada skrin lebar. Fokus menyalakan bingkai tingkap, cawan terangkat dan suis lampu ditempatkan di bawah tudung. |
+| v4–v7 | Desktop mendapat dok, menu, carian dan kalendar. Buku tetamu setempat dan galeri lima lukisan boleh dibuka dari bilik. Zum monitor dilaraskan untuk skrin potret. Sejak v6, butang ⏻ mengembalikan pengguna ke bilik sambil mengekalkan sesi desktop. |
+| v8–v12 | README memperincikan meja walnut, ira kayu, alas anyaman, kekunci, kaki monitor dan pantulan cahaya. Pakej v9–v12 membawa README yang sama seperti v8. |
+| v13–v19 | Paparan sempit bermula dengan pandangan meja. Dalam v15, fokus awal meliputi monitor dan PC, dengan pintasan **Rak**, **Meja**, **Tingkap** dan **Seluruh bilik** di atas footer. |
+| v20–v22 | Kawalan RPM dan warna RGB pada tower, audio melalui headphone, serta bukaan tingkap yang mempengaruhi kelantangan bunyi luar. |
+| v23–v26 | Zum berpusat pada kursor, cubit, seret, kawalan peratus dan pelaras kaca diterangkan dalam README. |
+| v27–v29 | **Teroka pautan**, Koleksi dan Wishlist, tapisan kategori rak serta arkib, dan Penjana CSS. Dalam v29, menu alat menggunakan nama **Alatan Web**. |
+| v30 | Cawan membawa pemilik ke Command Center melalui Cloudflare Access. Draf dan eksport masih diurus oleh penyunting setempat ketika itu. |
+| v31 | Pengurusan Post menggunakan D1. Post lama boleh diimport daripada JSON, disemak dan diterbitkan ke rak serta arkib. |
+| v32 | Polisi referrer pada Command Center diperbetul untuk penghantaran borang dari domain yang sama. |
+| v33 | Penanda binaan membantu mengesan deployment yang sedang berkhidmat. Paparan emel pemilik dikecualikan daripada Email Address Obfuscation pada halaman admin. |
 | v34 | **Tetapan Laman** berpindah ke D1. Pemilik boleh menentukan jenis, masa tunggu dan status screensaver. |
 | v35 | Jam digital screensaver ikut waktu Malaysia. Favicon monitor biru dengan huruf T diperkenalkan. |
 | v36 | Penjenamaan **iTrugate**, persediaan domain `i.trugate.net` dan ikon berwarna berinspirasikan nod rangkaian, kelopak serta bintang. |
@@ -181,6 +206,29 @@ Kawalan bilik, menu desktop maya, borang dan Command Center menggunakan gaya dal
 | v41 | Tajuk boot melaras saiz mengikut skrin monitor. Ikon berpusing sambil menyala–malap. |
 | v42 | Pengurusan Projek disambung ke D1 dan aplikasi **Projects**. Empat projek asal disediakan melalui migrasi. |
 | v43 | Buku Tetamu disambung ke D1 dan Command Center menambah semakan untuk meluluskan, menolak atau menyembunyikan catatan. |
+| v43.1 | Label iTrugate yang berulang pada buku tetamu dikemaskan. |
+| v44 | Kemasan meja, kerusi, papan kekunci, tetikus dan buku tetamu diperincikan. |
+| v45 | Bentuk buku tetamu diseimbangkan dan kerusi direka semula dengan rupa premium berinspirasikan Mayfair. |
+| v46 | Model headphone, penyangga dan lampu berdiri diperhalus. |
+| v47 | Gaya kaca diselaraskan pada kawalan bilik, desktop, dialog dan Command Center. |
+| v48 | Lima foto menggantikan lukisan. Tingkap menggunakan rakaman air terjun. Buku rak ditarik keluar dan buku tetamu diangkat dari meja sebelum dibuka. |
+| v49 | Panorama tasik dan banjaran menggantikan air terjun. Langit mengikut mod bilik, dengan awan dan riak air berterusan, kabus pagi, hujan dan ribut berkala. |
+
+## Kredit media
+
+Lima foto Pexels berikut ditukar kepada WebP dan dipotong mengikut bingkai. Fail di `trugate/assets/scenery/` turut digunakan dalam galeri dan lakaran kecil.
+
+| Bingkai | Foto asal |
+| --- | --- |
+| Bulan di rabung | [Pexels 1287145](https://www.pexels.com/photo/1287145/) |
+| Pesisir tropika | [Pexels 457882](https://www.pexels.com/photo/457882/) |
+| Teres hijau | [Pexels 247599](https://www.pexels.com/photo/247599/) |
+| Puncak di awan | [Pexels 417173](https://www.pexels.com/photo/417173/) |
+| Aurora malam | [Pexels 3408744](https://www.pexels.com/photo/3408744/) |
+
+Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
+
+**Rakaman tingkap v48.** Petikan *Small waterfall* oleh Editor dipendekkan, dikecilkan dan digelungkan tanpa audio. Bilik menggunakan WebP animasi dan pandangan penuh menggunakan video dengan tona malam serta kawalan jeda. Sejak v49, tingkap menggunakan panorama animasi dalam `trugate/assets/valley/`. [Rakaman asal](https://commons.wikimedia.org/wiki/File:Small_waterfall.webm) · [Pencipta](https://www.youtube.com/user/Editor) · [Lesen CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Rujukan
 
@@ -197,24 +245,647 @@ Kawalan bilik, menu desktop maya, borang dan Command Center menggunakan gaya dal
 - [Tetapan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
 - [Turutan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/order/)
 
-## Fotografi, tingkap dan buku v48
+## Arkib portal Trugate
 
-Lima bingkai memaparkan foto yang sama dalam bilik, paparan galeri dan lakaran kecil. Fail WebP disertakan dalam `trugate/assets/scenery/`. Foto daripada Pexels ditukar kepada WebP dan dipotong mengikut bingkai.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v49, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v49.
 
-| Bingkai | Foto asal |
+[Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
+
+### Gambaran Keseluruhan & Seni Bina
+
+Trugate ialah aplikasi web peribadi dan *command center* yang dibina di atas **Cloudflare Workers**, **Cloudflare D1**, **Cloudflare R2** (media), dan aset statik (`ASSETS`) dengan integrasi **Workers AI** (`AI`) serta *telemetry*/utiliti berkaitan. Portal awam juga berfungsi sebagai **PWA** (manifest + service worker, offline shell).
+
+#### Komponen Utama
+* **Frontend & Command Center:** Antara muka awam dan panel pentadbiran (menu berkumpulan: Ops/Dashboard / CMS / Personal / Settings) untuk mengurus *Bookmarks / Quick Links*, *Social Links*, *Notes / Quill Notes* & draf, *Admin Notes*, *Calendar*, *Task Board*, *Cheat Sheet / Snippets*, *Media Library*, *Resume*, *Activity Logs*, *D1 Explorer*, dan utiliti web (termasuk Favicon Downloader).
+* **Backend Worker (`src/index.js`):** Mengurus *routing*, sesi admin (`HttpOnly` cookie + TOTP MFA + email OTP Resend), operasi pangkalan data D1, media R2, *backup* eksport, *audit log*, *rate limiting* / perlindungan API, dan integrasi AI/carian.
+* **Pangkalan Data D1:** Menyimpan jadual aplikasi dan skrip migrasi berperingkat (contoh: `calendar_yearly.sql`, `admin_mfa.sql`, `admin_email_otp.sql`, `social_links.sql`, `social_link_icons.sql`, `social_links_icon_light.sql`, `bookmarks_visibility.sql`, `bookmarks_icons.sql`, `bookmarks_icon_light.sql`, `bookmarks_description.sql`, `trugate-session-drafts.sql`, `trugate-api-protection.sql`, `trugate-public-refresh.sql`, `trugate-bookmark-tags.sql`, `trugate-snippet-tags-backfill.sql`). Metadata media kekal dalam D1; fail imej baharu disimpan dalam R2.
+* **R2 (`MEDIA` → bucket `trugate-media`):** Storan imej Media Library (had aplikasi ~5MB/fail, soft budget paparan 10GB ikut R2 Free). Fail lama tanpa `r2_key` masih boleh dilayan daripada BLOB D1.
+
+#### Pembangunan Tempatan & Deployment
+1. Pasang *dependencies* dan semak konfigurasi dalam `wrangler.jsonc` (pastikan *binding* `trugate_db`, `MEDIA`, `AI`, dan `ASSETS` sepadan).
+2. Letakkan *secrets* pembangunan tempatan dalam fail `.dev.vars` (pastikan `.dev.vars` tersenarai dalam `.gitignore` dan tidak di-*commit*).
+3. Jalankan migrasi SQL yang berkaitan pada D1 sebelum menerbitkan perubahan Worker (`npx wrangler d1 execute ...` dan `npx wrangler deploy`).
+4. Untuk ikon tab/apps, kemas kini `favicon.svg` di root, kemudian `node scripts/gen-favicons.js` sebelum deploy (PNG/ICO dijana ke `public/`). Manifest PWA guna PNG sahaja supaya Install App kekal layak.
+
+---
+
+### Ciri dan tetapan portal lama
+
+#### Command Center (ringkas)
+
+- **Ops / Dashboard:** Server Monitor dan Tunnel Endpoints digabung dalam satu panel Dashboard (nav gaya text-tree).
+- **CMS:** Publish Notes, Manage Notes, Snippets, Bookmarks (Quick Links), Page Content, Social Links.
+- **Personal:** Admin Notes, Calendar, Task Board, Resume Profile, Media Library.
+- **Settings:** Translation Editor, Web Settings, D1 Database, Activity Logs.
+- Pada skrin sempit (&lt;993px), kumpulan menu mula tertutup; pilih item kemudian kumpulan ditutup semula. Pada PC semua kumpulan dibuka.
+- **Login Command Access:** Access key + kod Google Authenticator, kemudian email OTP jika diaktifkan. Paste/drop dan Enter dinyahdayakan pada medan login — perlu taip sendiri dan klik **UNLOCK** / **VERIFY**.
+
+#### Backup, carian, audit, media
+
+- **D1 Explorer → Backup export:** JSON atau SQL; Full atau satu table dari dropdown TABLE. Reminder mingguan/bulanan disimpan dalam browser (export masih manual).
+- **Carian global:** Merentas notes, cheat sheet dan quick links.
+- **Activity Logs:** Tapis mengikut entity dan julat tarikh (simpan ~500 event terbaharu).
+- **Media Library:** Upload ke R2; status tunjuk bilangan fail dan saiz digunakan vs soft budget 10GB; preview modal; Admin Notes boleh **Insert image** (Markdown `/media/:id`).
+- **PWA / SEO:** Service worker + offline fallback; `robots.txt`, `sitemap.xml`, `rss.xml`.
+
+#### Carian produk dalam Utilities
+
+Buka **Utilities → Shopping → Product Search**. Di **Command Center → Settings → Web Settings**, tandakan **Product Search — Public** atau **Favicon Downloader — Public** untuk membuka utiliti tersebut kepada pelawat. Kedua-dua suis bermula dalam mod private dan disimpan dalam D1 tanpa migrasi tambahan. API menyemak setiap suis dan sesi admin pada setiap permintaan.
+
+##### Google Cloud Basic Website Search
+
+1. Dalam Google Cloud, cipta data store **Public websites** dengan **Basic website search** di lokasi **global** dan aktifkan Discovery Engine API. Buat carian contoh dalam preview Google dahulu. Masukkan domain atau corak URL produk Malaysia di bawah dalam data store. Gunakan laluan Malaysia seperti `www.ikea.com/my/*` untuk laman antarabangsa dan corak halaman produk jika disokong.
+2. Tetapkan `TRUGATE_GOOGLE_SEARCH_SERVING_CONFIG` di Worker kepada resource dari Google Cloud dalam bentuk `projects/PROJECT/locations/global/collections/default_collection/dataStores/DATA_STORE/servingConfigs/SERVING_CONFIG`.
+3. Tetapkan `TRUGATE_GOOGLE_SEARCH_API_KEY` sebagai Worker secret. Hadkan key kepada **Discovery Engine API** dan tetapkan kuota Google Cloud sebelum membuka utiliti kepada pelawat. Worker menggunakan API `searchLite` untuk data store laman awam. Key kekal pada Worker.
+4. Worker membenarkan 27 domain hasil ini secara lalai. Tambah atau ubah senarai melalui `TRUGATE_GOOGLE_SHOPPING_DOMAINS` (dipisahkan koma) dan selaraskan dengan data store.
+
+Domennya ialah Shopee, Lazada, Mudah.my, Carousell Malaysia, CeX Malaysia, CompAsia, DirectD, Lelong, 3cat, ALL IT, TMT, Viewnet, Senheng, Urban Republic, Machines, Switch, Harvey Norman, COURTS, PC Image, PGMall, Carousell Mobile, Dotatech, GLOO, ZALORA, Decathlon, IKEA dan MR.DIY. TheOneMall boleh ditambah selepas domain kedainya disahkan.
+
+Hasil Google memaparkan tajuk dan URL asal. Google Basic Website Search menggunakan indeks laman yang dipilih. Penyenaraian mungkin tiada daripada indeks atau sudah tamat. Harga MYR dan rating dipaparkan daripada feed produk yang menyediakan medan tersebut. Satu kata kunci dihantar kepada Google dan feed yang dikonfigurasi secara serentak.
+
+##### Feed produk pilihan
+
+Tetapkan secret Worker `TRUGATE_SHOPPING_SOURCES` sebagai JSON. Masukkan endpoint daripada partner atau adapter yang diberikan kebenaran untuk mencari dan memaparkan penyenaraian. Jadual kosong dengan mesej status sehingga satu sumber disambungkan.
+
+```json
+[
+  {
+    "name": "Nama sumber",
+    "endpoint": "https://feed.example.com/product-search",
+    "domains": ["example.com"],
+    "token": "token-jika-diperlukan"
+  }
+]
+```
+
+Worker menghantar GET dengan `q` dan `limit=20`. `token` ialah pilihan dan dihantar sebagai Bearer token. `domains` menyenaraikan domain asal hasil yang boleh dipautkan. Sertakan satu entri bagi setiap sumber, termasuk feed marketplace barangan terpakai jika akses tersedia. Adapter menapis hasil berdasarkan `q` dan memulangkan JSON ini.
+
+```json
+{
+  "products": [
+    {
+      "title": "Nama produk dari sumber",
+      "url": "https://example.com/listing/123",
+      "price": 950,
+      "currency": "MYR",
+      "rating": 4.5,
+      "description": "Keterangan sumber jika ada"
+    }
+  ]
+}
+```
+
+`price`, `currency`, `rating`, dan `description` adalah pilihan. Gunakan rating produk berskala 0–5. Harga disalin daripada sumber dan boleh berubah. Setiap carian memaparkan sehingga 20 hasil setiap sumber.
+
+#### Web Settings dan widget awam
+
+Buka **Command Center → Settings → Web Settings** untuk hidupkan atau matikan ticker telemetri, jam dan tarikh HUD, ramalan cuaca, waktu solat, pemilih bahasa, AI Chat Bubble, serta suis tema cerah/gelap.
+
+- Klik jam untuk tukar antara **12 jam (AM/PM)** dan **24 jam**. Klik widget cuaca untuk tukar **°C / °F** pada suhu semasa dan ramalan empat jam. Browser ingat pilihan jam dan unit cuaca selepas refresh.
+- **Waktu solat:** papar Imsak, Fajr, Syuruk, Dhuhr, Asr, Maghrib dan Isha (sumber AlAdhan melalui Worker); waktu fardu seterusnya di-highlight pada senarai.
+- Apabila pemilih bahasa dimatikan, laman awam kembali ke English. Apabila suis tema dimatikan, laman guna tema gelap. Pilihan bahasa dan tema pelawat dipulihkan apabila suis masing-masing dihidupkan semula.
+- Mematikan AI Chat Bubble menyembunyikan bubble desktop serta pintasan AI di telefon dan menutup panel chat yang sedang terbuka.
+
+#### Bahasa dan Translation Editor
+
+Dropdown di header menyediakan **English (EN)**, **Bahasa Melayu (BM)**, **Cina Ringkas (中文)**, **Tamil (தமிழ்)** dan **Jepun (日本語)**. Katalog dalam `public/locales/` mengandungi teks asal UI yang dipautkan kepada sistem terjemahan. Nota, artikel dan snippet dipaparkan dalam bahasa asal.
+
+1. Buka **Command Center → Settings → Translation Editor**.
+2. Cari mengikut teks dalam mana-mana bahasa atau kunci asal. Pilih entri, ubah bahasa yang diperlukan dan klik **Save translation**. Kekalkan token seperti `{count}` atau `{destination}` apabila token itu ada dalam teks asal.
+3. Klik **Reset to original** untuk memulihkan teks katalog bagi entri yang dipilih.
+
+Suntingan diterbitkan terus dari editor. Pelawat lain akan nampak perubahan apabila membuka atau refresh laman. Penambahan unsur UI atau kunci baharu memerlukan perubahan kod dan deploy sekali.
+
+Tetapan global disimpan dalam jadual D1 `site_settings`. Suntingan teks disimpan dalam `site_translation_overrides` dengan semakan revisi untuk mengesan perubahan serentak. Jadual terjemahan boleh disemak dalam **D1 Database** dalam mod baca sahaja. Worker menyediakan jadual dan lajur bahasa baharu secara automatik sambil mengekalkan suntingan EN/BM sedia ada. Ciri ini tidak memerlukan fail migrasi SQL berasingan.
+
+#### Quick Links, Social Links, Task Board
+
+- **Quick Links / Bookmarks.** Skop Public/Personal, tag (dengan autocomplete cadangan tag sedia ada), ikon auto / teks / custom. Custom menyokong pasangan gelap+cerah; **Fetch theme** menjana silhouette accent untuk kedua-dua tema, **Fetch original** kekalkan warna favicon asal. Pagination kekal pada halaman semasa selepas update.
+- **Social Links.** Ikon terbina dalam ikut accent tema; custom juga dual-theme + fetch favicon theme/original seperti Quick Links.
+- **Task Board.** Setiap column (To Do / In Progress / Done) nampak kira-kira dua kad; selebihnya scroll. Scrollbar mengikut tema Command Center.
+
+#### Nota, Utilities, carousel dan Arcade
+
+- **Nota awam.** Modal menggunakan 75% lebar viewport dalam landscape. Kandungan boleh discroll dalam modal dan kawalan tajuk kekal di atas. Pilih **Print to PDF / Cetak ke PDF**, kemudian **Save as PDF** dalam dialog browser. Layout cetakan mengekalkan tajuk, kategori, tarikh dan isi nota.
+- **Utilities.** Butang **Back** berada di kanan breadcrumb. Klik kad tajuk di kiri untuk kembali satu tahap, daripada alat ke kategori atau daripada kategori ke senarai Utilities. Termasuk **Favicon Downloader** (Media & Docs): cari favicon terbaik dan semua variant, muat turun PNG/ICO/asal atau ZIP.
+- **Carousel.** Tech Stack, pintasan Utilities, kategori nota dan tag Cheat Sheet bergerak secara berulang dan berhenti sementara ketika hover. Carousel sijil menyusun salinan selepas kad terakhir dengan jarak yang sama antara kad.
+- **Arcade.** Selepas **Unload**, ikon, teks dan butang pelancar disusun menegak di tengah. Butang pelancar utama kembali kepada **Launch True Ancient Wars** dan butang pada kad permainan kembali kepada **Play**.
+- **Rupa portal.** Ikon UI terbina dalam menggunakan SVG satu warna. Tema cerah menambah kontras pada tajuk accordion Tech Stack, kawalan nota, butang ESC carian, kawalan Arcade dan ikon chat. Input carian Translation Editor dan scrollbar editor, D1 Explorer serta Task Board mengikut tema.
+
+Untuk perubahan Web Settings, Translation Editor, media R2 atau Command Center, terbitkan Worker `src/index.js` bersama aset `public/` supaya skema D1, binding R2, katalog bahasa dan UI sepadan. Lihat [kronologi patch portal](#kronologi-patch-portal) untuk senarai pakej dan gelombang kemas kini terbaharu.
+
+---
+
+### Pemasangan patch portal lama
+
+Bahagian ini menggabungkan lapan README patch dan satu panduan pemulihan D1. `README.md` dan `README-MFA.md` dalam arkib projek asal sepadan dengan panduan Quick Links dengan penerangan dan Command Center MFA di bawah, jadi setiap panduan dimasukkan sekali.
+
+#### Worker dan frontend
+
+Sumber `trugate-patched/README.md`.
+
+Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css` dalam repo Trugate. `wrangler.jsonc` disertakan sebagai rujukan struktur. Jika repo kau mempunyai tambahan route, environment atau binding, kekalkan config repo dan semak nama binding D1 `trugate_db`, AI `AI` dan aset `ASSETS`.
+
+##### Sebelum deploy
+
+1. Semak tiga Worker secrets dalam **Workers & Pages → trugate-landing-page → Settings → Variables and Secrets**. `ADMIN_PASSWORD` digunakan untuk login. `ADMIN_SESSION_KEY` ialah secret baharu bagi tandatangan cookie sesi. Jana nilai rawak bebas, contohnya dengan `openssl rand -hex 32`. `SERVER_SECRET` mesti sepadan dengan nilai `x-server-secret` dalam skrip telemetry.
+2. Jika production menggunakan kata laluan lalai sebelum ini, tetapkan kata laluan baharu. Jika telemetry juga menggunakan fallback, tukar nilai Worker dan ejen telemetry bersama. Simpan nilai sebenar dalam secrets, jauh daripada repo dan aset awam. Untuk local, guna `.dev.vars` yang diabaikan Git.
+3. Jika mahu guna Wrangler CLI pada Worker sedia ada, jalankan `npx wrangler secret put ADMIN_SESSION_KEY` dari root repo. Ulang untuk `ADMIN_PASSWORD` dan `SERVER_SECRET` jika perlu. Arahan `secret put` menggunakan Worker dan environment yang dipilih serta menerbitkan versi baharu serta-merta. [Dokumentasi Cloudflare Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+4. Deploy empat fail bersama melalui pipeline repo. Untuk deploy terus dari root project, jalankan `npx wrangler deploy`. Patch menggunakan jadual D1 sedia ada.
+5. Selepas deploy, reload portal dan login semula. Cuba tambah, ubah dan padam rekod ujian, cipta event dengan pilihan Sync to Task, dan sahkan ejen telemetry masih boleh menghantar data. Cuba converter PDF di browser.
+
+##### Perubahan cara kerja
+
+- Login admin kini menggunakan cookie `HttpOnly` berjangka 30 minit. Logout membersihkan cookie browser. Menukar mana-mana daripada `ADMIN_PASSWORD` atau `ADMIN_SESSION_KEY` membatalkan semua sesi lama.
+- Senarai jadual D1 Explorer terhad kepada jadual aplikasi yang tersenarai dalam `EXPLORER_TABLES`. Ia menghantar medan yang diubah sahaja. Kunci utama dikeualikan daripada editor.
+- Event baharu dan task yang dipilih bersama disimpan melalui satu transaksi. Eksport Calendar mentafsir masa borang sebagai MYT. Import menerima tarikh sepanjang hari, masa UTC dan masa MYT tanpa pengulangan. Zon atau pengulangan di luar sokongan dikira sebagai dilangkau. Import berulang fail sama boleh menghasilkan rekod berulang.
+- Rate limiting login, AI dan Guestbook bergantung pada konfigurasi Cloudflare. Semak akses hos `workers.dev` juga jika endpoint ini dikawal menggunakan WAF pada domain utama. Untuk Nominatim, patch menambah timeout dan validasi. Had aplikasi global 1 request sesaat dan cache geocoding masih perlu disediakan jika perkhidmatan awam Nominatim digunakan. [Cloudflare WAF](https://developers.cloudflare.com/waf/rate-limiting-rules/) · [Polisi Nominatim](https://operations.osmfoundation.org/policies/nominatim/)
+
+##### Semakan setempat
+
+Node syntax, parsing HTML dan path Wrangler lulus. Ujian menggunakan mock D1 dan DOM merangkumi login dan logout, secret tiada, penolakan origin asing, JSON rosak, rekod tiada, transaksi Calendar/Task, simpanan gagal yang mengekalkan input, satu listener Calendar, dan validasi CIDR. Smoke test Cloudflare sebenar dan converter PDF yang memerlukan CDN masih perlu dijalankan pada deployment sendiri.
+
+#### Command Center MFA
+
+Sumber `trugate-command-center-mfa/README.md`.
+
+Login memerlukan access key dan kod enam digit daripada Google Authenticator. Kod menggunakan TOTP 30 saat dan Worker menerima sela semasa atau satu sela bersebelahan untuk perbezaan jam kecil. Worker merekodkan penggunaan kod dalam D1 supaya kod yang sudah diterima tak boleh digunakan semula. Selepas kedua-dua semakan berjaya, Worker memberi cookie sesi selama 30 minit.
+
+##### Pemasangan
+
+1. Di mesin sendiri, jana setup key rawak dengan Python 3.
+
+   ~~~sh
+   python3 -c "import base64,secrets; print(base64.b32encode(secrets.token_bytes(20)).decode())"
+   ~~~
+
+2. Dalam Google Authenticator, tambah akaun menggunakan **Enter a setup key**. Namakan **Trugate Command Center**, tampal key yang dijana dan pilih **Time based**. Simpan salinan setup key dalam pengurus kata laluan atau lokasi sandaran yang dilindungi. Sesiapa yang mendapat key itu boleh menjana kod OTP yang sama. Pastikan masa telefon ditetapkan secara automatik.
+3. Tambah key yang sama pada **Worker production** sebagai secret jenis **Secret** bernama **ADMIN_TOTP_SECRET**. Kekalkan secret **ADMIN_PASSWORD** dan **ADMIN_SESSION_KEY** yang digunakan oleh deployment semasa. Jalankan arahan ini dari root projek jika menggunakan Wrangler.
+
+   ~~~sh
+   npx wrangler secret put ADMIN_TOTP_SECRET
+   ~~~
+
+   Arahan ini menerbitkan versi Worker apabila secret ditambah. Masukkan key melalui prompt Wrangler. Simpan setup key di luar repo, kod frontend, SQL dan log.
+4. Salin fail SQL ke root projek, kemudian jalankan migrasi MFA pada D1 sebelum deploy.
+
+   ~~~sh
+   npx wrangler d1 execute trugate-db --remote --file=./admin_mfa.sql
+   ~~~
+
+   Jika patch Calendar sebelum ini belum dipasang, jalankan fail **calendar_yearly.sql** juga sebelum deploy. Ia menambah kolum **calendar_events.repeat_yearly** dan perlu dijalankan sekali sahaja. Jika ragu, semak schema dengan **PRAGMA table_info(calendar_events);** dahulu.
+5. Gantikan **src/index.js** serta fail **index.html**, **script.js** dan **style.css** dalam **public/** dengan fail daripada pakej ini. Deploy bersama melalui proses biasa projek. Kod ini berasaskan patch Calendar terakhir.
+6. Reload dan log masuk semula menggunakan access key dan kod semasa. Semua sesi yang dikeluarkan sebelum MFA tamat sewaktu patch mula digunakan. Setelah logout, tunggu kod baharu sebelum login semula jika kod yang sama sudah diterima.
+
+##### Pemulihan dan had percubaan
+
+- Jika telefon hilang tetapi setup key masih ada dalam sandaran, masukkan key itu pada peranti baharu. Jika telefon atau key mungkin jatuh ke tangan orang lain, jana key baharu dan tukar **ADMIN_TOTP_SECRET** melalui akaun Cloudflare yang kau kawal. Pertukaran key juga membatalkan sesi admin lama.
+- Worker menggunakan had 6 permintaan login per IP dan 20 semakan OTP seluruh akaun selepas access key disahkan dalam tetingkap lima minit. Jika dikunci, tunggu tetingkap seterusnya. Pastikan akaun Cloudflare sendiri boleh diakses untuk pemulihan.
+
+#### Command Access email OTP (faktor ke-3)
+
+Selepas access key dan Google Authenticator lulus, Worker menghantar kod 6 digit ke emel admin melalui [Resend](https://resend.com/). Kod sah selama **5 minit**, disimpan sebagai hash dalam D1, dan hanya boleh digunakan sekali. Sesi cookie hanya dikeluarkan selepas kod emel disahkan. Langkah TOTP sudah “consumed” pada challenge; kod Authenticator yang bertukar semasa menunggu emel tidak diguna semula.
+
+##### Pemasangan
+
+1. Cipta akaun Resend, sahkan domain pengirim (atau guna alamat ujian `onboarding@resend.dev` semasa ujian), dan salin API key.
+2. Tetapkan secrets Worker dari root projek:
+
+   ~~~sh
+   npx wrangler secret put ADMIN_EMAIL
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put RESEND_FROM
+   ~~~
+
+   `ADMIN_EMAIL` ialah peti masuk yang menerima kod. `RESEND_FROM` contoh: `TruGate <login@domain-anda.com>` (mesti domain yang disahkan dalam Resend).
+3. Jalankan migrasi D1 sekali:
+
+   ~~~sh
+   npx wrangler d1 execute trugate-db --remote --file=./admin_email_otp.sql
+   ~~~
+
+4. Deploy Worker. Tanpa secrets emel di atas, login admin akan pulangkan **503** selepas langkah password+TOTP (faktor emel wajib).
+5. Aliran UI: **UNLOCK** (password + Authenticator) → kod dihantar → masukkan **Email code** → **VERIFY**. Butang **Resend code** mempunyai cooldown ~60 saat. Had hantar/resend emel: **3 kali / 5 minit**. Kod emel TTL **5 minit**.
+
+#### Social Links
+
+Sumber `trugate-social-links/README.md`.
+
+##### Pasang
+
+1. Dari root projek Trugate, jalankan migrasi D1 yang disertakan.
+
+   ~~~sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_links.sql
+   ~~~
+
+   Migrasi memasukkan tujuh profil asal mengikut urutan public. Selepas migrasi berjaya, mengulanginya tidak akan mewujudkan semula rekod yang dipadam.
+
+2. Pakej ini berasaskan versi Command Center dengan Google Authenticator dan Calendar tahunan. Jika kedua-dua ciri sudah dipasang, gunakan migrasi Social Links sahaja. Jika belum, pasang migrasi MFA atau Calendar yang masih diperlukan sebelum deploy. Calendar menambah kolum repeat_yearly dan migrasinya perlu dijalankan sekali sahaja. MFA memerlukan setup key 32 aksara Base32 yang didaftarkan dalam Google Authenticator (Time based) dan disimpan sebagai secret ADMIN_TOTP_SECRET pada Worker. Jana key pada mesin sendiri, contohnya dengan arahan ini.
+
+   ~~~sh
+   python3 -c "import base64,secrets; print(base64.b32encode(secrets.token_bytes(20)).decode())"
+   ~~~
+
+3. Gantikan src/index.js, public/index.html, public/script.js dan public/style.css daripada pakej, kemudian deploy ke Worker bersama asetnya.
+4. Log masuk ke Command Center dan pilih **Social Links**. Kau boleh pilih ikon platform sedia ada atau **Generic link**. Link baharu masuk di hujung senarai. Nyahaktifkan untuk sembunyikan link, atau pilih Delete untuk membuang rekod.
+
+Paparan desktop di tepi kanan dan senarai link di footer telefon merujuk rekod aktif yang sama. Perubahan kelihatan selepas simpan pada tab berkenaan. Tab lain dalam browser yang sama menerima kemas kini melalui BroadcastChannel, jika disokong. Pelawat yang sudah membuka halaman juga mendapat kemas kini melalui semakan berkala sekitar dua minit semasa tab aktif.
+
+#### Ikon Social Links PNG dan WebP
+
+Sumber `trugate-social-icons/README.md`.
+
+##### Pemasangan
+
+1. Untuk projek yang sudah menggunakan Social Links, jalankan `social_link_icons.sql` sekali pada pangkalan data D1 yang digunakan oleh Worker. Jalankan migrasi ini sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_link_icons.sql
+   ```
+
+   Gunakan nama pangkalan data dalam konfigurasi projek jika berbeza. Migrasi menambah kolum untuk imej dan mengekalkan rekod link sedia ada.
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`, kemudian deploy Worker bersama aset public. Simpan `THIRD-PARTY-NOTICES.txt` bersama kod projek.
+3. Buka **Command Center → Social Links**. Pilih **Auto detect**, ikon manual, atau **Custom icon**. Untuk ikon sendiri, pilih PNG atau WebP sehingga 2 MB dan semak preview sebelum simpan. Browser mengecilkan imej kepada maksimum 96 piksel pada sisi terpanjang dan menyimpannya sebagai PNG.
+
+Untuk link sedia ada, pilih **Edit** jika nak tukar ikon. **Auto detect** mengenali domain ikon terbina dalam, termasuk GitHub. Link daripada domain lain menggunakan ikon `↗`. Ikon link aktif dipaparkan pada tab sosial desktop dan di footer telefon.
+
+#### Input SVG untuk Social Links
+
+Sumber `trugate-social-icons-svg/README.md`.
+
+##### Pemasangan
+
+1. Kalau pakej Custom Icon PNG/WebP sebelum ini sudah dipasang, terus ke langkah 2. Untuk pemasangan Custom Icon kali pertama pada projek yang sudah menggunakan Social Links, jalankan `social_link_icons.sql` sekali pada pangkalan data D1 yang digunakan oleh Worker sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_link_icons.sql
+   ```
+
+   Gunakan nama pangkalan data dalam konfigurasi projek jika berbeza. Migrasi menambah kolum untuk imej dan mengekalkan rekod link sedia ada.
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`, kemudian deploy Worker bersama aset public. Simpan `THIRD-PARTY-NOTICES.txt` bersama kod projek.
+3. Buka **Command Center → Social Links → Custom icon**. Upload PNG atau WebP sehingga 2 MB, atau paste kod SVG dalam **Or paste SVG code** dan tekan **Preview SVG**. Semak ikon, kemudian simpan. Browser menukar ikon kepada PNG dengan sisi terpanjang maksimum 96 piksel.
+
+Untuk link sedia ada, pilih **Edit** jika nak tukar ikon. **Auto detect** mengenali domain ikon terbina dalam, termasuk GitHub. Link daripada domain lain menggunakan ikon `↗`. Ikon link aktif dipaparkan pada tab sosial desktop dan di footer telefon.
+
+#### Quick Links Public dan Personal
+
+Sumber `trugate-quick-links-visibility/README.md`.
+
+##### Kemas kini Quick Links
+
+1. Jalankan migrasi Quick Links sekali sebelum deploy. Bookmark sedia ada bermula sebagai **Personal**.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_visibility.sql
+   ```
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`. Deploy Worker bersama aset public.
+3. Dalam **Command Center → Bookmarks**, pilih **Personal** atau **Public** semasa tambah atau edit link. Guna penapis untuk lihat kedua-dua jenis secara berasingan. Pelawat akan nampak link **Public** dalam menu **Quick Links**.
+
+##### Social Links
+
+1. Kalau pakej Custom Icon PNG/WebP sebelum ini sudah dipasang, terus ke langkah 2. Untuk pemasangan Custom Icon kali pertama pada projek yang sudah menggunakan Social Links, jalankan `social_link_icons.sql` sekali pada pangkalan data D1 yang digunakan oleh Worker sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_link_icons.sql
+   ```
+
+   Gunakan nama pangkalan data dalam konfigurasi projek jika berbeza. Migrasi menambah kolum untuk imej dan mengekalkan rekod link sedia ada.
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`, kemudian deploy Worker bersama aset public. Simpan `THIRD-PARTY-NOTICES.txt` bersama kod projek.
+3. Buka **Command Center → Social Links → Custom icon**. Upload PNG atau WebP sehingga 2 MB, atau paste kod SVG dalam **Or paste SVG code** dan tekan **Preview SVG**. Semak ikon, kemudian simpan. Browser menukar ikon kepada PNG dengan sisi terpanjang maksimum 96 piksel.
+
+Untuk link sedia ada, pilih **Edit** jika nak tukar ikon. **Auto detect** mengenali domain ikon terbina dalam, termasuk GitHub. Link daripada domain lain menggunakan ikon `↗`. Ikon link aktif dipaparkan pada tab sosial desktop dan di footer telefon.
+
+#### Ikon Quick Links
+
+Sumber `trugate-quick-links-icons/README.md`.
+
+##### Kemas kini Quick Links
+
+1. Kalau migrasi `bookmarks_visibility.sql` dah dibuat, teruskan dengan `bookmarks_icons.sql`. Untuk pemasangan Quick Links Public/Personal kali pertama, jalankan kedua-duanya mengikut urutan ini sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_visibility.sql
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_icons.sql
+   ```
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`. Deploy Worker bersama aset public.
+3. Dalam **Command Center → Bookmarks**, pilih **Personal** atau **Public** semasa tambah atau edit link. Guna penapis untuk lihat kedua-dua jenis secara berasingan. Pelawat akan nampak link **Public** dalam menu **Quick Links**.
+4. Dalam ruangan **Icon**, pilih **Auto detect** untuk guna ikon domain yang dikenali. Domain lain guna ikon pautan generik. **Custom icon** menerima PNG atau WebP sehingga 2 MB dan kod SVG yang boleh dipreview sebelum simpan. **Text / emoji** boleh digunakan untuk ikon ringkas dan dikekalkan untuk link sedia ada.
+
+##### Social Links
+
+1. Kalau pakej Custom Icon PNG/WebP sebelum ini sudah dipasang, terus ke langkah 2. Untuk pemasangan Custom Icon kali pertama pada projek yang sudah menggunakan Social Links, jalankan `social_link_icons.sql` sekali pada pangkalan data D1 yang digunakan oleh Worker sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_link_icons.sql
+   ```
+
+   Gunakan nama pangkalan data dalam konfigurasi projek jika berbeza. Migrasi menambah kolum untuk imej dan mengekalkan rekod link sedia ada.
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`, kemudian deploy Worker bersama aset public. Simpan `THIRD-PARTY-NOTICES.txt` bersama kod projek.
+3. Buka **Command Center → Social Links → Custom icon**. Upload PNG atau WebP sehingga 2 MB, atau paste kod SVG dalam **Or paste SVG code** dan tekan **Preview SVG**. Semak ikon, kemudian simpan. Browser menukar ikon kepada PNG dengan sisi terpanjang maksimum 96 piksel.
+
+Untuk link sedia ada, pilih **Edit** jika nak tukar ikon. **Auto detect** mengenali domain ikon terbina dalam, termasuk GitHub. Link daripada domain lain menggunakan ikon `↗`. Ikon link aktif dipaparkan pada tab sosial desktop dan di footer telefon.
+
+#### Penerangan Quick Links
+
+Sumber `trugate-quick-links-description/README.md`.
+
+##### Kemas kini Quick Links
+
+1. Kalau Quick Links Auto detect/Custom icon dah dipasang, jalankan `bookmarks_description.sql` sahaja. Untuk versi lebih lama, jalankan migrasi yang belum dibuat mengikut urutan berikut sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_visibility.sql
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_icons.sql
+   npx wrangler d1 execute trugate-db --remote --file=./bookmarks_description.sql
+   ```
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`. Deploy Worker bersama aset public.
+3. Dalam **Command Center → Bookmarks**, pilih **Personal** atau **Public** semasa tambah atau edit link. Guna penapis untuk lihat kedua-dua jenis secara berasingan. Pelawat akan nampak link **Public** dalam menu **Quick Links**.
+4. Dalam ruangan **Icon**, pilih **Auto detect** untuk guna ikon domain yang dikenali. Domain lain guna ikon pautan generik. **Custom icon** menerima PNG atau WebP sehingga 2 MB dan kod SVG yang boleh dipreview sebelum simpan. **Text / emoji** boleh digunakan untuk ikon ringkas dan dikekalkan untuk link sedia ada.
+5. Isi **Description** untuk menggantikan URL pada kad dengan penerangan sehingga 240 aksara. Kosongkan medan untuk paparkan URL semula. Tajuk kad kekal sebagai pautan ke website.
+
+##### Social Links
+
+1. Kalau pakej Custom Icon PNG/WebP sebelum ini sudah dipasang, terus ke langkah 2. Untuk pemasangan Custom Icon kali pertama pada projek yang sudah menggunakan Social Links, jalankan `social_link_icons.sql` sekali pada pangkalan data D1 yang digunakan oleh Worker sebelum deploy.
+
+   ```sh
+   npx wrangler d1 execute trugate-db --remote --file=./social_link_icons.sql
+   ```
+
+   Gunakan nama pangkalan data dalam konfigurasi projek jika berbeza. Migrasi menambah kolum untuk imej dan mengekalkan rekod link sedia ada.
+
+2. Gantikan `src/index.js`, `public/index.html`, `public/script.js` dan `public/style.css`, kemudian deploy Worker bersama aset public. Simpan `THIRD-PARTY-NOTICES.txt` bersama kod projek.
+3. Buka **Command Center → Social Links → Custom icon**. Upload PNG atau WebP sehingga 2 MB, atau paste kod SVG dalam **Or paste SVG code** dan tekan **Preview SVG**. Semak ikon, kemudian simpan. Browser menukar ikon kepada PNG dengan sisi terpanjang maksimum 96 piksel.
+
+Untuk link sedia ada, pilih **Edit** jika nak tukar ikon. **Auto detect** mengenali domain ikon terbina dalam, termasuk GitHub. Link daripada domain lain menggunakan ikon `↗`. Ikon link aktif dipaparkan pada tab sosial desktop dan di footer telefon.
+
+#### Draf nota dan pemulihan D1
+
+Sumber `trugate-session-drafts-recovery/D1-RECOVERY.md`.
+
+##### Pasang patch
+
+Salin fail dalam ZIP ke folder projek mengikut laluan asal. Jalankan arahan dari root projek, tempat konfigurasi Wrangler berada. Simpan fail backup di lokasi persendirian kerana ia boleh mengandungi draf, bookmark peribadi dan data admin.
+
+```powershell
+npx wrangler d1 export trugate-db --remote --output=./trugate-before-drafts.sql
+npx wrangler d1 execute trugate-db --remote --file=./trugate-session-drafts.sql
+npx wrangler deploy
+```
+
+Teruskan deploy selepas migration berjaya. Migration tambah jadual draf dan pembatalan sesi. Konfigurasi CSP Report-Only kekal.
+
+##### Ujian yang telah dijalankan
+
+Wrangler 4.166.0 mengeksport database D1 tempatan dengan skema daripada backup Trugate dan tiga rekod sintetik. Dua rekod ujian dipadam daripada DB sumber. Fail eksport berjaya diimport ke DB tempatan kedua. Semakan menemui semula nota public, draf private dan rekod pembatalan sesi. Kedua-dua DB berada dalam storan ujian tempatan.
+
+##### Latihan Time Travel pada D1 Cloudflare
+
+Latihan berikut memerlukan akses ke akaun Cloudflare. Gunakan database baharu yang berasingan daripada `trugate-db` dan data sintetik. Time Travel memulihkan database yang dipilih di tempat asalnya.
+
+```powershell
+npx wrangler d1 create trugate-recovery-drill
+npx wrangler d1 execute trugate-recovery-drill --remote --command "CREATE TABLE recovery_probe (id INTEGER PRIMARY KEY, value TEXT); INSERT INTO recovery_probe VALUES (1, 'before');"
+npx wrangler d1 time-travel info trugate-recovery-drill
+```
+
+Simpan bookmark yang keluar. Ubah satu rekod ujian, sahkan nilai `after`, kemudian restore ke bookmark yang disimpan.
+
+```powershell
+npx wrangler d1 execute trugate-recovery-drill --remote --command "UPDATE recovery_probe SET value = 'after' WHERE id = 1;"
+npx wrangler d1 execute trugate-recovery-drill --remote --command "SELECT value FROM recovery_probe WHERE id = 1;"
+npx wrangler d1 time-travel restore trugate-recovery-drill --bookmark=BOOKMARK_YANG_DISIMPAN
+npx wrangler d1 execute trugate-recovery-drill --remote --command "SELECT value FROM recovery_probe WHERE id = 1;"
+```
+
+Lulus jika semakan selepas restore semula menunjukkan `before`. Simpan juga bookmark yang dipulangkan oleh arahan restore sekiranya perlu undur operasi itu. Rujuk [dokumentasi D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/).
+
+Jika berlaku pemulihan production sebenar, ambil backup keadaan semasa dahulu. Jalankan semula migration yang diperlukan sebelum buka akses admin. Putar secret Worker `ADMIN_SESSION_KEY` sebelum buka akses supaya cookie yang dikeluarkan sebelum pemulihan menjadi tidak sah. Sahkan log masuk dengan OTP baharu, kemudian semak nota, draf dan data admin.
+
+---
+
+### Notis Pihak Ketiga
+
+Lihat fail `THIRD-PARTY-NOTICES.txt` dalam pakej portal asal untuk pengakuan hak cipta dan lesen aset/pustaka pihak ketiga yang digunakan dalam projek Trugate.
+
+### Trugate Local Search
+
+Panduan servis pendamping untuk carian produk pada portal Worker. Semua arahan di bawah dijalankan dari pakej Trugate Local Search.
+
+Servis Node.js + Fastify untuk Windows dan Linux. Satu proses, tanpa pangkalan data atau browser headless. Cheerio digunakan untuk membaca data berstruktur daripada HTML yang dibenarkan. Projek ini tidak memerlukan Google Cloud atau langganan API tertentu.
+
+Adapter berdaftar untuk Carousell Malaysia, Mudah.my, CeX Malaysia, CompAsia, DirectD, ALL IT, TMT dan Viewnet. Setiap adapter menggunakan fail katalog tempatan, endpoint JSON yang diluluskan, atau halaman HTML yang membenarkan automasi dan membekalkan data produk JSON-LD. Fail katalog setempat bermula kosong. Akses harga live bergantung pada sumber dan kebenaran yang anda peroleh. Carousell dan Mudah.my masing-masing menerbitkan sekatan terhadap pengambilan data automatik. Rujuk terma mereka sebelum memasukkan sumber jauh.
+
+#### Jalankan
+
+Gunakan Node.js 24 LTS. Dari direktori projek:
+
+```text
+npm ci
+```
+
+Gunakan `sources.json` yang disertakan. Untuk pemasangan baharu, salin `.env.example` ke `.env`. Untuk pemasangan sedia ada, kekalkan fail `.env`, termasuk `INTERNAL_KEY` dan port seperti `8585`. Jalankan arahan ini untuk menjana nilai `INTERNAL_KEY`, kemudian masukkan nilai itu dalam `.env`.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+npm start
+```
+
+Servis mendengar pada `127.0.0.1:3035`. Untuk uji, masukkan key yang sama dalam pemboleh ubah shell `INTERNAL_KEY`.
+
+```sh
+curl -G --data-urlencode "q=iPhone 15" \
+  -H "X-Internal-Key: $INTERNAL_KEY" http://127.0.0.1:3035/api/search
+```
+
+Pada Windows PowerShell, gunakan `curl.exe` dan `$env:INTERNAL_KEY`. Endpoint memulangkan `401` apabila key ditolak dan `400` bagi kata kunci kosong atau melebihi 120 aksara.
+
+```json
+{
+  "query": "iPhone 15",
+  "cached": false,
+  "took_ms": 32,
+  "results": [
+    {
+      "store": "CeX Malaysia",
+      "title": "iPhone 15 128GB",
+      "price_myr": 1800,
+      "condition": "Used",
+      "url": "https://my.webuy.com/example-product",
+      "image": null
+    }
+  ],
+  "errors": [{"store":"ALL IT","reason":"timeout"}]
+}
+```
+
+Contoh di atas menggunakan data rekaan. Carian sebenar menjalankan lapan adapter serentak dengan had masa 8 saat setiap adapter. Cache dalam RAM bertahan 20 minit untuk kata kunci yang sama selepas normalisasi ruang dan huruf besar/kecil. Hasil separa turut dicache, manakala kegagalan semua sumber boleh dicuba semula dengan segera. Cache terhad kepada 100 kata kunci dan setiap adapter memulangkan maksimum 25 produk. Carian serentak untuk kata kunci yang sama berkongsi satu permintaan.
+
+#### Konfigurasi sumber
+
+| Kedai | Tetapan yang disertakan |
+|---|---|
+| Carousell Malaysia dan Mudah.my | Katalog JSON setempat atau feed yang diluluskan |
+| CeX Malaysia | HTML carian Malaysia dengan parameter `stext`. Halaman yang hanya memuatkan aplikasi JavaScript akan memulangkan `product_markup_unavailable`. Gunakan feed yang diluluskan apabila tersedia. |
+| CompAsia | Halaman carian awam tidak mengandungi kad produk dalam respons HTML yang diperiksa. Tiada pengganti untuk endpoint Shopify yang dilaporkan memberi 404 telah disahkan. Konfigurasi contoh mengekalkan `enabled: false` kerana terma CompAsia menyekat scraping. Gunakan fail tempatan atau feed yang diluluskan. |
+| DirectD | URL carian Shopify Malaysia. Parser menyokong kad Shopify dan struktur alternatif OpenCart. |
+| ALL IT | Shopify Predictive Search pada kedai Malaysia. |
+| TMT | Gunakan `https://www.tmt.my/products-search` dengan `query_param: "search"`. Semakan terhadap HTML sebenar berjaya menemui produk dan harga. Mesej `No Result` yang sah memulangkan senarai kosong. HTTP 403 daripada Mini PC masih dilaporkan sebagai `upstream_denied`. |
+| Viewnet | Katalog JSON setempat. Halaman /store dan /store/ssd yang diperiksa memaparkan entri berulang dan harga RM0.00. /price-list memuatkan paparan PDF dalam browser. Tiada endpoint carian dengan harga produk yang boleh disahkan untuk konfigurasi live. |
+
+| ID | Kedai | Domain penyenaraian |
+|---|---|---|
+| `carousell` | Carousell Malaysia | `carousell.com.my` |
+| `mudah` | Mudah.my | `mudah.my` |
+| `cex` | CeX Malaysia | `my.webuy.com` |
+| `compasia` | CompAsia | `compasia.my` |
+| `directd` | DirectD | `directd.com.my` |
+| `allit` | ALL IT | `allithypermarket.com.my` |
+| `tmt` | TMT | `tmt.my` |
+| `viewnet` | Viewnet | `viewnet.com.my` |
+
+- **Fail setempat.** Masukkan data yang anda ada dalam `data/<id>.json`. Gunakan senarai objek atau `{"products":[...]}`. Gunakan medan `title`, `price_myr` (nombor dalam RM), `condition`, `url` dan `image`. Nama kedai datang daripada adapter. Carian setempat padankan semua perkataan pada tajuk. Fail dibaca semula apabila cache tamat.
+- **Endpoint JSON yang dibenarkan.** Gantikan entri dengan `{"format":"json","endpoint":"https://feed.example.com/search","query_param":"q","token_env":"SHOP_FEED_TOKEN"}`. Endpoint menerima GET dan mengembalikan format produk yang sama. Jika format API kedai berbeza, petakan dahulu dalam adapter atau perantara yang anda kawal. `token_env` pilihan dan merujuk nama pemboleh ubah bagi Bearer token.
+- **Shopify Predictive Search.** Gunakan `format: "shopify"`, `currency: "MYR"` dan endpoint rasmi `/search/suggest.json` pada storefront Malaysia yang dibenarkan. Harga perpuluhan dipulangkan dalam ringgit. Pastikan endpoint menggunakan mata wang MYR sebelum mengaktifkannya.
+- **HTML yang dibenarkan.** Gunakan `format: "html"` dan tetapkan URL carian serta nama parameter. Parser cuba JSON-LD terlebih dahulu, kemudian pemilih CSS kedai. Harga HTML hanya dipaparkan jika mata wang jelas. Halaman tanpa markup produk yang sesuai memulangkan `product_markup_unavailable`.
+- **Nyahaktifkan sumber.** Buang entrinya daripada `sources.json`. API akan melaporkan `source_not_configured`.
+
+Nilai `price_myr`, `condition` dan `image` yang tiada dipulangkan sebagai `null`. Sambungan menggunakan pengenalan servis sendiri. Jika sumber memberi `403` atau `429`, API melaporkan ralat sumber. Had saiz ialah 1 MiB untuk JSON dan 3 MiB untuk HTML. Permintaan menghantar `Accept` mengikut format dan `Accept-Language: en-MY,en;q=0.9` dengan identiti servis sendiri. Sehingga empat redirect HTTPS diikuti selepas hostname disemak pada setiap langkah. Bearer token hanya dihantar kepada origin asal. Endpoint datang daripada konfigurasi pengendali dan URL produk mesti berada dalam domain kedainya. Simpan fail konfigurasi, data dan kunci di mesin yang anda kawal.
+
+#### Docker untuk operasi berterusan
+
+Selepas menyediakan `.env`, `sources.json` dan folder `data`:
+
+```sh
+docker compose up -d --build
+docker compose logs -f
+```
+
+Compose menerbitkan port pada loopback host sahaja dan menghidupkan semula container selepas restart jika Docker Engine atau Docker Desktop turut bermula. `docker compose down` menghentikannya.
+
+#### Sambungan Cloudflare Worker
+
+1. Halakan hostname khusus Cloudflare Tunnel ke `http://127.0.0.1:3035` apabila `cloudflared` berjalan pada host Mini PC. Cipta aplikasi Cloudflare Access jenis self-hosted dan polisi **Service Auth** yang hanya menerima service token Worker.
+2. Simpan URL backend dan ketiga-tiga nilai autentikasi dalam Worker. Worker perlu semak sesi admin Trugate sebelum memanggil servis. Jangan letakkan nilai ini dalam JavaScript browser.
+3. Contoh panggilan dari route admin yang sudah menyemak sesi:
+
+```js
+const service = new URL('/api/search', env.LOCAL_SEARCH_ORIGIN);
+service.searchParams.set('q', query);
+const response = await fetch(service, {
+  headers: {
+    'X-Internal-Key': env.LOCAL_SEARCH_KEY,
+    'CF-Access-Client-Id': env.LOCAL_SEARCH_ACCESS_ID,
+    'CF-Access-Client-Secret': env.LOCAL_SEARCH_ACCESS_SECRET
+  },
+  redirect: 'error',
+  signal: AbortSignal.timeout(12_000)
+});
+```
+
+Tetapkan `LOCAL_SEARCH_KEY` kepada nilai `INTERNAL_KEY` yang sama. Kongsi key itu hanya dengan Worker yang diluluskan. Header tersebut mengesahkan pemegang key. Cloudflare Access menguatkuasakan polisi pada pintu masuk tunnel.
+
+Rujukan: [Shopify Predictive Search](https://shopify.dev/docs/api/ajax/reference/predictive-search) · [Cloudflare Access service tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/) · [Carousell Malaysia Terms](https://www.carousell.com.my/terms.html) · [Mudah.my Terms](https://www.mudah.my/about/terms-of-service/) · [CompAsia Terms](https://compasia.my/pages/terms-and-conditions).
+
+### Kronologi patch portal
+
+Nama pakej dan migrasi berikut mengikuti rekod keluaran portal asal.
+
+| Pakej atau fail | Perubahan | SQL dalam pakej |
+| --- | --- | --- |
+| `trugate-patched.zip` | [Worker, sesi admin dan frontend](#worker-dan-frontend) | — |
+| `trugate-tunnel-hotfix.zip` | Pembetulan status tunnel | — |
+| `trugate-akses-disekat.zip` | Paparan Akses Disekat | — |
+| `trugate-public-access.zip` | Kawalan interaksi di portal awam | — |
+| `trugate-calendar-yearly.zip` | Acara kalendar berulang setiap tahun | `calendar_yearly.sql` |
+| `trugate-command-center-mfa.zip` | [Log masuk Command Center dengan TOTP](#command-center-mfa) | `admin_mfa.sql`, `calendar_yearly.sql` |
+| `trugate-social-links.zip` | [Urus Social Links dalam Command Center](#social-links) | `social_links.sql`, `admin_mfa.sql`, `calendar_yearly.sql` |
+| `trugate-public-notes-indent.zip` | Paparan inden pada nota awam | — |
+| `trugate-public-notes-scroll.zip` | Scroll kandungan dalam modal nota awam | — |
+| `trugate-social-icons.zip` | [Ikon Social Links dengan PNG dan WebP](#ikon-social-links-png-dan-webp) | `social_link_icons.sql` |
+| `trugate-social-icons-svg.zip` | [Input dan preview SVG untuk Social Links](#input-svg-untuk-social-links) | `social_link_icons.sql` |
+| `trugate-quick-links-visibility.zip` | [Skop Public dan Personal untuk bookmark](#quick-links-public-dan-personal) | `bookmarks_visibility.sql`, `social_link_icons.sql` |
+| `trugate-quick-links-icons.zip` | [Auto detect, ikon custom dan teks atau emoji](#ikon-quick-links) | `bookmarks_visibility.sql`, `bookmarks_icons.sql`, `social_link_icons.sql` |
+| `trugate-quick-links-description.zip` | [Penerangan pilihan pada kad Quick Links](#penerangan-quick-links) | `bookmarks_visibility.sql`, `bookmarks_icons.sql`, `bookmarks_description.sql`, `social_link_icons.sql` |
+| `trugate-quick-links-layout.zip` | Susun atur Quick Links | — |
+| `trugate-quick-links-paging.zip` | Pagination Quick Links | — |
+| `trugate-quick-links-cards.zip` | Susun atur kad Quick Links | — |
+| `trugate-mobile-portrait-nav.zip` | Navigasi portal pada telefon dalam mod portrait | — |
+| `trugate-public-quick-links-icons.zip` | Paparan ikon pada Quick Links awam | — |
+| `trugate-quick-links-search.zip` | Carian Quick Links | — |
+| `trugate-quick-links-search-alignment.zip` | Penjajaran carian Quick Links | — |
+| `trugate-calendar-menu-alignment.zip` | Penjajaran menu Calendar | — |
+| `trugate-color-picker.zip` | Color Picker | — |
+| `trugate-themed-color-picker.zip` | Tema Color Picker | — |
+| `trugate-screen-eyedropper.zip` | Pilih warna daripada skrin | — |
+| `trugate-css-generator.zip` | CSS Generator | — |
+| `trugate-splash-entry-only.zip` | Paparan splash semasa masuk | — |
+| `trugate-vendor-optimization.zip` | Pengoptimuman aset vendor | — |
+| `trugate-api-protection.zip` | Perlindungan API | `trugate-api-protection.sql` |
+| `trugate-geo-hotfix.zip` | Pembetulan utiliti geolokasi | — |
+| `trugate-public-refresh.zip` | Kemas kini data portal berdasarkan versi kandungan | `trugate-public-refresh.sql` |
+| `trugate-utility-button-state.zip` | Keadaan butang utiliti | — |
+| `trugate-utilities-copy.zip` | Tindakan salin output utiliti | — |
+| `trugate-utilities-menu.zip` | Menu utiliti | — |
+| `trugate-utilities-output.zip` | Paparan output utiliti | — |
+| `trugate-csp-report-only.zip` | CSP Report-Only | — |
+| `trugate-csp-inline-cleanup.zip` | Kurangkan skrip dan pengendali acara inline untuk CSP | — |
+| `trugate-pdf-csp-fix.zip` | Pembetulan keserasian PDF dan CSP | — |
+| `trugate-csp-pdf-font.zip` | Pelarasan CSP untuk fon PDF | — |
+| `trugate-task-board-drag-fix.zip` | Pembetulan seret kad Task Board | — |
+| `trugate-public-quick-link-card.zip` | Seluruh kad Quick Links awam boleh diklik | — |
+| `trugate-lazy-public-sections.zip` | Muat bahagian portal bila diperlukan | — |
+| `trugate-session-task-controls.zip` | Semakan sesi dan pilihan pindah tugasan | — |
+| `trugate-session-drafts-recovery.zip` | [Pembatalan sesi, draf nota dan latihan pemulihan D1](#draf-nota-dan-pemulihan-d1) | `trugate-session-drafts.sql` |
+| `trugate-csp-column-number.zip` | Nombor kolum dalam laporan CSP | — |
+| `trugate-chat-note-search.zip` | Padanan istilah seperti Tus.io dalam carian chatbot | — |
+| `trugate-chat-all-public-notes.zip` | Carian chatbot merangkumi semua nota awam | — |
+| `trugate-chat-note-fallback.zip` | Tunjuk nota relevan apabila model tak dapat menjawab | — |
+| `trugate-chat-clean-response.zip` | Buang penanda dalaman daripada jawapan chatbot | — |
+| `trugate-bookmark-svg-save.zip` | Simpan ikon SVG yang dipaste sebagai PNG | — |
+| `trugate-legacy-bookmark-svg.zip` | Papar ikon SVG sedia ada dan tukar ke PNG semasa kemas kini | — |
+| `trugate-bookmarks-svg-to-png.sql` | Tukar ikon SVG bookmark lama kepada PNG secara pukal | Fail SQL berasingan |
+| `trugate-banner-xml-links.zip` | Pautan Sitemap dan RSS pada banner | — |
+| `trugate-bookmark-tags.zip` | Tag dan penapis Bookmarks serta Public Quick Links | `trugate-bookmark-tags.sql`, `trugate-bookmark-tags-backfill.sql` |
+| `trugate-snippet-tags.zip` | Tag dan penapis Public Cheat Sheet serta Snippets | `trugate-snippet-tags-backfill.sql` |
+| `trugate-snippet-search-theme.zip` | Tema gelap pada kotak carian Cheat Sheet dan Snippets | — |
+| `trugate-five-page-buttons.zip` | Maksimum lima nombor halaman serentak, dengan Prev dan Next | — |
+
+---
+
+### Patch selepas pagination lima nombor
+
+Panduan penggunaan ciri baharu ada dalam [Ciri dan tetapan portal lama](#ciri-dan-tetapan-portal-lama).
+
+| Pakej | Perubahan |
 | --- | --- |
-| Bulan di rabung | [Pexels 1287145](https://www.pexels.com/photo/1287145/) |
-| Pesisir tropika | [Pexels 457882](https://www.pexels.com/photo/457882/) |
-| Teres hijau | [Pexels 247599](https://www.pexels.com/photo/247599/) |
-| Puncak di awan | [Pexels 417173](https://www.pexels.com/photo/417173/) |
-| Aurora malam | [Pexels 3408744](https://www.pexels.com/photo/3408744/) |
+| `trugate-widget-format.zip` | Tukar jam 12/24 dan suhu °C/°F dengan klik. Simpan pilihan per browser. |
+| `trugate-utilities-back.zip` | Tambah tindakan Back pada kad tajuk Utilities dan alihkan kawalan Back ke kanan. |
+| `trugate-utilities-back-compact.zip` | Kekalkan saiz asal butang Back dan letakkannya selepas breadcrumb. |
+| `trugate-marquee-fix.zip` | Baiki auto-scroll berulang untuk Tech Stack, pintasan Utilities, kategori nota dan tag Cheat Sheet. |
+| `trugate-about-icon.zip` | Perkenalkan ikon SVG satu warna untuk About. |
+| `trugate-menu-icons.zip` | Seragamkan enam ikon menu kepada SVG, dengan About berwarna silver dan Arcade berwarna ungu. |
+| `trugate-all-icons.zip` | Luaskan SVG satu warna kepada ikon UI terbina dalam di portal dan Command Center. |
+| `trugate-light-accordion.zip` | Bezakan latar bar tajuk accordion Tech Stack dalam tema cerah. |
+| `trugate-web-settings-bm-en.zip` | Tambah pilihan BM/EN dan jadikan Site Widgets sebagai Web Settings dengan suis bahasa, AI Chat dan tema. |
+| `trugate-translation-editor.zip` | Tambah editor untuk mencari, menyunting, menyimpan dan reset terjemahan asal. Simpan perubahan dalam D1 dengan semakan revisi. |
+| `trugate-translation-menu.zip` | Pindah Translation Editor ke menu sendiri, kecilkan pemilih bahasa dan tambah jadual terjemahan baca sahaja dalam D1 Explorer. |
+| `trugate-admin-theme-fix.zip` | Padankan gaya kotak carian Translation Editor dan scrollbar editor serta D1 Explorer dengan tema. |
+| `trugate-certs-carousel-fix.zip` | Kira satu pusingan mengikut lebar semua kad supaya salinan sijil tidak bertindih. |
+| `trugate-post-landscape-width.zip` | Lebarkan modal nota kepada 75% dalam landscape dan letakkannya di atas navigasi. |
+| `trugate-post-print-pdf.zip` | Tambah cetakan nota ke PDF melalui browser, susun kandungan untuk cetakan berbilang halaman dan betulkan penutup panel Utilities. |
+| `trugate-post-light-lang-style.zip` | Tambah kontras butang modal nota dalam tema cerah dan jarakkan anak panah dropdown bahasa 8 px dari kanan. |
+| `trugate-light-chat-icon.zip` | Gunakan garis ikon chat terapung putih dalam tema cerah. |
+| `trugate-light-search-esc.zip` | Tambah kontras butang ESC pada Global Search dalam tema cerah. |
+| `trugate-light-arcade-buttons.zip` | Tambah kontras butang Unload, Fullscreen dan Running dalam tema cerah. |
+| `trugate-arcade-unload-fix.zip` | Pulihkan susun atur pelancar dan label Play selepas Unload. |
+| `trugate-five-languages.zip` | Tambah Cina Ringkas, Tamil dan Jepun. Translation Editor menyokong kelima-lima bahasa dan Worker menambah lajur D1 secara automatik. |
 
-Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
-
-Versi v48 menggunakan rakaman [Small waterfall](https://commons.wikimedia.org/wiki/File:Small_waterfall.webm) oleh [Editor](https://www.youtube.com/user/Editor) di bawah [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Petikan dipendekkan, dikecilkan dan digelungkan tanpa audio. Paparan bilik menggunakan potongan animasi WebP, manakala tingkap yang dibesarkan memainkan video. Warna malam diterapkan dalam pelayar. Butang jeda turut menghentikan gerakan ketika kembali ke bilik.
-
-Buku rak memperlihatkan tulang buku semasa ditarik keluar. Buku tetamu diangkat dari meja sebelum kulit dibuka. Tetapan peranti Reduce Motion membuka buku terus dan memulakan tingkap dengan imej pegun.
-
-## Panorama tingkap v49
-
-Tingkap bilik dan pandangan penuh berkongsi animasi lembah pergunungan dengan tasik. Mod Siang dan Malam memilih langit dan pencahayaan yang sepadan. Ikut waktu menggunakan MYT (siang 07:00 hingga sebelum 19:00). Kabus pagi beransur muncul dan surut antara 06:00 dan 10:00 MYT dalam cahaya siang. Cuaca simulasi menyelang-selikan tempoh cerah dengan hujan dan sekali-sekala ribut. Butang jeda membekukan gerakan dan kitaran cuaca. Reduce Motion atau Data Saver memulakan panorama dalam keadaan dijeda.
+`trugate-web-settings-bm-en.zip`, `trugate-translation-editor.zip` dan `trugate-five-languages.zip` menyediakan skema D1 melalui Worker. Deploy perubahan Worker dan aset portal bersama. Senarai ini merekodkan patch yang disediakan, dan status deployment production bergantung pada versi yang diterbitkan.
