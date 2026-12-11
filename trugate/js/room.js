@@ -14,9 +14,6 @@ function cleanSettings(s){
  return o;
 }
 try{const raw=localStorage.getItem('tg_settings');if(raw){Object.assign(SETTINGS,cleanSettings(JSON.parse(raw)));hasLocalSet=true}}catch(e){}
-/* ====== EDIT: Galeri (letak src:'gambar.jpg' untuk gambar sebenar) ====== */
-const GT=['Senja di Bukit','Hutan Pagi','Laut Tenang','Kabus di Lembah','Padang Emas','Tasik Senja','Lorong Hijau','Pantai Sunyi','Gunung Biru','Kampung Pagi','Sawah Padi','Langit Petang'];
-const GALLERY=GT.map((t,i)=>({title:t,desc:`Contoh gambar ${i+1}. Letak URL pada "src" untuk gambar sebenar.`,art:'abc'[i%3],src:''}));
 const SLOTS=document.querySelectorAll('.slot').length;
 const PAL_BOOK=[['#7b2d3a','#a8485a'],['#1f4e5f','#3a7a8f'],['#b8862f','#e3b25a'],['#3f6b3a','#6a9d5f'],['#5b3a7a','#8a64a8'],['#a84a2a','#d27a50']];
 const TAGS=['Panduan','Berita','Tip','Kajian','Lain','Nota','Tutorial','Snippet'],FOLD=[['#e8cd8f','#d3ac62'],['#c9dbe6','#9fc4d8'],['#ecc7c7','#d8a3a3'],['#cfe0c0','#b6d3a0']];
@@ -191,7 +188,8 @@ bin:[appIcon('bin'),'Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
 let z=1,ready=false,zoomed=false,mode=null,activity=.05,isOff=false,h12=false,ov=null;
 try{h12=localStorage.getItem('tg12')==='1'}catch(e){}
 let themePref='night';try{themePref=localStorage.getItem('tgtheme')||'night'}catch(e){}
-const isNightNow=()=>{const h=new Date().getHours();return h>=19||h<7};
+const roomHourMYT = () => (new Date().getUTCHours() + 8) % 24;
+const isNightNow=()=>{const h=roomHourMYT();return h>=19||h<7};
 function applyTheme(){const n=themePref==='night'||(themePref==='auto'&&isNightNow());document.body.classList.toggle('night',n);$('#theme').textContent=themePref==='auto'?'Ikut waktu':themePref==='day'?'Mod siang':'Mod malam'}
 function setTheme(v){themePref=v;try{localStorage.setItem('tgtheme',v)}catch(e){}applyTheme()}
 $('#theme').onclick=()=>setTheme(themePref==='auto'?'day':themePref==='day'?'night':'auto');
@@ -559,7 +557,7 @@ function openWin() {
 }
 
 function closeWin() {
- if (document.activeElement === $('#window-opening') || document.activeElement === $('#explore-open')) $('#winhit').focus({preventScroll: true});
+ if (vista.contains(document.activeElement)) $('#winhit').focus({preventScroll: true});
  vista.inert = true;
  vista.classList.remove('show');
  setMode(null);
@@ -679,20 +677,15 @@ function showCase(no){ai=no;const L=filt(),i=L.findIndex(a=>a.no===no);if(i<0)re
 $('#asq').oninput=e=>{aq=e.target.value;renderStack()};$('#aclose').onclick=closeBox;
 function refreshAll(){renderShelf();if(mode==='shelf')renderShelfCategories();if($('#arch').classList.contains('show'))renderStack()}
 let gi=0;
-const framedArt=[
- ['lake','Tasik Alpen','Siluet gunung dan pantulan tasik waktu senja.'],
- ['coast','Senja di pesisir','Matahari tenggelam di antara tebing dan ombak.'],
- ['forest','Hutan berkabus','Sungai kecil membelah hutan pinus.'],
- ['snow','Puncak bersalji','Cahaya dingin di rabung gunung.'],
- ['aurora','Aurora malam','Jalur cahaya hijau di atas lembah.'],
-];
-for(const [index,[scene,title,desc]] of framedArt.entries()) GALLERY[index]={scene,title,desc};
-const gHTML=g=>g.scene?`<svg viewBox="0 0 240 150" role="img" aria-label="${esc(g.title)}"><use href="#art-${g.scene}"/></svg>`:g.src?`<img src="${esc(g.src)}" alt="${esc(g.title)}">`:renderArt(g.art);
+const GALLERY = Array.from(document.querySelectorAll('image[data-frame]'))
+ .sort((a,b) => Number(a.dataset.frame) - Number(b.dataset.frame))
+ .map(image => ({title:image.dataset.title, desc:image.dataset.caption, src:image.getAttribute('href')}));
+const gHTML = item => `<img src="${esc(item.src)}" alt="${esc(item.title)}">`;
 function renderGal(){const g=GALLERY[gi];$('#gimg').innerHTML=gHTML(g);$('#gcap').innerHTML=`<b>${esc(g.title)}</b><span>${esc(g.desc)} · ${gi+1}/${GALLERY.length}</span>`;document.querySelectorAll('.gth').forEach((t,i)=>t.classList.toggle('on',i===gi))}
 $('#gthumbs').innerHTML=GALLERY.map((g,i)=>`<div class="gth" data-i="${i}">${gHTML(g)}</div>`).join('');
 document.querySelectorAll('.gth').forEach(t=>t.onclick=()=>{gi=+t.dataset.i;renderGal()});
 function openGal(i){if(mode||ov)return;ov='gal';gi=i%GALLERY.length;renderGal();$('#gal').classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#gal').classList.add('in')));setHint()}
-function closeGal(){$('#gal').classList.remove('in');setTimeout(()=>$('#gal').classList.remove('show'),350);ov=null;setHint()}
+function closeGal(){$('#gal').classList.remove('in');setTimeout(()=>{if(ov!=='gal')$('#gal').classList.remove('show')},350);ov=null;setHint()}
 const gStep=d=>{gi=(gi+d+GALLERY.length)%GALLERY.length;renderGal()};
 $('#gprev').onclick=()=>gStep(-1);$('#gnext').onclick=()=>gStep(1);$('#gclose').onclick=closeGal;
 $('#gal').addEventListener('click',e=>{if(e.target.id==='gal')closeGal()});
@@ -734,15 +727,43 @@ function updBook(){const b=$('#bk');b.classList.toggle('open',bk_k>0&&bk_k<bk_N)
 function flip(j,to){const l=document.querySelector(`.leaf[data-j="${j}"]`);l.style.zIndex=1000;l.classList.toggle('fl',to);bookDelay(()=>{l.style.zIndex=to?j+1:bk_N-j},550)}
 function bNext(){if(bk_k>=bk_N)return;flip(bk_k,true);bk_k++;updBook()}
 function bPrev(){if(bk_k<=0)return;bk_k--;flip(bk_k,false);updBook()}
-function spineEl(anchor, book) {
+// Project the same closed cover from its shelf spine or tabletop pose.
+async function carryBook(anchor, book, returning = false) {
  const flyer = $('#flyer');
- const [front, spine] = book.c;
- flyer.style.background = `linear-gradient(90deg,${spine},${front} 30%,${front})`;
- flyer.innerHTML = book.guest ? '' : `<div class="sp"><span>${esc(book.title)}</span></div>`;
+ if (motionReduced() || !flyer.animate) return;
  const rect = anchor.getBoundingClientRect();
- Object.assign(flyer.style, {left: rect.left+'px', top: rect.top+'px',
-  width: rect.width+'px', height: rect.height+'px', display: 'block'});
- return flyer;
+ const [width,height] = sizeBook();
+ const scale = book.guest ? rect.width / width : rect.height / height;
+ const depth = book.guest ? width * .05 : rect.width / Math.max(.01,scale);
+ const dx = rect.left + rect.width/2 - innerWidth/2;
+ const dy = rect.top + rect.height/2 - innerHeight/2;
+ const tilt = book.guest ? Math.acos(Math.min(1, rect.height / (height*scale))) * 180/Math.PI : 0;
+ const pose = (x,y,size,pitch,yaw,roll) =>
+  `translate(${x}px,${y}px) scale(${size}) perspective(1600px) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${yaw}deg)`;
+ const near = book.guest ? -10 : 88;
+ const cover = $('#bkin .cov').cloneNode(true);
+ const spine = document.createElement('div');
+ spine.className = 'carry-spine';
+ spine.textContent = book.title;
+ const pages = document.createElement('div');
+ pages.className = 'carry-pages';
+ flyer.replaceChildren(cover,spine,pages);
+ Object.assign(flyer.style,{display:'block',width:width+'px',height:height+'px',
+  left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',fontSize:width/22+'px'});
+ flyer.style.setProperty('--depth',depth+'px');
+ flyer.style.setProperty('--c1',book.c[0]);
+ flyer.style.setProperty('--c2',book.c[1]);
+ const frames = [
+  {offset:0,transform:pose(dx,dy,scale,tilt,near,0)},
+  {offset:.29,transform:pose(dx+(book.guest?0:rect.width*.72),dy+(book.guest?-24:5),scale*1.13,tilt*.85,book.guest?-5:76,book.guest?-3:2)},
+  {offset:.68,transform:pose(dx*.42,dy*.45-22,scale+(1-scale)*.52,tilt*.30,book.guest?-9:37,-4)},
+  {offset:1,transform:pose(0,0,1,0,0,0)}
+ ];
+ const animation = flyer.animate(frames,{duration:book.guest?930:1050,
+  easing:'cubic-bezier(.38,.06,.21,1)',direction:returning?'reverse':'normal',fill:'both'});
+ try { await animation.finished; } finally {
+  flyer.style.display='none'; animation.cancel(); flyer.replaceChildren();
+ }
 }
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bookDelay = (fn, duration) => setTimeout(fn, motionReduced() ? 0 : duration);
@@ -875,41 +896,30 @@ function bookBackground(inert) {
  for (const selector of ['#view','#foot','#theme','#back','#shelf-controls']) $(selector).inert = inert;
 }
 
-function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
- CB = content;
- ov = 'book';
- bk_busy = true;
- bk_g = anchor;
- bk_trigger = restoreTarget;
- const [width,height] = sizeBook();
- const flyer = spineEl(anchor, content);
- const layer = $('#bv');
+const waitBook = ms => new Promise(resolve => bookDelay(resolve, ms));
+async function showBook(content, anchor, restoreTarget = anchor, initialSpread = 1) {
+ CB=content; ov='book'; bk_busy=true; bk_g=anchor; bk_trigger=restoreTarget;
+ const layer=$('#bv');
  layer.classList.add('show');
  layer.focus({preventScroll:true});
  bookBackground(true);
- void layer.offsetWidth;
- layer.classList.add('dim');
+ sizeBook();
+ buildBook();
  anchor.classList.add('out');
+ layer.classList.add('dim');
  setHint();
- requestAnimationFrame(() => requestAnimationFrame(() => {
-  Object.assign(flyer.style, {left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',
-   width:width+'px',height:height+'px'});
-  if (!content.guest) flyer.querySelector('.sp').style.opacity = 0;
- }));
- bookDelay(() => {
-  buildBook();
-  $('#bk').classList.add('vis');
-  flyer.style.display = 'none';
-  bookDelay(() => {
-   for (let n=0; n<initialSpread; n++) bNext();
-   $('#bctl').classList.add('show');
-   $('#bctl').inert = false;
-   $('#bnext').focus({preventScroll:true});
-   bk_busy = false;
-  },120);
- },850);
+ await carryBook(anchor,content);
+ $('#bk').classList.add('vis');
+ await waitBook(70);
+ for (let n=0; n<initialSpread; n++) {
+  bNext();
+  await waitBook(n===0 ? 650 : 390);
+ }
+ $('#bctl').classList.add('show');
+ $('#bctl').inert=false;
+ $('#bnext').focus({preventScroll:true});
+ bk_busy=false;
 }
-
 function openBook(index, anchor) {
  if ((mode && mode !== 'shelf') || ov || bk_busy) return;
  const post = computeShelf(shelfCategory)[index];
@@ -919,44 +929,28 @@ function openBook(index, anchor) {
   c:PAL_BOOK[post.id%PAL_BOOK.length],pages:bookPages(post)}, anchor);
 }
 
-function closeBook() {
- if (ov !== 'book' || bk_busy || guestDialog.open) return;
- bk_busy = true;
- const controls = $('#bctl');
+async function closeBook() {
+ if (ov!=='book' || bk_busy || guestDialog.open) return;
+ bk_busy=true;
+ const controls=$('#bctl');
  controls.classList.remove('show');
- controls.inert = true;
+ controls.inert=true;
  $('#bv').focus({preventScroll:true});
- for (let j=0;j<bk_N;j++) if (document.querySelector(`.leaf[data-j="${j}"]`).classList.contains('fl')) flip(j,false);
+ for (let j=bk_k-1;j>=0;j--) flip(j,false);
  bk_k=0;
  updBook();
- const [width,height] = sizeBook();
- bookDelay(() => {
-  const flyer=$('#flyer'), colors=CB.c;
-  flyer.style.background=`linear-gradient(135deg,${colors[1]},${colors[0]})`;
-  flyer.innerHTML=CB.guest ? '' : `<div class="sp" style="opacity:0"><span>${esc(CB.title)}</span></div>`;
-  Object.assign(flyer.style,{left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',
-   width:width+'px',height:height+'px',display:'block'});
-  $('#bk').classList.remove('vis');
-  const rect=bk_g.getBoundingClientRect();
-  $('#bv').classList.remove('dim');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-   Object.assign(flyer.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
-   if (!CB.guest) flyer.querySelector('.sp').style.opacity=1;
-  }));
-  bookDelay(() => {
-   flyer.style.display='none';
-   bk_g.classList.remove('out');
-   $('#bv').classList.remove('show');
-   bookBackground(false);
-   ov=null;
-   bk_busy=false;
-   if (mode === 'guestbook') closeGuestCamera();
-   bk_trigger?.focus({preventScroll:true});
-   setHint();
-  },850);
- },1100);
+ await waitBook(1000);
+ $('#bk').classList.remove('vis');
+ $('#bv').classList.remove('dim');
+ await carryBook(bk_g,CB,true);
+ bk_g.classList.remove('out');
+ $('#bv').classList.remove('show');
+ bookBackground(false);
+ ov=null; bk_busy=false;
+ if (mode==='guestbook') closeGuestCamera();
+ bk_trigger?.focus({preventScroll:true});
+ setHint();
 }
-
 $('#guestbookhit').addEventListener('click', event => guestBook(event.currentTarget));
 $('#contact-book').addEventListener('click', event => guestBook(event.currentTarget, true));
 

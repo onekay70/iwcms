@@ -1,6 +1,6 @@
 # iTrugate
 
-[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v47**.
+[iTrugate](https://i.trugate.net) ialah ruang kerja maya interaktif yang dibina dengan SVG, HTML, CSS dan JavaScript. Klik objek dalam bilik untuk membuka desktop maya, portfolio, rak post, buku tetamu dan alat web. Pemilik mengurus kandungan melalui **Command Center** dengan Cloudflare Access. Panduan ini meliputi konfigurasi dan fungsi sehingga **v49**.
 
 ## Teroka bilik
 
@@ -14,7 +14,7 @@
 | Tingkap | Laras bukaan untuk mengubah kelantangan bunyi luar. Pilih **Teroka pautan** untuk melihat atau menyimpan rujukan. |
 | Pokok kecil atau **Sudut Peribadi** | Urus Koleksi dan Wishlist pada pelayar semasa. |
 | Tower PC, headphone dan lampu | Laras RPM serta warna kipas RGB, kawal audio atau uji bunyi boot, dan gunalah suis lampu pada batang di bawah tudung. |
-| Bingkai lukisan | Buka galeri lima lukisan. |
+| Bingkai foto | Buka galeri lima foto landskap. |
 
 Scroll atau cubit untuk zum. Seret untuk mengalih pandangan. Butang **−** dan **+** mengezum dari tengah, dan klik angka peratus untuk memuatkan seluruh bilik. **Kaca** membuka pelaras kesan kabus panel. Butang di kanan atas menukar mod siang, malam dan automatik.
 
@@ -196,3 +196,25 @@ Kawalan bilik, menu desktop maya, borang dan Command Center menggunakan gaya dal
 - [Arahan Wrangler untuk D1](https://developers.cloudflare.com/d1/wrangler-commands/#d1-execute)
 - [Tetapan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
 - [Turutan Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/order/)
+
+## Fotografi, tingkap dan buku v48
+
+Lima bingkai memaparkan foto yang sama dalam bilik, paparan galeri dan lakaran kecil. Fail WebP disertakan dalam `trugate/assets/scenery/`. Foto daripada Pexels ditukar kepada WebP dan dipotong mengikut bingkai.
+
+| Bingkai | Foto asal |
+| --- | --- |
+| Bulan di rabung | [Pexels 1287145](https://www.pexels.com/photo/1287145/) |
+| Pesisir tropika | [Pexels 457882](https://www.pexels.com/photo/457882/) |
+| Teres hijau | [Pexels 247599](https://www.pexels.com/photo/247599/) |
+| Puncak di awan | [Pexels 417173](https://www.pexels.com/photo/417173/) |
+| Aurora malam | [Pexels 3408744](https://www.pexels.com/photo/3408744/) |
+
+Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
+
+Versi v48 menggunakan rakaman [Small waterfall](https://commons.wikimedia.org/wiki/File:Small_waterfall.webm) oleh [Editor](https://www.youtube.com/user/Editor) di bawah [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Petikan dipendekkan, dikecilkan dan digelungkan tanpa audio. Paparan bilik menggunakan potongan animasi WebP, manakala tingkap yang dibesarkan memainkan video. Warna malam diterapkan dalam pelayar. Butang jeda turut menghentikan gerakan ketika kembali ke bilik.
+
+Buku rak memperlihatkan tulang buku semasa ditarik keluar. Buku tetamu diangkat dari meja sebelum kulit dibuka. Tetapan peranti Reduce Motion membuka buku terus dan memulakan tingkap dengan imej pegun.
+
+## Panorama tingkap v49
+
+Tingkap bilik dan pandangan penuh berkongsi animasi lembah pergunungan dengan tasik. Mod Siang dan Malam memilih langit dan pencahayaan yang sepadan. Ikut waktu menggunakan MYT (siang 07:00 hingga sebelum 19:00). Kabus pagi beransur muncul dan surut antara 06:00 dan 10:00 MYT dalam cahaya siang. Cuaca simulasi menyelang-selikan tempoh cerah dengan hujan dan sekali-sekala ribut. Butang jeda membekukan gerakan dan kitaran cuaca. Reduce Motion atau Data Saver memulakan panorama dalam keadaan dijeda.

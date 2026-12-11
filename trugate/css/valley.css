@@ -1,0 +1,37 @@
+.valley-full { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#valley-condition { color: #e9f3f4; align-self: center; font-size: .78rem; }
+body {
+ --night-view: 0; --day-view: 1; --cloud-alpha: .87; --day-fog: 1;
+ --overcast: 0; --rain: 0; --squall: 0; --valley-play: running;
+}
+body.night { --night-view: 1; --day-view: 0; --cloud-alpha: .17; --day-fog: 0; }
+.val-night, .val-day, .val-clouds { transition: opacity 1s ease; }
+.val-night { opacity: var(--night-view); }
+.val-day { opacity: var(--day-view); }
+.val-clouds { opacity: var(--cloud-alpha); }
+.valley-drift { animation: valley-cross 155s linear infinite; }
+.cloud-distant .valley-drift { animation-duration: 260s; animation-delay: -91s; }
+.cloud-storm .valley-drift { animation-duration: 76s; animation-delay: -33s; }
+@keyframes valley-cross { to { transform: translateX(1600px); } }
+.val-fog { opacity: calc(var(--morning-mist, 0) * var(--day-fog)); transition: opacity 2s; }
+.fog-current { animation: valley-breathe 27s ease-in-out infinite alternate; }
+@keyframes valley-breathe { from { transform: translateX(-108px); } to { transform: translate(120px,-8px); } }
+.ripple { animation: valley-ripple 4.8s ease-in-out infinite alternate; }
+.ripple-1 { animation-delay: -3s; animation-duration: 5.7s; }
+.ripple-2 { animation-delay: -1s; animation-duration: 3.7s; }
+@keyframes valley-ripple { from { opacity: .035; } to { opacity: .4; transform: translateX(4px); } }
+body[data-valley-weather="rain"] { --overcast: .40; --rain: .32; --squall: .18; }
+body[data-valley-weather="storm"] { --overcast: .74; --rain: .65; --squall: .55; }
+.val-overcast, .val-rain, .val-squall { transition: opacity 5s ease-in-out; }
+.val-overcast { opacity: var(--overcast); }
+.val-squall { opacity: var(--squall); }
+.val-rain { opacity: var(--rain); transform: skewX(-10deg); }
+.rain-current { animation: valley-rain .55s linear infinite; }
+@keyframes valley-rain { to { transform: translateY(240px); } }
+.valley-drift, .fog-current, .ripple, .rain-current { animation-play-state: var(--valley-play); }
+body[data-valley-motion="paused"] {
+ --valley-play: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+ .val-night, .val-day, .val-clouds, .val-fog, .val-overcast, .val-rain, .val-squall { transition-duration: 0s; }
+}

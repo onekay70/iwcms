@@ -1,0 +1,38 @@
+#garden-play { border: 1px solid #c2ded752; border-radius: 10px; padding: 7px 11px; color: inherit; background: #f0fffa18; cursor: pointer; }
+.gimg { background: #151c20; }
+.gimg img { object-fit: contain; }
+
+/* Closed book, with its binding and fore-edge perpendicular to the cover. */
+#flyer {
+ transform-style: preserve-3d; overflow: visible; pointer-events: none;
+ background: none; border-radius: 0; transition: none; box-shadow: none;
+}
+#flyer .cov {
+ position: absolute; inset: 0; transform: translateZ(calc(var(--depth) * .5));
+ box-shadow: inset 7px 0 9px #160d1752, 0 8px 22px #1009134a;
+}
+#flyer .carry-spine, #flyer .carry-pages {
+ position: absolute; top: 0; bottom: 0; width: var(--depth);
+}
+#flyer .carry-spine {
+ left: calc(var(--depth) * -.5); transform: rotateY(-90deg);
+ writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center;
+ overflow: hidden; white-space: nowrap; color: #f7e2ae; font: 600 .91em Georgia,serif;
+ background: linear-gradient(0deg,transparent 8%,#d6ad6a 8.3% 8.8%,transparent 9.2% 90%,#d6ad6a 90.5% 91%,transparent 91.5%),
+  linear-gradient(90deg,var(--c2),var(--c1),var(--c2));
+}
+#flyer .carry-pages, #flyer::before, #flyer::after {
+ background: repeating-linear-gradient(90deg,#cbb99a 0 1px,#eadcc2 1px 3px);
+}
+#flyer .carry-pages { right: calc(var(--depth) * -.5); transform: rotateY(90deg); }
+#flyer::before, #flyer::after {
+ content: ""; position: absolute; left: 0; right: 0; height: var(--depth);
+ background: repeating-linear-gradient(0deg,#cbb99a 0 1px,#eadcc2 1px 3px);
+}
+#flyer::before { top: calc(var(--depth) * -.5); transform: rotateX(90deg); }
+#flyer::after { bottom: calc(var(--depth) * -.5); transform: rotateX(-90deg); }
+#bk .leaf { transition-timing-function: cubic-bezier(.35,.04,.20,1); }
+#bk .leaf.fl .face.b { box-shadow: inset -7px 0 10px #37261a26; }
+@media (prefers-reduced-motion: reduce) {
+ #bk .leaf, #bkin, #bv { transition: none; }
+}
