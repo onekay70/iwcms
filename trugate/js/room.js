@@ -256,7 +256,7 @@ function getRoomViewport() {
 
 function initialRoomCamera(bounds) {
  return view.clientWidth / view.clientHeight <= 1.5
-  ? {zoom: clamp(bounds.width / (600 * bounds.fit), 1, maxRoomZoom), x: 719, y: 435}
+  ? {zoom: clamp(bounds.width / (724 * bounds.fit), 1, maxRoomZoom), x: 730, y: 435}
   : fitRoom;
 }
 

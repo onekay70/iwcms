@@ -1,0 +1,76 @@
+/* Daylight, the reading lamp and the screen are independent sources. */
+body {
+ --sun-color: #ffedc3;
+ --exposure: .83;
+ --direct-light: .8;
+ --sun-ray: .12;
+ --screen-strength: .42;
+ --lamp-strength: .52;
+ --overcast-shade: 0;
+ --sky-reflection: .33;
+}
+body[data-valley-weather="rain"] {
+ --exposure: .47;
+ --direct-light: .08;
+ --sun-ray: .012;
+ --overcast-shade: .22;
+}
+body[data-valley-weather="storm"] {
+ --exposure: .28;
+ --direct-light: 0;
+ --sun-ray: 0;
+ --overcast-shade: .40;
+}
+body.night {
+ --sun-color: #98c8ff;
+ --screen-strength: .97;
+ --lamp-strength: 1;
+ --exposure: .36;
+ --direct-light: .24;
+ --sky-reflection: .11;
+ --sun-ray: .04;
+}
+body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] {
+ --exposure: .18;
+ --direct-light: 0;
+ --overcast-shade: .13;
+ --sun-ray: 0;
+}
+#room-art .lighting { pointer-events: none; }
+.sky-light, .direct-light, .light-shaft, .weather-shade, .glass-light, #sky-tint stop {
+ transition: opacity 1.6s ease, fill 1.6s ease, stop-color 1.6s ease;
+}
+#sky-tint stop { stop-color: var(--sun-color); }
+.sky-light { opacity: var(--exposure); }
+.direct-light { opacity: var(--direct-light); }
+.window-projection { fill: var(--sun-color); transition: fill 1.6s; }
+.light-shaft { opacity: var(--sun-ray); }
+.weather-shade { opacity: var(--overcast-shade); }
+.local-light, .screen-light { opacity: 0; transition: opacity 680ms ease; }
+.lampon .local-light { opacity: var(--lamp-strength); }
+.room-powered .screen-light { opacity: var(--screen-strength); }
+.glass-light { opacity: var(--sky-reflection); }
+.glass-light > path { transform: translateX(var(--glass-offset, 0px)); transition: transform .48s ease-out; }
+.material-finish { mix-blend-mode: soft-light; pointer-events: none; }
+#desk-grain .room-lamp-glow { opacity: 0; }
+.lampon #desk-grain .room-lamp-glow { opacity: .3; }
+.night.lampon #desk-grain .room-lamp-glow { opacity: .46; }
+#keyboard-model .kc > rect:first-child { transition: stroke-opacity .45s; stroke: #80e9df; stroke-width: 1; stroke-opacity: 0; }
+.room-powered #keyboard-model .kc > rect:first-child { stroke-opacity: .29; }
+.night.room-powered #keyboard-model .kc > rect:first-child { stroke-opacity: .62; }
+@media (prefers-reduced-motion: reduce) {
+ .sky-light, .direct-light, .light-shaft, .weather-shade, .glass-light, .glass-light > path,
+ .local-light, .screen-light, .window-projection, #sky-tint stop { transition: none; }
+}
+.book-touch { pointer-events: none; }
+@media (pointer: coarse) {
+ #guestbookhit .book-touch { pointer-events: all; }
+}
+.horizon-wash { opacity: var(--horizon-strength, 0); transition: opacity 1.6s ease; }
+.solar-disc { transform: translate(var(--sun-shift, 0px), var(--sun-height, 0px)); }
+#room-art image[data-frame] { transition: opacity 1.2s ease; }
+.night #room-art image[data-frame] { opacity: .83; }
+.night:not(.lampon) #room-art image[data-frame] { opacity: .66; }
+@media (prefers-reduced-motion: reduce) {
+ .horizon-wash, #room-art image[data-frame] { transition: none; }
+}

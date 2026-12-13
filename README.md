@@ -2,7 +2,7 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v49**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v52**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
@@ -36,6 +36,20 @@ Kawalan bilik, desktop, dialog dan Command Center menggunakan tema kaca. Buka **
 Dari meja atau pandangan penuh, tingkap menghadap tasik dan banjaran yang sama. Awan bergerak dan air beriak sepanjang animasi. Butang di kanan atas menukar **Mod siang**, **Mod malam** dan **Ikut waktu**. Mod automatik menggunakan waktu Malaysia (MYT), dengan siang dari 07:00 hingga sebelum 19:00. Pada waktu malam, bulan dan bintang menerangi panorama.
 
 Dalam mod siang, kabus muncul antara 06:00 dan 10:00 MYT dan paling tebal sekitar 08:00. Cuaca simulasi berubah daripada cerah kepada hujan, sesekali menjadi ribut, kemudian reda. **Jeda pemandangan** menghentikan gerakan dan kiraan masa cuaca dalam kedua-dua pandangan. **Reduce Motion** atau **Data Saver** yang dikesan pelayar memulakan panorama dalam keadaan dijeda. Reduce Motion juga membuka buku terus.
+
+### Cuaca, kaca dan bunyi
+
+Klik tingkap dan pilih **Cuaca**. **Auto** mengikut kitaran simulasi. **Cerah**, **Hujan** dan **Ribut** menetapkan suasana sehingga anda memilih Auto atau memuat semula laman. Mod siang dan malam boleh ditukar semasa cuaca pilihan sedang aktif.
+
+Titisan air bergerak bersama panel kaca apabila tingkap diangkat. Buka tingkap untuk menguatkan bunyi luar dan meningkatkan gerakan langsir serta daun. Semasa ribut, cahaya kilat menerangi ruang dan guruh menyusul selepas sela yang berubah-ubah. Klik headphone dan pilih **Hidupkan bunyi** untuk mendengarnya.
+
+**Jeda pemandangan** menghentikan animasi cuaca dan meredakan audio hujan. Menukar tab turut menjeda cuaca. **Reduce Motion** menghalang kilat dan tiupan pada langsir serta daun walaupun panorama dimainkan semula.
+
+### Cahaya dan permukaan bilik
+
+Cahaya siang berubah mengikut waktu Malaysia. Dalam **Mod siang** selepas matahari terbenam, bilik menggunakan cahaya tengah hari. Gerakkan pelaras tingkap untuk melihat bayang panel berubah pada meja dan lantai. Semasa hujan atau ribut, sinaran langsung semakin redup. Lampu berdiri dan monitor mempunyai pantulan berasingan mengikut suis masing-masing.
+
+Fail `trugate/js/lighting.js` mengira arah cahaya. `trugate/css/lighting.css` mengawal warna, keamatan dan pantulan. Tekstur walnut, kulit dan fabrik disimpan dalam `trugate/assets/materials/`.
 
 ## Struktur repo
 
@@ -75,7 +89,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v49 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v52 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -159,7 +173,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antaramuka v49. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v52. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
@@ -213,6 +227,9 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v47 | Gaya kaca diselaraskan pada kawalan bilik, desktop, dialog dan Command Center. |
 | v48 | Lima foto menggantikan lukisan. Tingkap menggunakan rakaman air terjun. Buku rak ditarik keluar dan buku tetamu diangkat dari meja sebelum dibuka. |
 | v49 | Panorama tasik dan banjaran menggantikan air terjun. Langit mengikut mod bilik, dengan awan dan riak air berterusan, kabus pagi, hujan dan ribut berkala. |
+| v50 | Cahaya pagi, tengah hari dan petang, bayang tingkap, suasana mendung, cahaya lampu dan pantulan monitor. |
+| v51 | Kemasan walnut, kulit dan fabrik, bayang sentuhan, pantulan kaca, perincian aksesori meja serta pandangan buku tetamu pada skrin potret. |
+| v52 | Titisan pada kaca, kilat dan guruh tertunda, bunyi hujan, gerakan mengikut angin serta pilihan cuaca di tingkap. |
 
 ## Kredit media
 
@@ -247,7 +264,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v49, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v49.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v52, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v52.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

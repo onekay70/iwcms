@@ -7,7 +7,7 @@
  const status = document.querySelector('#room-audio-status');
  const storageKey = 'tg_room_audio_v1';
  const AudioContext = window.AudioContext || window.webkitAudioContext;
- const statusText = 'Bunyi luar ikut suasana siang atau malam dan bukaan tingkap.';
+ const statusText = 'Bunyi hujan, angin dan guruh mengikut cuaca dan bukaan tingkap.';
  let sound, outdoorTimer;
 
  try {
@@ -55,7 +55,84 @@
   fanGain.gain.value = 0;
   fan.connect(fanTone).connect(fanGain).connect(master);
   fan.start();
-  return {context, master, outside, outsideGain, noise, fanTone, fanGain};
+
+  // Separate filtered layers pass through the same opening as the birds and water.
+  function layer(type, frequency, rate) {
+   const source = context.createBufferSource();
+   source.buffer = noise;
+   source.loop = true;
+   source.playbackRate.value = rate;
+   const filter = context.createBiquadFilter();
+   filter.type = type;
+   filter.frequency.value = frequency;
+   filter.Q.value = .58;
+   const level = context.createGain();
+   level.gain.value = 0;
+   source.connect(filter).connect(level).connect(outside);
+   source.start();
+   return level.gain;
+  }
+  const rain = layer('bandpass', 2150, .93);
+  const wind = layer('lowpass', 270, .72);
+  return {context, master, outside, outsideGain, noise, fanTone, fanGain, rain, wind};
+ }
+
+ function updateWeatherAudio() {
+  if (!sound) return;
+  const time = sound.context.currentTime;
+  const playing = isPlaying() && document.body.dataset.valleyMotion === 'moving';
+  const weather = playing ? document.body.dataset.valleyWeather : 'clear';
+  const storm = weather === 'storm';
+  const wet = storm || weather === 'rain';
+  sound.rain.setTargetAtTime(storm ? .20 : wet ? .12 : 0, time, playing ? .48 : .08);
+  sound.wind.cancelScheduledValues(time);
+  sound.wind.setTargetAtTime(storm ? .45 : wet ? .19 : 0, time, playing ? .67 : .08);
+  if (sound.rumble && (!storm || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+   const {source, level} = sound.rumble;
+   level.gain.cancelScheduledValues(time);
+   level.gain.setTargetAtTime(0, time, .035);
+   source.stop(time + .2);
+   sound.rumble = null;
+  }
+ }
+
+ function gust(intensity) {
+  if (!isPlaying()) return;
+  const weather = document.body.dataset.valleyWeather;
+  if (weather === 'clear') return;
+  const time = sound.context.currentTime;
+  const base = weather === 'storm' ? .45 : .19;
+  sound.wind.setTargetAtTime(base * (1 + intensity * .85), time, .52);
+  sound.wind.setTargetAtTime(base, time + 1.45, .87);
+ }
+
+ function thunder(lag) {
+  if (!isPlaying() || document.body.dataset.valleyWeather !== 'storm' ||
+      document.body.dataset.valleyMotion !== 'moving') return;
+  const {context, noise, outside} = sound;
+  const start = context.currentTime;
+  const source = context.createBufferSource();
+  source.buffer = noise;
+  const low = context.createBiquadFilter();
+  low.type = 'lowpass';
+  low.Q.value = 2.2;
+  low.frequency.setValueAtTime(245 - 26 * lag, start);
+  low.frequency.exponentialRampToValueAtTime(64, start + 3.7);
+  const level = context.createGain();
+  const peak = 2.6 / lag;
+  level.gain.setValueAtTime(.0001, start);
+  for (const [time, strength] of [[.08,1],[.43,.39],[.73,.78],[1.42,.31],[1.84,.46],[2.8,.13],[3.86,.0001]]) {
+   level.gain.linearRampToValueAtTime(peak * strength, start + time);
+  }
+  source.connect(low).connect(level).connect(outside);
+  sound.rumble = {source, level};
+  source.onended = () => {
+   if (sound.rumble?.source === source) sound.rumble = null;
+   source.disconnect();
+   low.disconnect();
+   level.disconnect();
+  };
+  source.start(start, 0, 3.9);
  }
 
  function isPlaying() {
@@ -75,6 +152,7 @@
  function updateVolume() {
   document.querySelector('#room-audio-level').textContent = `${volume.value}%`;
   if (sound) {
+   updateWeatherAudio();
    sound.master.gain.setTargetAtTime(isPlaying() ? +volume.value / 100 : 0, sound.context.currentTime, .065);
   }
  }
@@ -139,6 +217,7 @@
  }
 
  function playOutdoorMoment() {
+  if (document.body.dataset.valleyWeather !== 'clear' || document.body.dataset.valleyMotion === 'paused') return;
   const {context, outside} = sound;
   const start = context.currentTime + .04;
   const kind = Math.random();
@@ -234,7 +313,8 @@
   document.querySelector('#room-audio-test').disabled = true;
   status.textContent = 'Pelayar ini tidak menyokong audio bilik.';
  }
- globalThis.roomAudio = {updateFan, boot};
+ document.addEventListener('valleychange', updateWeatherAudio);
+ globalThis.roomAudio = {updateFan, boot, gust, thunder};
  updateVolume();
  updateWindow();
 })();

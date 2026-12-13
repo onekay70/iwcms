@@ -1,41 +1,42 @@
-// Both windows look into the same SVG landscape and share its weather clock.
+// Both windows share the weather clock. A manual choice freezes the automatic cycle.
 (() => {
  const body = document.body;
  const control = document.querySelector('#garden-play');
+ const selector = document.querySelector('#weather-mode');
  const condition = document.querySelector('#valley-condition');
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const connection = navigator.connection;
  const motionDefault = () => !reduced.matches && !connection?.saveData;
  let enabled = motionDefault();
- let weather = 'clear';
+ let automaticWeather = 'clear';
  let timer = 0;
  let started = 0;
  const interval = (min, max) => (min + Math.random() * (max - min)) * 1000;
  let remaining = interval(85, 180);
+ let lastState = '';
 
  function updateView() {
   const clock = new Date();
   const hour = roomHourMYT() + clock.getUTCMinutes() / 60;
   const mist = Math.max(0, 1 - Math.abs(hour - 8) / 2);
   body.style.setProperty('--morning-mist', mist.toFixed(3));
-  body.dataset.valleyWeather = weather;
-  condition.textContent = weather === 'storm' ? 'Ribut' : weather === 'rain' ? 'Hujan'
-   : mist > .12 && !body.classList.contains('night') ? 'Kabus pagi' : 'Cerah';
+  const morning = mist > .12 && !body.classList.contains('night');
+  const labels = {storm:'Ribut', rain:'Hujan', clear:morning ? 'Kabus pagi' : 'Cerah'};
+  condition.textContent = 'Auto · ' + labels[automaticWeather];
  }
 
  function advanceWeather() {
   timer = 0;
-  if (weather === 'clear') {
-   weather = 'rain';
+  if (automaticWeather === 'clear') {
+   automaticWeather = 'rain';
    remaining = interval(25, 55);
-  } else if (weather === 'rain' && Math.random() < .32) {
-   weather = 'storm';
+  } else if (automaticWeather === 'rain' && Math.random() < .32) {
+   automaticWeather = 'storm';
    remaining = interval(18, 38);
   } else {
-   weather = 'clear';
+   automaticWeather = 'clear';
    remaining = interval(100, 260);
   }
-  updateView();
   schedule();
  }
 
@@ -46,20 +47,36 @@
    timer = 0;
   }
   const running = enabled && !document.hidden;
+  const auto = selector.value === 'auto';
+  const weather = auto ? automaticWeather : selector.value;
   body.dataset.valleyMotion = running ? 'moving' : 'paused';
+  body.dataset.valleyWeather = weather;
   control.textContent = enabled ? 'Jeda pemandangan' : 'Mainkan pemandangan';
-  if (running) {
+  updateView();
+  if (running && auto) {
    started = performance.now();
    timer = setTimeout(advanceWeather, remaining);
   }
+  const key = [weather,running,reduced.matches].join('/');
+  if (lastState !== key) {
+   lastState = key;
+   document.dispatchEvent(new CustomEvent('valleychange', {
+    detail: {weather, running, reduced:reduced.matches}
+   }));
+  }
  }
+ selector.addEventListener('change', schedule);
  control.addEventListener('click', () => { enabled = !enabled; schedule(); });
  function syncPreference() { enabled = motionDefault(); schedule(); }
  reduced.addEventListener('change', syncPreference);
- connection?.addEventListener('change', syncPreference);
- document.addEventListener('visibilitychange', () => { updateView(); schedule(); });
+ let wasSaving = connection?.saveData;
+ connection?.addEventListener('change', () => {
+  if (wasSaving === connection.saveData) return;
+  wasSaving = connection.saveData;
+  syncPreference();
+ });
+ document.addEventListener('visibilitychange', schedule);
  new MutationObserver(updateView).observe(body, {attributes:true, attributeFilter:['class']});
  setInterval(updateView, 60_000);
- updateView();
  schedule();
 })();

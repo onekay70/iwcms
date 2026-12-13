@@ -1,28 +1,39 @@
 (() => {
  const room = document.querySelector('#room-art');
+ const opening = document.querySelector('#window-opening');
  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+ const body = document.body;
  let timer;
+ let direction = 1;
+ let intensity = .7;
 
- function scheduleBreeze(initial = false) {
+ function updateStrength() {
+  const open = Number(opening.value) / 100;
+  const weather = body.dataset.valleyWeather;
+  const wind = {clear:1, rain:1.65, storm:2.7}[weather];
+  const degrees = direction * intensity * wind * (.16 + 1.22 * open);
+  room.style.setProperty('--breeze-plant', degrees * .98 + 'deg');
+  room.style.setProperty('--breeze-curtain-left', degrees * 1.23 + 'deg');
+  room.style.setProperty('--breeze-curtain-right', degrees * .86 + 'deg');
+ }
+
+ function scheduleBreeze(first = false) {
   clearTimeout(timer);
   room.classList.remove('room-breeze');
-  if (document.hidden || reducedMotion.matches) return;
-
-  // Leave the room still between gusts, with a shorter wait after opening it.
-  const delay = initial ? 2800 + Math.random() * 3600 : 7900 + Math.random() * 11900;
+  if (document.hidden || reducedMotion.matches || body.dataset.valleyMotion !== 'moving') return;
+  const gap = {clear:9700, rain:3500, storm:950}[body.dataset.valleyWeather];
+  const delay = first ? 450 + Math.random() * 800 : gap * (.6 + Math.random());
   timer = setTimeout(() => {
-   const direction = Math.random() < .5 ? -1 : 1;
-   const strength = .55 + Math.random() * .45;
-   room.style.setProperty('--breeze-plant', `${direction * strength * 1.1}deg`);
-   room.style.setProperty('--breeze-curtain-left', `${direction * strength * .61}deg`);
-   room.style.setProperty('--breeze-curtain-right', `${direction * strength * .43}deg`);
+   direction = Math.random() < .65 ? -1 : 1;
+   intensity = .65 + Math.random() * .35;
+   updateStrength();
    room.classList.add('room-breeze');
-   // Wait for the longest animation (4.2 seconds plus its 320 ms delay).
+   globalThis.roomAudio?.gust(intensity);
    timer = setTimeout(scheduleBreeze, 4600);
   }, delay);
  }
 
- document.addEventListener('visibilitychange', () => scheduleBreeze(true));
- reducedMotion.addEventListener('change', () => scheduleBreeze(true));
+ opening.addEventListener('input', updateStrength);
+ document.addEventListener('valleychange', () => scheduleBreeze(true));
  scheduleBreeze(true);
 })();

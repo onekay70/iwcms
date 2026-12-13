@@ -25,8 +25,8 @@ body[data-valley-weather="storm"] { --overcast: .74; --rain: .65; --squall: .55;
 .val-overcast, .val-rain, .val-squall { transition: opacity 5s ease-in-out; }
 .val-overcast { opacity: var(--overcast); }
 .val-squall { opacity: var(--squall); }
-.val-rain { opacity: var(--rain); transform: skewX(-10deg); }
-.rain-current { animation: valley-rain .55s linear infinite; }
+.val-rain { opacity: var(--rain); transform: skewX(var(--rain-angle, -10deg)); transition: opacity 5s, transform 3s; }
+.rain-current { animation: valley-rain var(--rain-duration, .55s) linear infinite; }
 @keyframes valley-rain { to { transform: translateY(240px); } }
 .valley-drift, .fog-current, .ripple, .rain-current { animation-play-state: var(--valley-play); }
 body[data-valley-motion="paused"] {
@@ -34,4 +34,71 @@ body[data-valley-motion="paused"] {
 }
 @media (prefers-reduced-motion: reduce) {
  .val-night, .val-day, .val-clouds, .val-fog, .val-overcast, .val-rain, .val-squall { transition-duration: 0s; }
+}
+
+/* Rain at different distances behind the window, with beads on the glass. */
+.fine-shower { opacity: var(--rain); transform: skewX(-13deg); transition: opacity 4s; }
+.fine-fall { animation: fine-fall .67s linear infinite; }
+@keyframes fine-fall { to { transform: translateY(162px); } }
+body[data-valley-weather="storm"] { --rain-duration: .36s; --rain-angle: -17deg; }
+
+.wet-pane { pointer-events: none; opacity: 0; transition: opacity 4s; overflow: hidden; }
+.pane-upper, .vista-sash .wet-pane { position: absolute; left: 0; top: 0; width: 100%; height: 50%; }
+.vista-sash .wet-pane { height: 100%; }
+.vista-sash::before { position: relative; z-index: 1; }
+body[data-valley-weather="rain"] .wet-pane { opacity: .85; }
+body[data-valley-weather="storm"] .wet-pane { opacity: 1; }
+body:not([data-valley-weather="storm"]) .storm-bead { display: none; }
+.running-drop { animation: slide-water 9s linear infinite; }
+@keyframes slide-water {
+ 0% { opacity: 0; transform: translate(0,0) scale(.6); }
+ 13% { opacity: .95; transform: translate(0,0); }
+ 35% { transform: translate(var(--drift),calc(var(--fall)*.23)); }
+ 48% { transform: translate(var(--drift),calc(var(--fall)*.25)); }
+ 82% { opacity: 1; transform: translate(0,calc(var(--fall)*.87)); }
+ 100% { opacity: 0; transform: translate(1px,var(--fall)); }
+}
+.fine-fall, .running-drop, .rain-current { animation-play-state: var(--rain-play, var(--valley-play)); }
+#vista:not(.show) .running-drop { animation-play-state: paused; }
+body[data-valley-weather="clear"] { --rain-play: paused; }
+/* The pulse is inherited through both SVG use instances. */
+.sky-flash, .room-flash { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+ body.lightning { --pulse: .95; --pulse-time: .085s; }
+ .sky-flash, .room-flash, .cloud-light { transition: opacity var(--pulse-time, .81s) ease-out; }
+ .sky-flash, .room-flash { opacity: var(--pulse, 0); }
+ .cloud-light { opacity: calc(1 - var(--pulse, 0) * .72); }
+}
+.window-controls {
+ width: min(374px, calc(100% - 44px));
+ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+ gap: 8px 10px;
+}
+.window-controls #explore-open { grid-column: auto; }
+#weather-mode, .window-controls button {
+ font: inherit;
+ font-size: .8rem;
+ min-height: 38px;
+ min-width: 0;
+ padding: 6px;
+ color: #f2f6f6;
+ border: 1px solid #cae5e038;
+ border-radius: 10px;
+ background-color: #e2f8fa12;
+ cursor: pointer;
+}
+#weather-mode { width: 100%; color-scheme: dark; }
+#weather-mode option { background: #23363e; color: white; }
+#weather-mode:focus-visible, #garden-play:focus-visible { outline: 2px solid #c4eee6; outline-offset: 2px; }
+#garden-play { font-size: .78rem; padding-inline: 4px; }
+@media (pointer: coarse) {
+ #weather-mode, .window-controls button { min-height: 44px; }
+}
+@media (max-height: 430px) and (min-width: 540px) {
+ .window-controls { width: min(575px, 93vw); grid-template-columns: 1fr 1fr 1fr 1fr; }
+ .window-controls input { grid-column: 3 / 5; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .wet-pane, .fine-shower { transition: none; }
+ .running-drop { animation: none; }
 }
