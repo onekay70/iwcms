@@ -102,3 +102,37 @@ body.night[data-valley-weather="clear"] { --flies: 1; --glow-play: var(--valley-
  #sun-dust, #valley-birds, #valley-fireflies { display:none; }
  #fan-reflection { transition:none; }
 }
+
+
+/* Steam trails the ceramic on lift and drifts back after contact. */
+#steam-plume { transform-origin:283px 542px; }
+.coffee-echo { transform-origin:286px 547.5px; }
+#coffee-model #mughit:is(:hover,:focus-visible) + #mugscene { filter:none; }
+@media (prefers-reduced-motion:no-preference) {
+ #steam-plume { transition:transform .84s ease-out; }
+ #coffee-model:not(.lifting) #mughit:is(:hover,:focus-visible) + #mugscene #steam-plume {
+  transform:skewX(6deg) scaleY(1.045);
+ }
+ #coffee-model.lifting #steam-plume { animation:vapour-trail .93s ease-in-out; }
+ #coffee-model.landed #steam-plume { animation:vapour-settle 1.14s ease-out; }
+ #coffee-model.landed .coffee-echo { animation:coffee-echo .88s .16s ease-out both; }
+ #coffee-model:not(.lifting):not(.landed) #mughit:is(:hover,:focus-visible) + #mugscene .coffee-echo {
+  animation:coffee-echo 1.05s ease-out;
+ }
+}
+@keyframes vapour-trail {
+ 0%,100% { transform:none; }
+ 31% { transform:skewX(-10deg) scaleY(.72); }
+ 62% { transform:skewX(3deg) scaleY(1.06); }
+}
+@keyframes vapour-settle {
+ 0% { transform:skewX(7deg) scaleY(1.15); }
+ 40% { transform:skewX(-3.5deg) scaleY(.96); }
+ 76% { transform:skewX(1.3deg) scaleY(1.025); }
+ 100% { transform:none; }
+}
+@keyframes coffee-echo {
+ 0% { transform:scale(.16); opacity:0; }
+ 18% { opacity:.65; }
+ 100% { transform:scale(1.18); opacity:0; }
+}

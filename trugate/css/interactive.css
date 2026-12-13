@@ -17,6 +17,7 @@ body { --bulb:1; --transmission:1; --curtain-span:9%; }
 #vista .cur { width:var(--curtain-span); }
 #vista .cur.l { background:linear-gradient(90deg,#27283b 0%,#4e4e63cc 30%,transparent); }
 #vista .cur.r { background:linear-gradient(-90deg,#27283b 0%,#4e4e63cc 30%,transparent); }
+.curtain-hem { transform-box:view-box; transform-origin:0 36px; }
 #room-art .window-curtain { --sway-damping:var(--transmission); }
 #room-art .curtain-left { --curtain-sway:calc(var(--breeze-curtain-left) * var(--sway-damping)); }
 #room-art .curtain-right { --curtain-sway:calc(var(--breeze-curtain-right) * var(--sway-damping)); }

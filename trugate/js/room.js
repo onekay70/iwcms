@@ -101,14 +101,24 @@ function bookPages(p){const bl=blocks(p.text),pages=[],MAX=520;let cur='',len=0;
  push();if(!pages.length)pages.push('<p>(Kosong)</p>');return pages}
 function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelectorAll('.slot').forEach(g=>{const i=+g.dataset.i,x=+g.dataset.x,b=+g.dataset.b,h=+g.dataset.h,w=22,p=sh[i];g.classList.remove('out');g.classList.toggle('fbook',!!p);g.setAttribute('tabindex',p?'0':'-1');if(p){g.setAttribute('role','button');g.setAttribute('aria-label',p.title)}else{g.removeAttribute('role');g.removeAttribute('aria-label')}
  if(!p){delete g.dataset.book;g.innerHTML=`<rect x="${x}" y="${b-h*.8}" width="${w}" height="${h*.8}" fill="#7b6a58"/><rect x="${x}" y="${b-h*.8+7}" width="${w}" height="2" fill="#f3e4b8" opacity=".6"/>`;return}
- const c=PAL_BOOK[p.id%PAL_BOOK.length],avail=h-24;let t=p.title,fs=7.6;const cap=f=>Math.floor(avail/(f*.56));
- if(t.length>cap(fs)){fs=Math.max(5.2,avail/(t.length*.56));if(t.length>cap(fs))t=t.slice(0,Math.max(3,cap(fs)-1))+'…'}
+ const c=PAL_BOOK[p.id%PAL_BOOK.length],avail=h-27;
+ const chars=Array.from(p.title);
+ const fs=clamp((avail/Math.max(chars.length,1)-.23)/.58,5.2,7.6);
+ const cap=Math.max(3,Math.floor(avail/(fs*.58+.23)));
+ const t=chars.length>cap ? chars.slice(0,cap-1).join('').trimEnd()+'…' : p.title;
+ // Constrain longer labels even when the installed serif fallback is wider.
+ const labelLength=Math.min(avail,Math.min(cap,chars.length)*(fs*.58+.23));
+ const fit=chars.length>5 ? 'textLength="'+labelLength.toFixed(2)+'" lengthAdjust="spacingAndGlyphs"' : '';
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title>
  <rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="#25181b"/>
  <g class="book-spine" pointer-events="none">
  <path class="spine-edge" d="M${x} ${b-h}l-4 -5v${h}l4 5Z" fill="${c[1]}"/>
  <path class="spine-edge" d="M${x} ${b-h}h${w}l-4 -5h-${w}Z" fill="#ead7b4"/>
- <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text></g>`})}
+ <path class="spine-edge" d="M${x-2.7} ${b-h-3.3}h${w}m-20.6 1.7h${w}" stroke="#977248" stroke-width=".4" opacity=".6"/>
+ <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/>
+ <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="url(#binding-round)"/>
+ <path d="M${x+1.8} ${b-h+1.6}h${w-3.6}M${x+1.8} ${b-1.6}h${w-3.6}" stroke="#f6ce91" stroke-opacity=".46" stroke-width=".55"/>
+ <rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="url(#binding-gilt)"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="url(#binding-gilt)" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="url(#binding-gilt)"/><text ${fit} transform="translate(${x+w/2+fs*.35} ${b-h/2+1}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".23">${esc(t)}</text></g>`})}
 const fallbackProjects = [
  {
   title: 'iTrugate',
@@ -1226,6 +1236,10 @@ function closeCC() {
  setHint();
 }
 
+// Restore the hover ripple after the landing sequence finishes.
+$('#coffee-model').addEventListener('animationend',event=>{
+ if (event.animationName==='coffee-wave') event.currentTarget.classList.remove('landed');
+});
 // A reversed lift may finish early. Use the actual contact frame.
 $('#lifted-cup').addEventListener('transitionend', event => {
  if (event.target === event.currentTarget && event.propertyName === 'transform' &&

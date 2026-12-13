@@ -27,7 +27,8 @@
    e.stopPropagation();
    stopWheelZoom();
    suppressRoomClick = block = false;
-   gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY,scale:frame.getScreenCTM().a,start:begin()};
+   gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY,scale:frame.getScreenCTM().a,
+    start:begin(),at:e.timeStamp??performance.now(),lastX:0,lastY:0,vx:0,vy:0};
    node.setPointerCapture(e.pointerId);
   });
   node.addEventListener('pointermove',e=>{
@@ -37,14 +38,25 @@
    if (!block) node.classList.add('grabbed');
    block=true;
    x=dx/gesture.scale; y=dy/gesture.scale;
+   // Estimate local release speed independently of event frequency and zoom.
+   const now=e.timeStamp??performance.now(), dt=now-gesture.at;
+   if (dt>=7) {
+    const mix=1-Math.exp(-dt/35);
+    gesture.vx+=((x-gesture.lastX)/dt-gesture.vx)*mix;
+    gesture.vy+=((y-gesture.lastY)/dt-gesture.vy)*mix;
+    gesture.lastX=x; gesture.lastY=y; gesture.at=now;
+   }
    if (!pending) pending=requestAnimationFrame(commit);
   });
   function release(e) {
    if (gesture?.pointer!==e.pointerId) return;
    if (pending) {cancelAnimationFrame(pending);commit();}
+   const stale=Math.max(0,(e.timeStamp??performance.now())-gesture.at-16);
+   const decay=e.type==='pointerup' ? Math.exp(-stale/38) : 0;
+   const vx=gesture.vx*decay, vy=gesture.vy*decay;
    gesture=null;
    node.classList.remove('grabbed');
-   if (block) end();
+   if (block) end(vx,vy);
   }
   for (const key of ['pointerup','pointercancel','lostpointercapture']) node.addEventListener(key,release);
   node.addEventListener('click',e=>{
@@ -55,20 +67,21 @@
  function travel(start,draw,finish) {
   let position=start, raf;
   let drawn;
-  function paint(p) {
-   position=clamp(p,0,1);
+  function paint(p,margin=0) {
+   position=clamp(p,-margin,1+margin);
    if (position===drawn) return;
    if (drawn!==undefined) roomMotion.track('object');
    drawn=position;
    draw(position);
   }
   function stop() { cancelAnimationFrame(raf); return position; }
-  function to(target,duration=710) {
+  function to(target,duration=710,curve=null) {
    const from=stop(), t0=performance.now();
    if (motionReduced() || Math.abs(target-from)<.003) {paint(target);finish(target);return;}
    function animate(t) {
-    const u=clamp((t-t0)/duration,0,1);
-    paint(from+(target-from)*u*u*(3-2*u));
+    const u=motionReduced()?1:clamp((t-t0)/duration,0,1);
+    const progress=curve ? curve(u) : u*u*(3-2*u);
+    paint(u===1 ? target : from+(target-from)*progress,curve ? .022 : 0);
     if (u<1) raf=requestAnimationFrame(animate);
     else finish(target);
    }
@@ -82,7 +95,7 @@
  function roll(p) {
   // The column stays under the seat. The back and the cushion project on
   // opposite sides of it as the chair swivels towards the centre of the desk.
-  const turn=clamp((p-.14)/.86,0,1);
+  const turn=clamp((p-.14)/.86,0,1.022);
   const angle=turn*.61, side=Math.sin(angle), width=Math.cos(angle);
   transform('chair-model','translate('+(1055-p*148)+' '+(556+p*23)+') scale('+(1.14+p*.046)+' '+(1.02+p*.035)+')');
   const project=(x,y,k,skew)=>'matrix('+k+' '+skew+' 0 1 '+x+' '+y+')';
@@ -101,8 +114,23 @@
   chair.setAttribute('aria-pressed',String(pulled));
   chair.setAttribute('aria-label',pulled?'Kembalikan kerusi ke meja':'Tarik dan pusing kerusi');
  });
- function moveSeat(out) { pulled=out; seat.to(out?1:0,840); }
- drag(chair,chair.parentNode,seat.stop,(p,x,y)=>seat.paint(p+(-x+.65*y)/148),()=>moveSeat(seat.value()>.45));
+ // A damped swivel lets the chair roll a few pixels past its rest point.
+ // Normalise at the last frame so both stops remain exact on every display.
+ function spring(t) {
+  return 1-Math.exp(-7.45*t)*(Math.cos(5.4*t)+(7.45/5.4)*Math.sin(5.4*t));
+ }
+ const springEnd=spring(1);
+ function moveSeat(out,velocity=0) {
+  pulled=out;
+  const target=out?1:0, distance=target-seat.value();
+  const duration=360+560*Math.sqrt(Math.abs(distance));
+  const push=distance ? clamp(velocity*duration/distance,-1.1,3.5) : 0;
+  seat.to(target,duration,t=>spring(t)/springEnd+push*t*(1-t)**6);
+ }
+ drag(chair,chair.parentNode,seat.stop,(p,x,y)=>seat.paint(p+(-x+.65*y)/148),(vx,vy)=>{
+  const velocity=motionReduced()?0:clamp((-vx+.65*vy)/148,-.004,.004);
+  moveSeat(seat.value()+velocity*52>.45,velocity);
+ });
  activate(chair,()=>moveSeat(!pulled));
 
  // Keep the curtain rings on the fixed rail. Deep pleats flatten towards
@@ -151,11 +179,39 @@
   for (const node of edges) node.style.setProperty('--curtain-span',(9+42*(1-p))+'%');
   document.dispatchEvent(new CustomEvent('curtainchange',{detail:p}));
  },p=>save(curtainKey,p));
- function drawTo(p) {goal=clamp(p,0,1);curtains.to(goal,620);}
+ // Wind acts on the outer panel. Release motion shears the inner cloth
+ // about the rail without overwriting the fold scale or the opening value.
+ const hems=panels.map(panel=>panel.querySelector('.curtain-hem'));
+ let waves=[];
+ function stopWaves() {
+  for (const wave of waves) wave.cancel();
+  waves=[];
+ }
+ roomMotionPreference.addEventListener('change',stopWaves);
+ function waveHems(amount,delay) {
+  stopWaves();
+  if (motionReduced() || !hems[0].animate || Math.abs(amount)<.05) return;
+  waves=hems.map((hem,i)=>{
+   const angle=(i?1:-1)*clamp(amount,-1,1)*1.12;
+   const keys=[0,1,-.44,.18,-.055,0].map((strength,j)=>({
+    transform:'skewX('+(angle*strength)+'deg)',
+    offset:[0,.17,.42,.66,.85,1][j],
+    easing:'ease-in-out'
+   }));
+   return hem.animate(keys,{duration:970,delay:delay+i*36});
+  });
+ }
+ function drawTo(p,release=0) {
+  goal=clamp(p,0,1);
+  const delta=goal-curtains.value();
+  const duration=240+380*Math.sqrt(Math.abs(delta));
+  curtains.to(goal,duration);
+  waveHems(Math.abs(delta)>.07 ? delta*1.3 : release+delta*3,Math.abs(delta)>.07 ? duration*.7 : 0);
+ }
  panels.forEach((panel,i)=>{
-  drag(panel,id('window-model'),curtains.stop,(p,dx)=>curtains.paint(p+(i?1:-1)*dx/76),()=>{
+  drag(panel,id('window-model'),()=>{stopWaves();return curtains.stop();},(p,dx)=>curtains.paint(p+(i?1:-1)*dx/76),vx=>{
    const value=curtains.value();
-   drawTo(value<.065?0:value>.935?1:value);
+   drawTo(value<.065?0:value>.935?1:value,(i?1:-1)*vx*2);
   });
   activate(panel,()=>drawTo(goal>.5?0:1));
   panel.addEventListener('keydown',e=>{

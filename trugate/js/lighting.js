@@ -1,11 +1,13 @@
 (() => {
  // Scope each moving reflection to its frame, away from the rest of the SVG.
  const glass = document.querySelectorAll('.glass-light');
+ const glare = document.getElementById('glare');
  let lastOffset;
  function reflect(value) {
   const next=Math.round(value*4)/4;
   if(next===lastOffset)return;
   lastOffset=next;
+  glare.style.setProperty('--reflection-x',(-next*1.25)+'%');
   for(const el of glass)el.style.setProperty('--glass-offset',next+'px');
  }
  const floor = document.getElementById('sun-on-floor');
@@ -63,7 +65,11 @@
   panes(desktop, 979, 495, 185, 107, drift*.44, 56);
  }
  document.addEventListener('curtainchange',e=>{
-  if (aperture!==e.detail) {aperture=e.detail;projectPanes();}
+  if (aperture!==e.detail) {
+   aperture=e.detail;
+   glare.style.setProperty('--reflection-opening',aperture);
+   projectPanes();
+  }
  });
  opening.addEventListener('input',projectPanes);
  new MutationObserver(projectWindow).observe(document.getElementById('theme'), {childList:true});
@@ -71,7 +77,27 @@
  setInterval(projectWindow,60000);
  projectWindow();
 
- // Only the thin reflection on framed glass tracks the viewer.
+ // Keep the five HTML targets stationary relative to the wall. Tilt
+ // the picture within its frame group, never the hit area or camera layer.
+ for (const hit of document.querySelectorAll('.fhit[data-g]')) {
+  const frame = document.getElementById('wall-frame-'+hit.dataset.g);
+  function rest() { frame.classList.remove('frame-near','from-left'); }
+  function approach(left) {
+   if (!canMoveRoom()) return;
+   frame.classList.toggle('from-left',left);
+   frame.classList.add('frame-near');
+  }
+  hit.addEventListener('pointerenter',event=>{
+   if (event.pointerType==='mouse' && !event.buttons)
+    approach(event.offsetX < hit.clientWidth/2);
+  });
+  hit.addEventListener('focus',()=>{if(hit.matches(':focus-visible')) approach(false);});
+  hit.addEventListener('pointerleave',()=>{if(!hit.matches(':focus-visible')) rest();});
+  hit.addEventListener('pointerdown',rest);
+  hit.addEventListener('blur',rest);
+  hit.addEventListener('click',rest);
+ }
+ // Reuse the glass update for the monitor instead of adding a second loop.
  let pending = 0;
  let offset = 0;
  document.addEventListener('pointermove', event => {

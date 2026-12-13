@@ -2,13 +2,27 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v60**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v61**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
-## Kemas kini v60
+## Kemas kini v61
 
-Jika menaik taraf daripada v59, salin keseluruhan folder `trugate/` ke akar projek sedia ada, termasuk `js/motion.js`. Untuk pemasangan penuh, gunakan kandungan folder `iwcms/`. Tetapan Cloudflare Pages, binding, API, fail audio dan empat migrasi D1 kekal sama. Untuk kembali ke v59, gunakan deployment sebelumnya.
+Jika menaik taraf daripada v60, salin keseluruhan folder `trugate/` ke akar projek sedia ada, termasuk `js/motion.js`. Untuk pemasangan penuh, gunakan kandungan folder `iwcms/`. Tetapan Cloudflare Pages, binding, API, fail audio dan empat migrasi D1 kekal sama. Untuk kembali ke v60, gunakan deployment sebelumnya.
+
+### Perincian visual dan gerakan
+
+- **Kerusi** — Tarik dan lepaskan dengan perlahan, kemudian cuba dengan lebih pantas. Kelajuan terakhir membantu menentukan kedudukan akhir. Jeda seketika sebelum melepaskan untuk mengabaikan momentum. Klik atau tekan Enter untuk bertukar kedudukan.
+- **Langsir** — Tarik kiri atau kanan dan lepaskan. Kain berayun sedikit di bawah rel. Kedudukan langsir yang disimpan mengikut bukaan sebenar. Kekunci anak panah, Home dan End masih berfungsi.
+- **Rak** — Dekati rak. Lalukan tetikus di atas belakang buku atau pilih dengan Tab. Jalur keemasan, lengkung kulit dan tepi kertas kelihatan apabila buku bergerak ke depan. Nama penuh kekal dalam label buku.
+- **Bingkai** — Masuki kawasan foto dari kiri dan kanan. Bingkai condong sedikit dengan bayang dan kilauan pada kaca. Kawasan klik kekal di tempat asal. Pada skrin sentuh, ketik sekali untuk galeri.
+- **Monitor** — Pantulan tingkap mengikut gerakan tetikus, cahaya persekitaran dan bukaan langsir. Pantulan tambahan hilang ketika menggunakan desktop.
+- **Papan kekunci** — Tekan kekunci huruf ketika melihat meja. Permukaan kekunci turun dan kembali ke kedudukan asal sementara tapaknya kekal.
+- **Kopi** — Lalukan tetikus pada cawan, buka Command Center dan tekan Esc. Wap mengikut gerakan cawan. Riak air muncul apabila cawan menyentuh piring.
+
+Tetapan sistem **Reduce Motion** mematikan gerakan tambahan. Bunyi buku Old Book Page Turning 66, kawalan interaksi dan meter FPS v60 dikekalkan. Gunakan ukuran pada peranti sebenar untuk menilai kelancaran.
+
+### Prestasi dan semakan
 
 **Gerakan bilik.** Semasa seret dan cubit, kamera mengira perubahan setiap input dan menggabungkan kemas kini visual mengikut bingkai pelayar. Skrip menggunakan semula ukuran bilik sepanjang zum roda tetikus sehingga saiz paparan berubah. Kerusi, langsir dan tetingkap desktop juga menggabungkan input. Kesan kabur pada rak, tingkap dan buku tetamu muncul apabila kamera sampai. Apabila monitor memenuhi paparan, bingkai monitor menutupi latar.
 
@@ -71,7 +85,7 @@ Klik jam meja dan pilih **Fokus** (25 minit), **Rehat** (5 minit) atau **Rehat l
 
 Pemasa menggunakan waktu tamat yang disimpan dalam pelayar. Jika halaman dimuat semula, baki masa dikira semula. Apabila sesi tamat, halaman memaparkan pemberitahuan. Nada tamat hanya dimainkan apabila halaman aktif dan audio bilik serta bunyi interaksi dihidupkan. Jika tab ditutup, semak status dengan membuka laman semula. Sesi berikutnya dimulakan secara manual.
 
-Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada migrasi pangkalan data baharu untuk v60.
+Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada migrasi pangkalan data baharu untuk v61.
 
 ### Suasana bilik dan jam meja
 
@@ -181,7 +195,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v60 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v61 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -265,7 +279,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v60. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v61. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
@@ -332,6 +346,7 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v58 | Bunyi kertas dan kulit buku baharu, boot lebih pendek, foto dan post dimuatkan mengikut keperluan, selakan serta pergerakan kamera diringankan. |
 | v59 | Old Book Page Turning 66 menggantikan selakan sintetik dalam buku, buku tetamu dan panel Audio bilik. |
 | v60 | Seretan selaras bingkai, zum dan selakan lebih ringan, jeda latar adaptif, pemuatan aplikasi mengikut keperluan dan meter FPS pilihan. |
+| v61 | Momentum kerusi, ayunan kain, kemasan buku, bingkai dan pantulan, pergerakan kekunci, riak kopi dan wap. |
 
 ## Kredit media
 
@@ -366,7 +381,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v60, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v60.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v61, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v61.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

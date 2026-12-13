@@ -50,7 +50,7 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
 .lampon .local-light { opacity: var(--lamp-strength); }
 .room-powered .screen-light { opacity: var(--screen-strength); }
 .glass-light { opacity: var(--sky-reflection); }
-.glass-light > path { transform: translateX(var(--glass-offset, 0px)); transition: transform .48s ease-out; }
+.glass-light > path:first-child { transform: translateX(var(--glass-offset, 0px)); transition: transform .48s ease-out; }
 .material-finish { mix-blend-mode: soft-light; pointer-events: none; }
 #desk-grain .room-lamp-glow { opacity: 0; }
 .lampon #desk-grain .room-lamp-glow { opacity: .3; }
@@ -73,4 +73,47 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
 .night:not(.lampon) #room-art image[data-frame] { opacity: .66; }
 @media (prefers-reduced-motion: reduce) {
  .horizon-wash, #room-art image[data-frame] { transition: none; }
+}
+
+
+/* The glass, wood and shadow move independently of the fixed gallery button. */
+#stage .scene-hit.fhit:hover:not(:focus-visible) {
+ outline: none;
+ background: transparent;
+ box-shadow: none;
+}
+.frame-face { transform-box: fill-box; transform-origin: 50% 0; }
+.frame-near .glass-light { opacity: calc(var(--sky-reflection) + .19); }
+.frame-near .glass-light > path:last-child { stroke: #ffedbc; }
+@media (prefers-reduced-motion:no-preference) {
+ .frame-face { transition: transform .38s cubic-bezier(.23,.78,.18,1); }
+ .depth-wall > [id^="wall-frame-"] > rect:first-child {
+  transition: transform .34s ease-out, opacity .32s;
+ }
+ .frame-near { --yaw: .87deg; --lift: 1.25px; }
+ .frame-near.from-left { --yaw: -.87deg; --lift: -1.25px; }
+ .frame-near .frame-face {
+  transform: translate(var(--lift),-1.3px) skewY(var(--yaw)) scale(1.018,1.016);
+ }
+ .frame-near > rect:first-child { transform: translate(-1px,2.4px); opacity: .74; }
+ .frame-near .glass-light > path:first-child {
+  transform: translateX(calc(var(--glass-offset,0px) + var(--lift) * 5));
+ }
+}
+
+/* A soft, divided reflection of the window on the right side of the glass. */
+#glare { overflow: hidden; }
+#glare::before {
+ content:""; position:absolute; top:-23%; right:4%; width:32%; height:99%;
+ pointer-events:none;
+ background: linear-gradient(155deg,#d9f4ff 0%,#ecf6ff91 55%,#ffe8c40d);
+ clip-path:polygon(0 0,48% 0,48% 46%,0 46%,0 50%,48% 50%,48% 100%,0 100%,0 0,
+                   52% 0,52% 46%,100% 46%,100% 50%,52% 50%,52% 100%,100% 100%,100% 0);
+ transform:translateX(var(--reflection-x,0%)) skewX(-18deg);
+ opacity:calc(.145 * var(--exposure) * var(--reflection-opening,1));
+}
+#screen.off #glare::before { opacity:calc(.33 * var(--exposure) * var(--reflection-opening,1)); }
+#screen.zoomed #glare::before { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+ #glare::before { transition: transform .38s ease-out, opacity .24s ease; }
 }
