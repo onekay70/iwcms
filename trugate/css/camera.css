@@ -1,0 +1,26 @@
+/* Keep the desk at the convergence plane. Only defocus layers outside the subject. */
+#stage { transition: none; }
+#stage :is(.depth-shelf,.depth-window,.depth-wall,.depth-lamp,.depth-plant,.depth-chair,
+ .depth-equipment,.depth-sound,.depth-notebook,#screen) {
+ transition: filter .35s ease;
+}
+body[data-lens="shelf"] :is(.depth-lamp,.depth-wall,.depth-equipment,.depth-notebook,#screen),
+body[data-lens="guestbook"] :is(.depth-lamp,.depth-shelf,.depth-equipment,#screen),
+body[data-lens="window"] :is(.depth-plant,.depth-chair,.depth-sound,.depth-equipment,#screen),
+body[data-lens="screen"] :is(.depth-window,.depth-wall,.depth-plant,.depth-lamp,.depth-chair) {
+ filter: blur(1.75px);
+}
+body[data-lens="guestbook"] :is(.depth-equipment,#screen) { filter: blur(.85px); }
+body[data-lens="shelf"] :is(.depth-window,.depth-chair,.depth-plant) { filter: blur(2.5px); }
+.camera-settings {
+ border-top: 1px solid #d7f4ff27;
+ display: grid;
+ gap: 12px;
+ padding-top: 16px;
+}
+#camera-travel { width: 100%; }
+#camera-focus { width: 19px; height: 19px; cursor: pointer; }
+#camera-note { margin: 0; font-size: .8rem; line-height: 1.5; color: #c6d7dc; }
+@media (prefers-reduced-motion: reduce) {
+ #stage :is(g[class^="depth-"],#screen) { transition: none; }
+}

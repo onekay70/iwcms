@@ -2,7 +2,7 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v52**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v53**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
@@ -30,6 +30,14 @@ Bilik dilukis dalam SVG. Siling, dinding dan lantai berkongsi kanvas yang sama p
 Wap kopi, ketukan kekunci, kipas dan lampu aktiviti PC bergerak dalam pelayar. Audio bermula selepas interaksi. Kipas berbunyi semasa PC hidup. Bunyi burung pada siang hari, cengkerik pada malam hari, air dan angin kedengaran sekali-sekala. Pelayar menyimpan tetapan RPM dan warna kipas.
 
 Kawalan bilik, desktop, dialog dan Command Center menggunakan tema kaca. Buka **Kaca** di bilik untuk melaras kekaburan dan kelegapan panel. Pelayar mengingati pilihan itu pada lawatan seterusnya. Command Center menggunakan kemasan kaca lalai.
+
+### Kamera dan fokus
+
+Gerakkan tetikus perlahan dari kiri ke kanan dalam pandangan bilik. Kerusi dan pokok beralih berbanding rak dan tingkap, manakala skrin kekal sejajar dengan bingkai monitor. Kesan paralaks ini menggunakan lapisan SVG. Buka rak, tingkap, monitor atau buku tetamu untuk melihat kamera mendekati objek. Tekan `Esc` untuk kembali.
+
+Buka **Kaca** untuk melaras **Gerakan ikut tetikus** (0% untuk mematikan) atau nyahpilih **Kaburkan latar semasa zum**. Pelayar menyimpan pilihan ini pada peranti semasa. Kesan gerakan tetikus berhenti ketika menyeret atau mengezum secara manual. Pada skrin sentuh, seret dan cubit seperti biasa. Tetapan **Reduce Motion** mematikan paralaks dan peralihan kamera.
+
+Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Kemas kini daripada v52 tidak memerlukan migrasi baharu.
 
 ### Panorama tingkap
 
@@ -89,7 +97,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v52 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v53 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -173,7 +181,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v52. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v53. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
@@ -230,6 +238,7 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v50 | Cahaya pagi, tengah hari dan petang, bayang tingkap, suasana mendung, cahaya lampu dan pantulan monitor. |
 | v51 | Kemasan walnut, kulit dan fabrik, bayang sentuhan, pantulan kaca, perincian aksesori meja serta pandangan buku tetamu pada skrin potret. |
 | v52 | Titisan pada kaca, kilat dan guruh tertunda, bunyi hujan, gerakan mengikut angin serta pilihan cuaca di tingkap. |
+| v53 | Paralaks mengikut kedalaman objek, peralihan kamera dan fokus latar boleh laras melalui Kaca. |
 
 ## Kredit media
 
@@ -264,7 +273,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v52, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v52.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v53, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v53.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

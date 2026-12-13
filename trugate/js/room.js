@@ -447,7 +447,13 @@ stage.addEventListener('focusin', event => {
  moveRoom(camera.zoom, {x, y}, {x: bounds.centerX, y: bounds.centerY});
 });
 
-function cam(m,instant){
+function cam(m, instant) {
+ const position = () => positionCamera(m, instant);
+ if (globalThis.roomLens) roomLens.move(m, instant, position);
+ else position();
+}
+
+function positionCamera(m,instant){
  const W=stage.clientWidth,H=stage.clientHeight;
  const vw=view.clientWidth||innerWidth,vh=view.clientHeight||innerHeight;
  stage.style.transition=instant?'none':'';
