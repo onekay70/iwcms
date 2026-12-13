@@ -102,3 +102,25 @@ body[data-valley-weather="clear"] { --rain-play: paused; }
  .wet-pane, .fine-shower { transition: none; }
  .running-drop { animation: none; }
 }
+
+/* The second, full-size panorama is only painted during the window visit. */
+#vista { visibility: hidden; transition: opacity .9s, visibility 0s .9s; }
+#vista.show { visibility: visible; transition-delay: 0s; }
+body[data-valley-weather="clear"] .cloud-storm .valley-drift,
+body:not(.mist-visible) .fog-current { animation-play-state: paused; }
+
+/* Freeze decorative movement under an overlay. Leave the weather clock,
+   audio, book controls and the outgoing camera transition running. */
+body.monitor-settled,
+body:has(#bv.show, #gal.show, #arch.show, #cc.show) {
+ --valley-play: paused;
+ --wing-play: paused;
+ --glow-play: paused;
+ --rain-play: paused;
+}
+body:is(.monitor-settled,:has(#bv.show, #gal.show, #arch.show, #cc.show, #vista.show))
+ #room-art :is(.fan-spin,.lantern-flame,.steam,.plant-blade,.clock-separator,.mote,
+ .window-curtain,#floor-plant-foliage) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+ #vista { transition: none; }
+}

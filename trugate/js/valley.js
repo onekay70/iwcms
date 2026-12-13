@@ -21,6 +21,7 @@
   const mist = Math.max(0, 1 - Math.abs(hour - 8) / 2);
   body.style.setProperty('--morning-mist', mist.toFixed(3));
   const morning = mist > .12 && !body.classList.contains('night');
+  body.classList.toggle('mist-visible', mist>0 && !body.classList.contains('night'));
   const labels = {storm:'Ribut', rain:'Hujan', clear:morning ? 'Kabus pagi' : 'Cerah'};
   condition.textContent = 'Auto · ' + labels[automaticWeather];
  }

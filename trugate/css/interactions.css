@@ -112,3 +112,9 @@
 @media (pointer:coarse) {
  #audio-room #try-sounds button { min-height: 44px; }
 }
+
+/* The book sound samples share one row on wider headphone panels. */
+@media (max-width: 400px) {
+ #try-sounds > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+#try-sounds button { overflow-wrap: anywhere; }

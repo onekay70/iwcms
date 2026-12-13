@@ -2,9 +2,31 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v57**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v60**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
+
+## Kemas kini v60
+
+Jika menaik taraf daripada v59, salin keseluruhan folder `trugate/` ke akar projek sedia ada, termasuk `js/motion.js`. Untuk pemasangan penuh, gunakan kandungan folder `iwcms/`. Tetapan Cloudflare Pages, binding, API, fail audio dan empat migrasi D1 kekal sama. Untuk kembali ke v59, gunakan deployment sebelumnya.
+
+**Gerakan bilik.** Semasa seret dan cubit, kamera mengira perubahan setiap input dan menggabungkan kemas kini visual mengikut bingkai pelayar. Skrip menggunakan semula ukuran bilik sepanjang zum roda tetikus sehingga saiz paparan berubah. Kerusi, langsir dan tetingkap desktop juga menggabungkan input. Kesan kabur pada rak, tingkap dan buku tetamu muncul apabila kamera sampai. Apabila monitor memenuhi paparan, bingkai monitor menutupi latar.
+
+**Kerja latar.** Hiasan tertentu berhenti bergerak apabila di luar pandangan. Jika beberapa bingkai berturut-turut lambat semasa interaksi, skrip menjeda sebahagian gerakan latar sehingga pergerakan tamat. Tetapan pengguna kekal. Tetingkap aplikasi, menu Start dan lakaran galeri dibina apabila diperlukan. Buku menggunakan semula kiraan lengkung dan menyimpan sehingga satu set jalur halaman terakhir. Buku tetamu sentiasa menggunakan salinan baharu supaya catatan terkini dipaparkan.
+
+**Meter prestasi.** Tekan `Alt + Shift + F` di luar ruangan menaip untuk papar atau sembunyikan meter. Pada telefon atau jika pintasan diambil oleh sistem, buka `index.html?fps=1` atau tambah `?fps=1` pada alamat bilik. Padam parameter dan muat semula untuk kembali ke paparan biasa. Meter dikemas kini kira-kira setiap 0.75 saat dan tiada data dihantar keluar.
+
+- **FPS** menganggarkan kekerapan panggilan `requestAnimationFrame`. GPU dan skrin boleh memaparkan kadar yang berbeza.
+- **maks** menunjukkan sela terpanjang antara dua panggilan dalam tempoh bacaan. Pada 60 Hz, sasaran bagi satu bingkai kira-kira 16.7 ms. Pada 120 Hz, kira-kira 8.3 ms. Lonjakan sela boleh menjelaskan sangkut seketika walaupun purata FPS tinggi.
+- **ringan** muncul jika penjimatan animasi latar sedang aktif pada masa bacaan.
+
+**Ujian selepas kemas kini.** Gunakan peranti, saiz tetingkap dan mod kuasa yang sama. Selepas bilik siap dibuka, seret hingga tepi dan tukar arah, cubit atau zum dengan roda tetikus, kemudian buka monitor, rak dan buku. Cuba selak ke depan dan belakang beberapa kali, kembali ke bilik dan tarik langsir. Ulang dengan Reduce Motion. Jika ingin melaporkan bahagian yang terasa perlahan, catat tindakan, FPS dan nilai maks semasa tindakan itu.
+
+**Bunyi buku.** Klik headphone, tandakan **Hidupkan bunyi**, kemudian cuba **Ambil buku**, **Buka buku**, **Selak kertas**, **Tutup buku** dan **Pulangkan**. Selakan ke depan dan belakang pada buku rak dan buku tetamu menggunakan [Old Book Page Turning 66](https://sfxmint.com/sounds/paper-fabric-page-turn-66) daripada SFX Mint (CC0 1.0). Fail WAV stereo 44.1 kHz asal disertakan dalam `trugate/assets/audio/old-book-66.wav`. Nada dan kelajuan dikekalkan. Bunyi kulit buku, rak dan objek lain kekal seperti v58. Selak dengan cepat untuk mendengar kesan sebelumnya reda. Laraskan **Bunyi interaksi** mengikut keselesaan. Tiada fail audio luar diperlukan.
+
+**Permulaan bilik.** Tempoh boot visual pertama ialah 1.1 saat dan dilangkau apabila Reduce Motion aktif. Pintasan Tentang Kami dan Posts menerima klik semasa boot. Bingkai dan lakaran galeri menggunakan WebP di `assets/scenery/preview/`. Foto asal dimuatkan apabila dipilih. Sebahagian animasi latar dijeda ketika bilik terlindung. Bilangan debu dan kelip-kelip dikurangkan, khususnya pada skrin kecil.
+
+**Rak dan arkib.** Dalam mod D1, `GET /api/posts?view=shelf` memulangkan metadata semua post terbitan bersama teks lapan buku terbaharu. Nilai `text: null` menunjukkan isi yang masih perlu dimuatkan. Apabila dipilih, `GET /api/posts?id=123` memulangkan post terbitan itu dan pelayar menyimpan teks sepanjang lawatan. `GET /api/posts` tanpa parameter terus memberikan senarai penuh seperti sebelum ini.
 
 ## Teroka bilik
 
@@ -49,7 +71,7 @@ Klik jam meja dan pilih **Fokus** (25 minit), **Rehat** (5 minit) atau **Rehat l
 
 Pemasa menggunakan waktu tamat yang disimpan dalam pelayar. Jika halaman dimuat semula, baki masa dikira semula. Apabila sesi tamat, halaman memaparkan pemberitahuan. Nada tamat hanya dimainkan apabila halaman aktif dan audio bilik serta bunyi interaksi dihidupkan. Jika tab ditutup, semak status dengan membuka laman semula. Sesi berikutnya dimulakan secara manual.
 
-Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada perubahan API atau migrasi pangkalan data daripada v56.
+Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada migrasi pangkalan data baharu untuk v60.
 
 ### Suasana bilik dan jam meja
 
@@ -79,7 +101,7 @@ Klik **headphone** untuk membuka **Audio bilik**. Pilih **Hidupkan bunyi** dan t
 | Cawan | Buka Command Center dan tekan `Esc`. Cawan berdenting apabila menyentuh piring. |
 | Papan kekunci | Dalam pandangan bilik, tekan dan lepaskan huruf. Cuba juga bar ruang atau klik papan kekunci di meja. Kesan ini tidak dimainkan semasa menaip dalam borang. |
 
-`trugate/js/interaction-audio.js` menjana bunyi secara setempat menggunakan Web Audio. Bunyi disimpan dalam memori selepas penggunaan pertama. Tiada fail rakaman atau perkhidmatan audio luaran diperlukan. `trugate/js/room-audio.js` menyimpan pilihan audio dan mengawal kelantangan. Jika pelayar tidak menyokong Web Audio, kawalan bunyi dinyahaktifkan dan fungsi bilik kekal tersedia.
+`trugate/js/interaction-audio.js` menjana bunyi secara setempat menggunakan Web Audio. Bunyi disimpan dalam memori selepas penggunaan pertama. Apabila audio dan bunyi interaksi aktif, laman memuatkan WAV selakan daripada projek sendiri dan menggunakannya semula. Mod pratonton fail setempat menggunakan pemain audio pelayar. `trugate/js/room-audio.js` menyimpan pilihan audio dan mengawal kelantangan. Jika pelayar tidak menyokong Web Audio, kawalan bunyi dinyahaktifkan dan fungsi bilik kekal tersedia.
 
 ### Kamera dan fokus
 
@@ -87,7 +109,7 @@ Gerakkan tetikus perlahan dari kiri ke kanan dalam pandangan bilik. Kerusi dan p
 
 Buka **Kaca** untuk melaras **Gerakan ikut tetikus** (0% untuk mematikan) atau nyahpilih **Kaburkan latar semasa zum**. Pelayar menyimpan pilihan ini pada peranti semasa. Kesan gerakan tetikus berhenti ketika menyeret atau mengezum secara manual. Pada skrin sentuh, seret dan cubit seperti biasa. Tetapan **Reduce Motion** mematikan paralaks dan peralihan kamera.
 
-Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Kemas kini daripada v52 hingga v56 tidak memerlukan migrasi baharu.
+Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Pemantauan bingkai dan jeda adaptif berada dalam `trugate/js/motion.js`. Kemas kini daripada v52 hingga v56 tidak memerlukan migrasi baharu.
 
 ### Galeri dan gerakan objek
 
@@ -159,7 +181,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v57 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v60 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -243,12 +265,14 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v57. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v60. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
 6. Klik bingkai foto dan semak gambar yang sama terbuka dalam galeri. Di rak, buka sebuah buku dan tutup semula. Di meja, semak buku tetamu kembali ke tempatnya selepas ditutup.
 7. Di tingkap, cuba **Mod siang**, **Mod malam** dan **Ikut waktu**. Semak butang jeda, bukaan tingkap dan susun atur pada skrin telefon.
+8. Dalam **Network**, semak lima imej preview dimuatkan dahulu. Pilih satu foto dan pastikan hanya foto penuh yang dipilih diminta. Uji rak dengan lebih lapan post. Buka satu fail arkib, tukar fail semasa ia dimuatkan, kemudian semak tajuk dan isi sepadan.
+9. Uji sampel headphone dan selak buku dalam kedua-dua arah. Uji kelantangan sifar, putaran skrin, Esc semasa membuka monitor dan pemulihan selepas bertukar tab.
 
 | Simptom | Semakan |
 | --- | --- |
@@ -305,6 +329,9 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v55 | Bunyi kertas, rak, lampu, cawan dan kekunci dengan pelaras bunyi interaksi dan enam butang contoh audio. |
 | v56 | Jam meja MYT dan kalendar yang diselaraskan, pantulan RGB, riak kopi, debu dalam cahaya matahari, kawanan burung dan kelip-kelip. |
 | v57 | Kerusi boleh ditarik dan dipusing, langsir boleh diseret, pelaras kecerahan, Pomodoro, daun bergerak mengikut angin dan peralihan monitor daripada screensaver. |
+| v58 | Bunyi kertas dan kulit buku baharu, boot lebih pendek, foto dan post dimuatkan mengikut keperluan, selakan serta pergerakan kamera diringankan. |
+| v59 | Old Book Page Turning 66 menggantikan selakan sintetik dalam buku, buku tetamu dan panel Audio bilik. |
+| v60 | Seretan selaras bingkai, zum dan selakan lebih ringan, jeda latar adaptif, pemuatan aplikasi mengikut keperluan dan meter FPS pilihan. |
 
 ## Kredit media
 
@@ -339,7 +366,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v57, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v57.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v60, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v60.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

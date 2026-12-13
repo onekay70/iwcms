@@ -161,7 +161,7 @@
   document.querySelector('#interaction-level').textContent = amount + '%';
   for (const button of samples) button.disabled = !audible || !amount;
   bootButton.disabled = !audible;
-  sound?.effects?.level(isPlaying() && audible ? amount / 100 : 0);
+  sound?.effects?.level(isPlaying() && audible ? amount / 100 : 0, +volume.value / 100);
   if (!AudioContext) return;
   if (!enabled.checked) status.textContent = 'Pilih “Hidupkan bunyi” untuk mencuba audio bilik.';
   else if (!+volume.value) status.textContent = 'Naikkan kelantangan utama untuk mendengar bunyi.';

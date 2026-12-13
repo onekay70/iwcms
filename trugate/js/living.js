@@ -61,40 +61,48 @@
   seed = (seed*16807)%2147483647;
   return +(low + (high-low)*seed/2147483647).toFixed(2);
  }
- const compact = matchMedia('(max-width: 600px)').matches;
- const dust = byId('sun-dust');
- for (let i=0;i<(compact?28:50);i++) {
-  const y = between(116,512);
-  const depth = (y-55)/594;
-  const x = between(1101-depth*1005,Math.min(1108,1340-depth*300));
-  const size = between(.55,1.55);
-  const particle = add(dust,'g',{transform:'translate('+x+' '+y+')'});
-  const mote = add(particle,'g',{class:'mote',style:
-   '--dx:'+between(-42,-10)+'px;--rise:'+between(-28,32)+'px;animation-duration:'+between(7,17)+'s;animation-delay:'+between(-18,0)+'s'});
-  add(mote,'circle',{r:size*2.9,fill:'url(#mote-light)'});
-  add(mote,'circle',{r:size*.69,fill:'#fff8d2'});
- }
+ const compact = matchMedia('(max-width: 600px)').matches || navigator.connection?.saveData;
+ const still = matchMedia('(prefers-reduced-motion: reduce)');
+ function addScenery() {
+  if(still.matches || byId('valley-birds').childElementCount)return;
+  const dust = byId('sun-dust');
+  for (let i=0;i<(compact?16:34);i++) {
+   const y = between(116,512);
+   const depth = (y-55)/594;
+   const x = between(1101-depth*1005,Math.min(1108,1340-depth*300));
+   const size = between(.55,1.55);
+   const particle = add(dust,'g',{transform:'translate('+x+' '+y+')'});
+   const mote = add(particle,'g',{class:'mote',style:
+    '--dx:'+between(-42,-10)+'px;--rise:'+between(-28,32)+'px;animation-duration:'+between(7,17)+'s;animation-delay:'+between(-18,0)+'s'});
+   add(mote,'circle',{r:size*2.9,fill:'url(#mote-light)'});
+   add(mote,'circle',{r:size*.69,fill:'#fff8d2'});
+  }
 
- // Both window sizes use the same landscape. The wing joints are independent
- // of the body's glide so the silhouettes can coast between bursts of flight.
- const flock = add(byId('valley-birds'),'g',{class:'flock'});
- for (const [x,y,s,d] of [[0,0,.94,0],[60,-34,.69,-.18],[103,8,.78,-.32],[157,-18,.54,-.6]]) {
-  const bird = add(flock,'g',{transform:'translate('+x+' '+y+') scale('+s+')'});
-  const body = add(bird,'g',{class:'glider',style:'animation-delay:'+d*4+'s'});
-  add(body,'path',{d:'M-9 1Q-5 -2 0 -1L9 1 6 2 9 4 1 2Q-3 3 -6 1Z'});
-  const wings = add(body,'g',{class:'wings',style:'animation-delay:'+d+'s;animation-duration:'+between(1.78,2.46)+'s'});
-  add(wings,'path',{d:'M-2 1Q-11 -8 -25 -10Q-14 -11 -6 -7L2 0Z M-2 0Q9 -10 23 -12Q14 -9 3 2Z'});
+  // Both window sizes use the same landscape. The wing joints are independent
+  // of the body's glide so the silhouettes can coast between bursts of flight.
+  const flock = add(byId('valley-birds'),'g',{class:'flock'});
+  for (const [x,y,s,d] of [[0,0,.94,0],[60,-34,.69,-.18],[103,8,.78,-.32],[157,-18,.54,-.6]]) {
+   const bird = add(flock,'g',{transform:'translate('+x+' '+y+') scale('+s+')'});
+   const body = add(bird,'g',{class:'glider',style:'animation-delay:'+d*4+'s'});
+   add(body,'path',{d:'M-9 1Q-5 -2 0 -1L9 1 6 2 9 4 1 2Q-3 3 -6 1Z'});
+   const wings = add(body,'g',{class:'wings',style:'animation-delay:'+d+'s;animation-duration:'+between(1.78,2.46)+'s'});
+   add(wings,'path',{d:'M-2 1Q-11 -8 -25 -10Q-14 -11 -6 -7L2 0Z M-2 0Q9 -10 23 -12Q14 -9 3 2Z'});
+  }
+  const bank = byId('valley-fireflies');
+  for (let i=0;i<(compact?10:18);i++) {
+   const x = i<10 ? between(626,982) : between(160,1440);
+   const y = between(451,766);
+   const stationary = add(bank,'g',{transform:'translate('+x+' '+y+') scale('+between(.49,1.15)+')'});
+   const path = add(stationary,'g',{class:'firefly-drift',style:
+    '--dx:'+between(-72,70)+'px;--rise:'+between(-71,-23)+'px;animation-duration:'+between(6,12)+'s;animation-delay:'+between(-12,0)+'s'});
+   const light = add(path,'g',{class:'firefly-pulse',style:
+    'animation-duration:'+between(2.8,6)+'s;animation-delay:'+between(-6,0)+'s'});
+   add(light,'circle',{r:14,fill:'url(#firefly-glow)'});
+   add(light,'circle',{r:1.85,fill:'#fffed1'});
+  }
  }
- const bank = byId('valley-fireflies');
- for (let i=0;i<(compact?15:24);i++) {
-  const x = i<10 ? between(626,982) : between(160,1440);
-  const y = between(451,766);
-  const stationary = add(bank,'g',{transform:'translate('+x+' '+y+') scale('+between(.49,1.15)+')'});
-  const path = add(stationary,'g',{class:'firefly-drift',style:
-   '--dx:'+between(-72,70)+'px;--rise:'+between(-71,-23)+'px;animation-duration:'+between(6,12)+'s;animation-delay:'+between(-12,0)+'s'});
-  const light = add(path,'g',{class:'firefly-pulse',style:
-   'animation-duration:'+between(2.8,6)+'s;animation-delay:'+between(-6,0)+'s'});
-  add(light,'circle',{r:14,fill:'url(#firefly-glow)'});
-  add(light,'circle',{r:1.85,fill:'#fffed1'});
- }
+ // Let the desk receive input before constructing decorative particles.
+ if ('requestIdleCallback' in window) window.requestIdleCallback(addScenery,{timeout:800});
+ else setTimeout(addScenery,120);
+ still.addEventListener('change',addScenery);
 })();

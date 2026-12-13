@@ -62,6 +62,25 @@ export async function listPublicPosts(db) {
  return results;
 }
 
+// Only the eight visible books need their contents on the first visit.
+// Use the same ordering as the public list, including the date tie-breaker.
+export async function listShelfPosts(db) {
+ const {results} = await db.prepare(`
+  SELECT id, title, date, tag, img,
+   CASE WHEN id IN (
+    SELECT id FROM trugate_posts WHERE status = 'published'
+    ORDER BY date DESC, id DESC LIMIT 8
+   ) THEN text END AS text
+  FROM trugate_posts WHERE status = 'published' ORDER BY date DESC, id DESC
+ `).all();
+ return results;
+}
+
+export function getPublicPost(db, id) {
+ return db.prepare(`SELECT ${publicFields} FROM trugate_posts WHERE id = ? AND status = 'published'`)
+  .bind(id).first();
+}
+
 export async function listOwnerPosts(db) {
  const {results} = await db.prepare(
   'SELECT id, title, date, tag, status FROM trugate_posts ORDER BY date DESC, id DESC'

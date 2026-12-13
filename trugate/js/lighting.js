@@ -1,5 +1,13 @@
 (() => {
- const room = document.getElementById('room-art');
+ // Scope each moving reflection to its frame, away from the rest of the SVG.
+ const glass = document.querySelectorAll('.glass-light');
+ let lastOffset;
+ function reflect(value) {
+  const next=Math.round(value*4)/4;
+  if(next===lastOffset)return;
+  lastOffset=next;
+  for(const el of glass)el.style.setProperty('--glass-offset',next+'px');
+ }
  const floor = document.getElementById('sun-on-floor');
  const desktop = document.getElementById('sun-on-desk');
  const opening = document.getElementById('window-opening');
@@ -7,7 +15,7 @@
  const limit = value => Math.max(0, Math.min(1, value));
 
  // The lower window sash lifts through the projection, shortening its crossbar shadow.
- let aperture=1;
+ let aperture=1, drift, length;
  function projectWindow() {
   const now = new Date();
   const hour = roomHourMYT() + now.getUTCMinutes() / 60;
@@ -27,8 +35,12 @@
   sky.style.setProperty('--sun-height', Math.round(78 - height * 156) + 'px');
   sky.style.setProperty('--horizon-strength', night ? '0' : ((1 - height)*.77).toFixed(3));
 
-  const drift = night ? -185 : -385 + 335 * phase;
-  const length = night ? 200 : 292 - 93 * height;
+  drift = night ? -185 : -385 + 335 * phase;
+  length = night ? 200 : 292 - 93 * height;
+  reflect(night ? 1 : (phase-.5)*10);
+  projectPanes();
+ }
+ function projectPanes() {
   const sash = Number(opening.value) / 100;
   // Geometry in room coordinates. The near edge spreads toward the viewer.
   function panes(target, x, y, width, depth, offset, spread) {
@@ -49,10 +61,11 @@
   }
   panes(floor, 977, 681, 300, length, drift, 135);
   panes(desktop, 979, 495, 185, 107, drift*.44, 56);
-  room.style.setProperty('--glass-offset', (night ? 1 : (phase-.5)*10) + 'px');
  }
- document.addEventListener('curtainchange',e=>{aperture=e.detail;projectWindow();});
- opening.addEventListener('input',projectWindow);
+ document.addEventListener('curtainchange',e=>{
+  if (aperture!==e.detail) {aperture=e.detail;projectPanes();}
+ });
+ opening.addEventListener('input',projectPanes);
  new MutationObserver(projectWindow).observe(document.getElementById('theme'), {childList:true});
  document.addEventListener('visibilitychange', () => { if (!document.hidden) projectWindow(); });
  setInterval(projectWindow,60000);
@@ -62,10 +75,10 @@
  let pending = 0;
  let offset = 0;
  document.addEventListener('pointermove', event => {
-  if (reduced.matches || event.pointerType !== 'mouse' || document.body.classList.contains('zm')) return;
+  if (reduced.matches || event.pointerType !== 'mouse' || event.buttons || !canMoveRoom()) return;
   offset = (limit(event.clientX / innerWidth) - .5) * 16;
   if (!pending) pending = requestAnimationFrame(() => {
-   room.style.setProperty('--glass-offset',offset.toFixed(1)+'px');
+   reflect(offset);
    pending = 0;
   });
  }, {passive:true});

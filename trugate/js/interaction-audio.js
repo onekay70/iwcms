@@ -1,4 +1,4 @@
-// Short, locally synthesised sounds. One bank per room audio context.
+// One local WAV and a bank of synthesised effects per audio context.
 // Distinct resonances give ceramic, wood, metal and plastic their own timbre.
 function createInteractionAudio(context, master) {
  const rate = 32000;
@@ -46,6 +46,38 @@ function createInteractionAudio(context, master) {
    end = Math.max(end,first+count);
   }
 
+  // Band-limited texture, with irregular pressure changes instead of
+  // a constant hiss. Normalise the excitation across centre frequencies.
+  function fibre(start, seconds, hz, q, level, peak) {
+   const from = Math.round(start*rate);
+   const count = Math.min(data.length-from,Math.round(seconds*rate));
+   const omega = 2*Math.PI*hz/rate;
+   const alpha = Math.sin(omega)/(2*q);
+   const b = alpha/(1+alpha);
+   const a1 = 2*Math.cos(omega)/(1+alpha), a2 = (1-alpha)/(1+alpha);
+   const scale = level/Math.sqrt(b);
+   let x1=0,x2=0,y1=0,y2=0,pressure=.8,target=.8;
+   for(let i=0;i<count;i++) {
+    if(i%137===0) target=random(.42,1);
+    pressure += (target-pressure)*.036;
+    const x=random(-1,1);
+    const y=b*(x-x2)+a1*y1-a2*y2;
+    x2=x1; x1=x; y2=y1; y1=y;
+    const t=i/count;
+    const u=t<peak?t/peak:(1-t)/(1-peak);
+    data[from+i]+=scale*y*pressure*u*u*(3-2*u);
+   }
+   end=Math.max(end,from+count);
+  }
+  function flex(at,hz,level) {
+   // A buckling sheet produces several closely spaced, dull transients.
+   for(let j=0;j<3;j++) {
+    const t=at+j*random(.007,.013);
+    fibre(t,random(.027,.052),hz*random(.77,1.23),1.12,level/(1+j*.48),.14);
+    fibre(t,.022,hz*2.8,.92,level*.43,.16);
+   }
+  }
+
   const wood = [[124,.21,.046],[212,.13,.033],[393,.082,.017],[724,.032,.012]];
   const latch = [[604,.16,.009],[1320,.12,.006],[3205,.116,.012],[4690,.057,.007]];
   const china = [[893,.07,.038],[1705,.139,.076],[2758,.095,.104],[3981,.074,.056],[6043,.032,.027]];
@@ -85,35 +117,34 @@ function createInteractionAudio(context, master) {
     strike(.026,china,.39);
     brush(.024,.026,1300,7500,.12,.04);
     break;
-   case 'page':
-    // Fingertip, flexing paper, then the free edge settling on the stack.
-    brush(0,.114,1500,8800,.115);
-    brush(.072,.315,520,4400,.21,.46);
-    brush(.185,.294,2200,10600,.154,.33);
-    for (let j=0;j<22;j++) {
-     brush(random(.085,.41),random(.007,.032),1700,9200,random(.04,.165),.09);
-    }
-    brush(.375,.21,230,3100,.19,.32);
-    brush(.49,.109,710,7200,.14,.08);
-    strike(.5,wood,.13);
-    break;
    case 'cover':
-   case 'close':
-    brush(0,.35,250,2700,.15,.39);
-    brush(.12,.31,850,6250,.084,.38);
-    brush(.465,.133,330,4270,.24,.08);
-    strike(.482,wood,name==='close' ? .94 : .54);
+   case 'close': {
+    const shut = name==='close';
+    const hit = shut ? .49 : .456;
+    // Spine flex and a short fan of paper. The padded board damps the impact.
+    fibre(.009,.145,890,.67,.037,.34);
+    fibre(.068,.235,320,.72,.046,.45);
+    for (let i=0;i<5;i++) {
+     const t=.14+i*.045+random(-.012,.012);
+     fibre(t,.084,random(940,2100),.8,.026,.25);
+     flex(t,random(320,510),.031);
+    }
+    fibre(hit-.153,.196,665,.65,.057,.63);
+    fibre(hit-.016,.141,265,.63,shut ? .137 : .094,.14);
+    fibre(hit,.087,1060,.71,shut ? .067 : .048,.13);
+    strike(hit,[[87,.089,.029],[146,.068,.022],[247,.035,.015],[436,.015,.011]],shut?1:.68);
+    fibre(hit+.051,.105,510,.78,.029,.21);
     break;
+   }
    case 'shelf':
    case 'return': {
     const back = name==='return';
-    brush(0,.405,105,1460,.34,.36);
-    brush(.053,.331,520,3800,.134,.43);
-    for (let j=0;j<34;j++) {
-     brush(random(.025,.314),random(.008,.041),135,2250,random(.08,.235),.11);
-    }
-    strike(back ? .358 : .016,wood,back ? .85 : .36);
-    brush(back ? .36 : .014,.069,230,2950,.21,.06);
+    fibre(.009,.395,340,.6,.063,.37);
+    fibre(.048,.305,990,.73,.039,.41);
+    for (let j=0;j<7;j++) fibre(.04+j*.037,.063,random(350,900),.75,.024,.39);
+    const edge = back ? .359 : .021;
+    strike(edge,wood,back ? .47 : .23);
+    fibre(edge,.088,510,.69,.054,.12);
     break;
    }
    case 'notebook':
@@ -140,21 +171,98 @@ function createInteractionAudio(context, master) {
   return buffer;
  }
 
+ // Old Book Page Turning 66, SFX Mint (CC0). Keep the original stereo
+ // waveform and playback rate. The first 70 ms of the file are silent.
+ const pagePath='assets/audio/old-book-66.wav';
+ const pageLevel=.62;
+ const offline=location.protocol==='file:';
+ let pageBuffer=null, pageRequest=null, filePlayer=null, turn=0;
+ function preparePage() {
+  if (offline) {
+   // Browsers can play local media even when they disallow fetch(file:).
+   if (!filePlayer) {
+    filePlayer=new Audio(pagePath);
+    filePlayer.preload='auto';
+   }
+   return;
+  }
+  if (!pageBuffer && !pageRequest) {
+   pageRequest=fetch(pagePath)
+    .then(response=>{
+     if (!response.ok) throw new Error('WAV '+response.status);
+     return response.arrayBuffer();
+    })
+    .then(bytes=>context.decodeAudioData(bytes))
+    .then(buffer=>{pageBuffer=buffer;})
+    .catch(error=>console.warn('Bunyi selakan belum dapat dimuatkan.',error))
+    .finally(()=>{pageRequest=null;});
+  }
+  return pageRequest;
+ }
+
+ const variations = {cover:2,close:2,shelf:2,return:2};
+ const lastTake = new Map();
+ let lastPaper;
+ function fadePrevious() {
+  if (filePlayer) filePlayer.pause();
+  if (!lastPaper) return;
+  const now=context.currentTime;
+  lastPaper.gain.gain.setTargetAtTime(0,now,.012);
+  lastPaper.source.stop(now+.065);
+  lastPaper=null;
+ }
+
  function play(name, delay=0) {
+  const isPage=name==='page';
+  const isBook=isPage || name==='cover' || name==='close';
+  if (isBook) {
+   turn++;
+   fadePrevious();
+  }
   if (voices.size>=16) return;
-  if (!bank.has(name)) bank.set(name,render(name));
-  const buffer = bank.get(name);
-  if (!buffer) return;
+  if (isPage) {
+   if (offline) {
+    preparePage();
+    filePlayer.currentTime=0;
+    filePlayer.play().catch(error=>console.warn('Audio selakan tidak tersedia.',error));
+    return;
+   }
+   if (pageBuffer) return startVoice(name,pageBuffer,delay);
+   const token=turn, requested=context.currentTime;
+   // Loading a sound must never hold up the page animation. Discard
+   // obsolete turns if the reader reverses, closes the book or mutes.
+   preparePage().then(()=>{
+    if (!pageBuffer || turn!==token || document.hidden || context.state!=='running') return;
+    if (context.currentTime-requested<.35) startVoice(name,pageBuffer,delay);
+   });
+   return;
+  }
+  const count = variations[name] || 1;
+  const take = ((lastTake.get(name) ?? -1)+1)%count;
+  lastTake.set(name,take);
+  const key = name+take;
+  if (!bank.has(key)) bank.set(key,render(name));
+  const buffer = bank.get(key);
+  if (buffer) startVoice(name,buffer,delay);
+ }
+
+ function startVoice(name, buffer, delay) {
   const source = context.createBufferSource();
   const gain = context.createGain();
   source.buffer = buffer;
-  const pitch = {switchOff:.83, switchOn:1.06, space:.88, release:1.2, close:.88};
-  source.playbackRate.value = (pitch[name] || 1) * random(.962,1.038);
-  const strength = {page:1.32, cover:1.14, lift:1.15, key:.94};
-  gain.gain.value = random(.85,1) * (strength[name] || 1);
+  if (name==='page') {
+   gain.gain.value=pageLevel;
+  } else {
+   const pitch = {switchOff:.83, switchOn:1.06, space:.88, release:1.2};
+   source.playbackRate.value = (pitch[name] || 1) * random(.962,1.038);
+   const strength = {shelf:1.2, cover:1.18, lift:1.15, key:.94};
+   gain.gain.value = random(.85,1) * (strength[name] || 1);
+  }
   source.connect(gain).connect(bus);
   voices.add(source);
+  if (name==='page' || name==='cover' || name==='close') lastPaper={source,gain};
   source.onended = () => {
+   if (lastPaper?.source===source) lastPaper=null;
    voices.delete(source);
    source.disconnect();
    gain.disconnect();
@@ -162,10 +270,15 @@ function createInteractionAudio(context, master) {
   source.start(context.currentTime+delay);
  }
 
- function level(value) {
+ function level(value, masterLevel=1) {
   const now = context.currentTime;
   bus.gain.setTargetAtTime(value,now,.009);
+  if (value) preparePage();
+  if (filePlayer) filePlayer.volume=pageLevel*value*masterLevel;
   if (!value) {
+   turn++;
+   filePlayer?.pause();
+   lastPaper=null;
    for (const voice of voices) voice.stop(now+.025);
   }
  }

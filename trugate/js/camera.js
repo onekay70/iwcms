@@ -25,12 +25,13 @@
  }
 
  function tick(now) {
-  const follow = 1 - Math.exp(-Math.min(64, now - last) / 97);
+  roomMotion.track('parallax');
+  const follow = 1 - Math.exp(-Math.max(0,Math.min(64, now - last)) / 97);
   last = now;
   x += (aimX - x) * follow;
   y += (aimY - y) * follow;
   frame = 0;
-  if (Math.hypot(aimX-x, aimY-y) < .001) {
+  if (Math.hypot(aimX-x, aimY-y) < .003) {
    x = aimX;
    y = aimY;
   } else frame = requestAnimationFrame(tick);
@@ -49,13 +50,14 @@
  function center() { aim(0, 0); }
 
  function reset() {
+  if(!frame && !x && !y && !aimX && !aimY)return;
   cancelAnimationFrame(frame);
   frame = x = y = aimX = aimY = 0;
   render();
  }
 
  function focalPlane(target) {
-  document.body.dataset.lens = focus.checked && target ? target : '';
+  document.body.dataset.lens = focus.checked && target && target!=='screen' ? target : '';
  }
 
  function preferences() {
@@ -64,9 +66,9 @@
   travel.setAttribute('aria-valuetext', output.textContent);
   note.textContent = reduced.matches ? 'Reduce Motion aktif. Kamera bertukar pandangan serta-merta.'
    : 'Gerakkan tetikus dalam bilik untuk melihat kesan kedalaman. Pilih 0% untuk mematikannya.';
-  focalPlane(mode);
+  focalPlane(flight && !reduced.matches ? null : mode);
   reset();
-  if (reduced.matches) flight?.cancel();
+  if (reduced.matches) cancelFlight();
  }
 
  try {
@@ -106,11 +108,11 @@
  function move(target, instant, position) {
   const animate = !instant && !reduced.matches && stage.animate && window.DOMMatrixReadOnly;
   const from = animate ? new DOMMatrixReadOnly(getComputedStyle(stage).transform) : null;
-  flight?.cancel();
-  flight = null;
+  cancelFlight();
+  if (animate) stage.classList.add('camera-flight');
   if (instant) reset();
   else center();
-  focalPlane(target);
+  focalPlane(animate ? null : target);
   position();
   if (!animate) return;
   const to = new DOMMatrixReadOnly(stage.style.transform);
@@ -130,7 +132,28 @@
    keys.push({transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'});
   }
   const duration = target === 'guestbook' ? 580 : target === 'window' ? 920 : target === 'screen' ? 1080 : 960;
-  flight = stage.animate(keys, {duration});
+  roomMotion.track('camera',duration+60);
+  const active = stage.animate(keys, {duration});
+  flight = active;
+  active.onfinish = () => {
+   if (flight!==active) return;
+   flight=null;
+   stage.classList.remove('camera-flight');
+   // Focus once the camera has landed. The monitor mask already hides
+   // the entire room behind the desktop.
+   focalPlane(target);
+  };
  }
- globalThis.roomLens = {move};
+ function cancelFlight() {
+  if (!flight) return;
+  flight.onfinish=null;
+  flight.cancel();
+  flight=null;
+  stage.classList.remove('camera-flight');
+ }
+ function stop() {
+  cancelFlight();
+  reset();
+ }
+ globalThis.roomLens = {move,stop};
 })();

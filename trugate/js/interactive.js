@@ -17,7 +17,11 @@
  }
  // Use a stable parent coordinate frame even as the object beneath the pointer moves.
  function drag(node, frame, begin, change, end) {
-  let gesture, block = false;
+  let gesture, block = false, pending = 0, x = 0, y = 0;
+  function commit() {
+   pending=0;
+   change(gesture.start,x,y);
+  }
   node.addEventListener('pointerdown',e=>{
    if (!e.isPrimary || e.button || !canMoveRoom() || roomPointers.size) return;
    e.stopPropagation();
@@ -30,12 +34,14 @@
    if (gesture?.pointer!==e.pointerId) return;
    const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
    if (!block && Math.hypot(dx,dy)<4) return;
+   if (!block) node.classList.add('grabbed');
    block=true;
-   node.classList.add('grabbed');
-   change(gesture.start,dx/gesture.scale,dy/gesture.scale);
+   x=dx/gesture.scale; y=dy/gesture.scale;
+   if (!pending) pending=requestAnimationFrame(commit);
   });
   function release(e) {
    if (gesture?.pointer!==e.pointerId) return;
+   if (pending) {cancelAnimationFrame(pending);commit();}
    gesture=null;
    node.classList.remove('grabbed');
    if (block) end();
@@ -48,7 +54,14 @@
  }
  function travel(start,draw,finish) {
   let position=start, raf;
-  function paint(p) {position=clamp(p,0,1); draw(position);}
+  let drawn;
+  function paint(p) {
+   position=clamp(p,0,1);
+   if (position===drawn) return;
+   if (drawn!==undefined) roomMotion.track('object');
+   drawn=position;
+   draw(position);
+  }
   function stop() { cancelAnimationFrame(raf); return position; }
   function to(target,duration=710) {
    const from=stop(), t0=performance.now();
@@ -120,15 +133,22 @@
  const curtainKey='itrugate.curtain.v1';
  const stored=read(curtainKey,1);
  let goal=Number.isFinite(stored)?clamp(stored,0,1):1;
+ const folds=panels.map(panel=>panel.querySelector('.folds'));
+ const lit=document.querySelectorAll('#shade-room,#room-art .direct-light,#room-art .light-shaft,#sun-dust,#room-art .window-curtain');
+ const edges=document.querySelectorAll('#vista .cur');
+ let curtainPercent;
  const curtains=travel(goal,p=>{
   const width=124-76*p;
   panels.forEach((panel,i)=>{
-   panel.querySelector('.folds').setAttribute('transform','translate('+(i?1145:905)+' 0) scale('+(i?-1:1)*width/100+' 1)');
+   folds[i].setAttribute('transform','translate('+(i?1145:905)+' 0) scale('+(i?-1:1)*width/100+' 1)');
+   if (curtainPercent===Math.round(p*100) && p!==0) return;
    panel.setAttribute('aria-valuenow',Math.round(p*100));
    panel.setAttribute('aria-valuetext',p===0?'Tertutup':Math.round(p*100)+'% terbuka');
   });
-  body.style.setProperty('--transmission',p);
-  body.style.setProperty('--curtain-span',(9+42*(1-p))+'%');
+  curtainPercent = p===0 ? -1 : Math.round(p*100);
+  // Limit inherited style changes to the surfaces that receive light.
+  for (const node of lit) node.style.setProperty('--transmission',p);
+  for (const node of edges) node.style.setProperty('--curtain-span',(9+42*(1-p))+'%');
   document.dispatchEvent(new CustomEvent('curtainchange',{detail:p}));
  },p=>save(curtainKey,p));
  function drawTo(p) {goal=clamp(p,0,1);curtains.to(goal,620);}

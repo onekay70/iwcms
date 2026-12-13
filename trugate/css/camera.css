@@ -6,8 +6,7 @@
 }
 body[data-lens="shelf"] :is(.depth-lamp,.depth-wall,.depth-equipment,.depth-notebook,#screen),
 body[data-lens="guestbook"] :is(.depth-lamp,.depth-shelf,.depth-equipment,#screen),
-body[data-lens="window"] :is(.depth-plant,.depth-chair,.depth-sound,.depth-equipment,#screen),
-body[data-lens="screen"] :is(.depth-window,.depth-wall,.depth-plant,.depth-lamp,.depth-chair) {
+body[data-lens="window"] :is(.depth-plant,.depth-chair,.depth-sound,.depth-equipment,#screen) {
  filter: blur(1.75px);
 }
 body[data-lens="guestbook"] :is(.depth-equipment,#screen) { filter: blur(.85px); }
@@ -23,4 +22,28 @@ body[data-lens="shelf"] :is(.depth-window,.depth-chair,.depth-plant) { filter: b
 #camera-note { margin: 0; font-size: .8rem; line-height: 1.5; color: #c6d7dc; }
 @media (prefers-reduced-motion: reduce) {
  #stage :is(g[class^="depth-"],#screen) { transition: none; }
+}
+
+/* Promote just the camera surface, and release it after the gesture. */
+#stage.moving-camera { will-change: transform; }
+#stage.camera-flight :is(g[class^="depth-"],#screen) { transition: none; }
+body[data-motion-load="high"] {
+ --valley-play: paused;
+ --wing-play: paused;
+ --glow-play: paused;
+ --rain-play: paused;
+}
+body[data-motion-load="high"] #room-art :is(.plant-blade,.mote,.steam,.lantern-flame,.fan-spin),
+#room-art .motion-outside :is(.plant-blade,.steam,.clock-separator),
+body[data-sky-outside="yes"]:not(:has(#vista.show)) #highland-valley
+ :is(.valley-drift,.fog-current,.ripple,.rain-current,.fine-fall,.flock,.glider,.wings,.firefly-drift,.firefly-pulse),
+body[data-sky-outside="yes"] #window-model .running-drop {
+ animation-play-state: paused;
+}
+#room-fps {
+ position: fixed; top: max(5px,env(safe-area-inset-top)); left: 50%;
+ transform: translateX(-50%); z-index: 2147483647; pointer-events: none;
+ padding: 5px 9px; border-radius: 6px; color: #caffe1; background: #061917ed;
+ font: 12px/1.25 ui-monospace,monospace; white-space: nowrap;
+ user-select: none; contain: layout paint;
 }
