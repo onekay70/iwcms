@@ -3,6 +3,9 @@
  const headphones = document.querySelector('#headphonehit');
  const enabled = document.querySelector('#room-audio-enabled');
  const volume = document.querySelector('#room-audio-volume');
+ const effectsVolume = document.querySelector('#interaction-volume');
+ const samples = dialog.querySelectorAll('[data-sound]');
+ const bootButton = document.querySelector('#room-audio-test');
  const windowOpening = document.querySelector('#window-opening');
  const status = document.querySelector('#room-audio-status');
  const storageKey = 'tg_room_audio_v1';
@@ -14,6 +17,7 @@
   const saved = JSON.parse(localStorage.getItem(storageKey));
   enabled.checked = saved?.enabled === true;
   if (Number.isFinite(saved?.volume)) volume.value = saved.volume;
+  if (Number.isFinite(saved?.effects)) effectsVolume.value = saved.effects;
   if (Number.isFinite(saved?.opening)) windowOpening.value = saved.opening;
  } catch {
   // The scene also works when browser storage is unavailable.
@@ -25,6 +29,7 @@
     enabled: enabled.checked,
     volume: +volume.value,
     opening: +windowOpening.value,
+    effects: +effectsVolume.value,
    }));
   } catch {
    // Keep the current settings for this visit.
@@ -74,7 +79,8 @@
   }
   const rain = layer('bandpass', 2150, .93);
   const wind = layer('lowpass', 270, .72);
-  return {context, master, outside, outsideGain, noise, fanTone, fanGain, rain, wind};
+  const effects = globalThis.createInteractionAudio?.(context, master);
+  return {context, master, outside, outsideGain, noise, fanTone, fanGain, rain, wind, effects};
  }
 
  function updateWeatherAudio() {
@@ -149,7 +155,27 @@
   );
  }
 
+ function updateEffects() {
+  const amount = +effectsVolume.value;
+  const audible = enabled.checked && +volume.value > 0;
+  document.querySelector('#interaction-level').textContent = amount + '%';
+  for (const button of samples) button.disabled = !audible || !amount;
+  bootButton.disabled = !audible;
+  sound?.effects?.level(isPlaying() && audible ? amount / 100 : 0);
+  if (!AudioContext) return;
+  if (!enabled.checked) status.textContent = 'Pilih “Hidupkan bunyi” untuk mencuba audio bilik.';
+  else if (!+volume.value) status.textContent = 'Naikkan kelantangan utama untuk mendengar bunyi.';
+  else if (!amount) status.textContent = 'Bunyi interaksi dimatikan. Bunyi latar masih aktif.';
+  else status.textContent = statusText;
+ }
+
+ function effect(name, delay = 0) {
+  if (!enabled.checked || !+volume.value || !+effectsVolume.value || document.hidden) return;
+  if (isPlaying()) sound.effects?.play(name,delay);
+ }
+
  function updateVolume() {
+  updateEffects();
   document.querySelector('#room-audio-level').textContent = `${volume.value}%`;
   if (sound) {
    updateWeatherAudio();
@@ -188,6 +214,11 @@
   oscillator.stop(start + length);
  }
 
+ function finishSession() {
+  if (!isPlaying() || !enabled.checked || document.hidden || !+effectsVolume.value) return;
+  for (const [i,pitch] of [659.25,987.77,1318.51].entries())
+   tone(sound.master,sound.context.currentTime+.04+i*.19,1.15,pitch,pitch,.09*effectsVolume.value/100);
+ }
  function boot() {
   if (!isPlaying()) return;
   const {context, master} = sound;
@@ -261,7 +292,6 @@
    updateFan();
    updateWindow();
    if (needsStart) scheduleOutdoor(true);
-   status.textContent = statusText;
    return isPlaying();
   } catch {
    status.textContent = 'Bunyi belum dapat dimainkan dalam pelayar ini.';
@@ -286,11 +316,18 @@
   else { updateVolume(); scheduleOutdoor(); }
   save();
  });
- document.querySelector('#room-audio-test').addEventListener('click', async () => {
-  enabled.checked = true;
-  save();
+ bootButton.addEventListener('click', async () => {
   if (await enableAudio()) boot();
  });
+ for (const button of samples) {
+  button.addEventListener('click', async () => {
+   if (!await enableAudio()) return;
+   effect(button.dataset.sound);
+   if (button.dataset.sound === 'key') effect('release', .093);
+  });
+ }
+ effectsVolume.addEventListener('input', updateEffects);
+ effectsVolume.addEventListener('change', save);
  volume.addEventListener('input', updateVolume);
  volume.addEventListener('change', save);
  windowOpening.addEventListener('input', updateWindow);
@@ -310,11 +347,12 @@
  if (!AudioContext) {
   enabled.checked = false;
   enabled.disabled = true;
-  document.querySelector('#room-audio-test').disabled = true;
+  effectsVolume.disabled = true;
+  volume.disabled = true;
   status.textContent = 'Pelayar ini tidak menyokong audio bilik.';
  }
  document.addEventListener('valleychange', updateWeatherAudio);
- globalThis.roomAudio = {updateFan, boot, gust, thunder};
+ globalThis.roomAudio = {updateFan, boot, gust, thunder, effect, finishSession};
  updateVolume();
  updateWindow();
 })();

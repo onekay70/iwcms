@@ -1,0 +1,260 @@
+(() => {
+ const body = document.body;
+ const id = key => document.getElementById(key);
+ const read = (key, fallback) => {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+ };
+ function save(key,value) {
+  try { localStorage.setItem(key,JSON.stringify(value)); } catch {}
+ }
+ function activate(node,fn) {
+  node.addEventListener('click',event => { if (canMoveRoom() && !event.defaultPrevented) fn(); });
+  node.addEventListener('keydown',event=>{
+   if (!['Enter',' '].includes(event.key) || !canMoveRoom()) return;
+   event.preventDefault();
+   if (!event.repeat) fn();
+  });
+ }
+ // Use a stable parent coordinate frame even as the object beneath the pointer moves.
+ function drag(node, frame, begin, change, end) {
+  let gesture, block = false;
+  node.addEventListener('pointerdown',e=>{
+   if (!e.isPrimary || e.button || !canMoveRoom() || roomPointers.size) return;
+   e.stopPropagation();
+   stopWheelZoom();
+   suppressRoomClick = block = false;
+   gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY,scale:frame.getScreenCTM().a,start:begin()};
+   node.setPointerCapture(e.pointerId);
+  });
+  node.addEventListener('pointermove',e=>{
+   if (gesture?.pointer!==e.pointerId) return;
+   const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
+   if (!block && Math.hypot(dx,dy)<4) return;
+   block=true;
+   node.classList.add('grabbed');
+   change(gesture.start,dx/gesture.scale,dy/gesture.scale);
+  });
+  function release(e) {
+   if (gesture?.pointer!==e.pointerId) return;
+   gesture=null;
+   node.classList.remove('grabbed');
+   if (block) end();
+  }
+  for (const key of ['pointerup','pointercancel','lostpointercapture']) node.addEventListener(key,release);
+  node.addEventListener('click',e=>{
+   if (block && e.detail) {e.preventDefault();e.stopImmediatePropagation();}
+   block=false;
+  },true);
+ }
+ function travel(start,draw,finish) {
+  let position=start, raf;
+  function paint(p) {position=clamp(p,0,1); draw(position);}
+  function stop() { cancelAnimationFrame(raf); return position; }
+  function to(target,duration=710) {
+   const from=stop(), t0=performance.now();
+   if (motionReduced() || Math.abs(target-from)<.003) {paint(target);finish(target);return;}
+   function animate(t) {
+    const u=clamp((t-t0)/duration,0,1);
+    paint(from+(target-from)*u*u*(3-2*u));
+    if (u<1) raf=requestAnimationFrame(animate);
+    else finish(target);
+   }
+   raf=requestAnimationFrame(animate);
+  }
+  paint(start);
+  return {stop,paint,to,value:()=>position};
+ }
+ const chair=id('chair-model');
+ const transform = (name,value) => id(name).setAttribute('transform',value);
+ function roll(p) {
+  // The column stays under the seat. The back and the cushion project on
+  // opposite sides of it as the chair swivels towards the centre of the desk.
+  const turn=clamp((p-.14)/.86,0,1);
+  const angle=turn*.61, side=Math.sin(angle), width=Math.cos(angle);
+  transform('chair-model','translate('+(1055-p*148)+' '+(556+p*23)+') scale('+(1.14+p*.046)+' '+(1.02+p*.035)+')');
+  const project=(x,y,k,skew)=>'matrix('+k+' '+skew+' 0 1 '+x+' '+y+')';
+  transform('seat-back',project(side*45,-3*side,width,.081*side));
+  transform('seat-front',project(-28*side,5*side,1-.06*turn,.069*side));
+  transform('seat-base',project(-12*side,2*side,1-.075*turn,-.06*side));
+  transform('far-arm',project(11*side,-10*side,width,.05*side));
+  transform('near-arm',project(-36*side,9*side,-width,-.05*side));
+  transform('wing-edge','translate('+(side*31)+',0) scale(-1 1)');
+  transform('arm-rest','translate('+(74-60*turn)+' 0) scale('+(turn*.85)+' 1)');
+  for (const key of ['wing-edge','seat-gusset','arm-rest']) id(key).style.opacity=Math.min(1,turn*2.7);
+ }
+ let pulled=false;
+ const seat=travel(0,roll,p=>{
+  pulled=p>.5;
+  chair.setAttribute('aria-pressed',String(pulled));
+  chair.setAttribute('aria-label',pulled?'Kembalikan kerusi ke meja':'Tarik dan pusing kerusi');
+ });
+ function moveSeat(out) { pulled=out; seat.to(out?1:0,840); }
+ drag(chair,chair.parentNode,seat.stop,(p,x,y)=>seat.paint(p+(-x+.65*y)/148),()=>moveSeat(seat.value()>.45));
+ activate(chair,()=>moveSeat(!pulled));
+
+ // Keep the curtain rings on the fixed rail. Deep pleats flatten towards
+ // the centre while the moving hems remain free to respond to wind.
+ function svg(parent,tag,props) {
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(props)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+ }
+ const panels=[id('drape-left'),id('drape-right')];
+ for (const panel of panels) {
+  const folds=panel.querySelector('.folds');
+  svg(folds,'rect',{width:100,y:36,height:364,fill:'#35354e'});
+  for (let i=0;i<5;i++) {
+   const x=i*20;
+   svg(folds,'path',{d:'M'+x+' 36h20q-4 84 0 180t0 184q-10 2-20 0q4-88 0-184t0-180Z',fill:'url(#silk-fold)'});
+   svg(folds,'path',{d:'M'+(x+12)+' 42q-4 80 0 166t0 186',fill:'none',stroke:'#ddd0c9',opacity:.23,'stroke-width':.6});
+   svg(folds,'ellipse',{cx:x+10,cy:35,rx:2.8,ry:6.3,stroke:'#bc9765',fill:'none','stroke-width':1.6});
+   svg(folds,'rect',{x:x+6,y:36,width:8,height:7,rx:1,fill:'#403c56'});
+  }
+  svg(folds,'rect',{width:100,y:36,height:364,fill:'url(#silk-sheen)'});
+  svg(folds,'path',{d:'M0 48H100 M0 394H100 M98 37V399',stroke:'#ead3ab',opacity:.42,fill:'none','stroke-width':.9});
+  svg(folds,'path',{d:'M95 40Q88 99 94 192v41',stroke:'#bca074',fill:'none','stroke-width':1.5});
+  svg(folds,'path',{d:'M94 226l-4 18q4 3 8 0Z',fill:'#e4bb7d'});
+  svg(folds,'circle',{cx:94,cy:224,r:3.4,fill:'#fae2ac',stroke:'#967243'});
+ }
+ const curtainKey='itrugate.curtain.v1';
+ const stored=read(curtainKey,1);
+ let goal=Number.isFinite(stored)?clamp(stored,0,1):1;
+ const curtains=travel(goal,p=>{
+  const width=124-76*p;
+  panels.forEach((panel,i)=>{
+   panel.querySelector('.folds').setAttribute('transform','translate('+(i?1145:905)+' 0) scale('+(i?-1:1)*width/100+' 1)');
+   panel.setAttribute('aria-valuenow',Math.round(p*100));
+   panel.setAttribute('aria-valuetext',p===0?'Tertutup':Math.round(p*100)+'% terbuka');
+  });
+  body.style.setProperty('--transmission',p);
+  body.style.setProperty('--curtain-span',(9+42*(1-p))+'%');
+  document.dispatchEvent(new CustomEvent('curtainchange',{detail:p}));
+ },p=>save(curtainKey,p));
+ function drawTo(p) {goal=clamp(p,0,1);curtains.to(goal,620);}
+ panels.forEach((panel,i)=>{
+  drag(panel,id('window-model'),curtains.stop,(p,dx)=>curtains.paint(p+(i?1:-1)*dx/76),()=>{
+   const value=curtains.value();
+   drawTo(value<.065?0:value>.935?1:value);
+  });
+  activate(panel,()=>drawTo(goal>.5?0:1));
+  panel.addEventListener('keydown',e=>{
+   const next={ArrowLeft:goal+(i?-.1:.1),ArrowRight:goal+(i?.1:-.1),ArrowUp:goal+.1,ArrowDown:goal-.1,Home:0,End:1}[e.key];
+   if(next==null || !canMoveRoom())return;
+   e.preventDefault();
+   drawTo(next);
+  });
+ });
+
+ const dimmer=id('dimmer'), panel=id('pomodoro');
+ for (const modal of [dimmer,panel]) {
+  modal.querySelector('.dismiss').onclick=()=>modal.close();
+  modal.addEventListener('click',e=>{
+   if(e.target!==modal)return;
+   const r=modal.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+  });
+ }
+ const bright=id('brightness'), lightKey='itrugate.brightness.v1';
+ const savedLevel=read(lightKey,100);
+ let brightness=Number.isFinite(savedLevel)?clamp(savedLevel,1,100):100;
+ function light(value) {
+  if (value>0) {
+   brightness=value;
+   save(lightKey,value);
+   body.style.setProperty('--bulb',value/100);
+  }
+  setLamp(value>0);
+  bright.value=value;
+  id('light-level').value=value+'%';
+  for (const el of dimmer.querySelectorAll('[data-light]'))el.setAttribute('aria-pressed',+el.dataset.light===value);
+ }
+ body.style.setProperty('--bulb',brightness/100);
+ activate(id('lamp-shade'),()=>{
+  light(lampOn?brightness:0);
+  dimmer.showModal();
+  bright.focus({preventScroll:true});
+ });
+ bright.oninput=()=>light(+bright.value);
+ for (const el of dimmer.querySelectorAll('[data-light]'))el.onclick=()=>light(+el.dataset.light);
+
+ // The deadline is absolute so hidden tabs and reloads do not lengthen a session.
+ const sessions={25:'Fokus',5:'Rehat',15:'Rehat lama'};
+ const focusKey='itrugate.pomodoro.v1';
+ const badge=id('focus-badge'), go=id('pomo-go'), dial=panel.querySelector('.progress');
+ const options=panel.querySelectorAll('[data-session]');
+ function fresh(minutes=25) {return {minutes,left:minutes*60000,end:0,phase:'idle'};}
+ function restore() {
+  const state=read(focusKey,null);
+  if(!state || ![5,15,25].includes(state.minutes) || !['idle','run','pause','done'].includes(state.phase) ||
+     !Number.isFinite(state.end) || !Number.isFinite(state.left) || state.left<0 || state.left>state.minutes*60000)return fresh();
+  return state;
+ }
+ let timer=restore(), lastShown='', notice;
+ function remaining() {
+  return timer.phase==='run'?Math.max(0,timer.end-Date.now()):timer.left;
+ }
+ function render() {
+  const left=remaining();
+  if(timer.phase==='run' && !left) {
+   timer.phase='done';
+   timer.left=0;
+   save(focusKey,timer);
+   const message=timer.minutes===25?'Sesi fokus selesai. Masa untuk berehat.':'Rehat selesai. Sedia untuk fokus?';
+   id('focus-notice').textContent=message;
+   clearTimeout(notice);
+   notice=setTimeout(()=>id('focus-notice').textContent='',5400);
+   globalThis.roomAudio?.finishSession();
+  }
+  const secs=Math.ceil(left/1000);
+  const stamp=[secs,timer.phase,timer.minutes,h12,Math.floor(Date.now()/60000)].join('-');
+  if(stamp===lastShown)return;
+  lastShown=stamp;
+  const text=p2(Math.floor(secs/60))+':'+p2(secs%60);
+  const live=timer.phase==='run', done=timer.phase==='done', paused=timer.phase==='pause';
+  const status=done?'Selesai':paused?'Dijeda':sessions[timer.minutes];
+  panel.dataset.kind=timer.minutes===25?'focus':'rest';
+  id('pomo-digits').textContent=text;
+  id('pomo-status').textContent=status;
+  id('pomo-now').textContent=fmt(new Date()).replace(/:\d\d(?= |$)/,'')+' MYT';
+  dial.style.strokeDashoffset=100-100*left/(timer.minutes*60000);
+  go.textContent=live?'Jeda':paused?'Sambung':done?'Mula lagi':'Mula';
+  id('pomo-reset').disabled=timer.phase==='idle';
+  for(const el of options) {
+   el.setAttribute('aria-pressed',+el.dataset.session===timer.minutes);
+   el.disabled=(live||paused)&&+el.dataset.session!==timer.minutes;
+  }
+  id('twelve').setAttribute('aria-pressed',h12);
+  id('twentyfour').setAttribute('aria-pressed',!h12);
+  badge.hidden=timer.phase==='idle';
+  badge.querySelector('span').textContent=done?'Sesi selesai':status+' · '+text;
+  badge.setAttribute('aria-label','Pomodoro · '+status+' '+text);
+ }
+ function commit(state) {
+  timer=state;
+  save(focusKey,state);
+  render();
+ }
+ go.onclick=()=>{
+  render();
+  if(timer.phase==='run')commit({...timer,phase:'pause',left:remaining(),end:0});
+  else {
+   const left=timer.left||timer.minutes*60000;
+   commit({...timer,phase:'run',left,end:Date.now()+left});
+  }
+ };
+ id('pomo-reset').onclick=()=>commit(fresh(timer.minutes));
+ for(const el of options)el.onclick=()=>{if(!['run','pause'].includes(timer.phase))commit(fresh(+el.dataset.session));};
+ for(const use12 of [true,false])id(use12?'twelve':'twentyfour').onclick=()=>{setFmt(use12);render();};
+ globalThis.openPomodoro=()=>{
+  if(!canMoveRoom())return;
+  render();
+  panel.showModal();
+  go.focus({preventScroll:true});
+ };
+ badge.onclick=globalThis.openPomodoro;
+ addEventListener('storage',e=>{if(e.key===focusKey){timer=restore();render();}});
+ document.addEventListener('visibilitychange',render);
+ setInterval(()=>{if(!document.hidden&&(timer.phase==='run'||panel.open))render();},250);
+ render();
+})();

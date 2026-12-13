@@ -7,6 +7,7 @@
  const limit = value => Math.max(0, Math.min(1, value));
 
  // The lower window sash lifts through the projection, shortening its crossbar shadow.
+ let aperture=1;
  function projectWindow() {
   const now = new Date();
   const hour = roomHourMYT() + now.getUTCMinutes() / 60;
@@ -35,6 +36,7 @@
     return [x + width*u + (offset + (u-.5)*spread)*v, y + v*depth].join(',');
    }
    function pane(a,b,c,d) {
+    a=.5+(a-.5)*aperture; c=.5+(c-.5)*aperture;
     return 'M' + [point(a,b),point(c,b),point(c,d),point(a,d)].join('L') + 'Z';
    }
    const bar = .49 + .46*sash;
@@ -49,6 +51,7 @@
   panes(desktop, 979, 495, 185, 107, drift*.44, 56);
   room.style.setProperty('--glass-offset', (night ? 1 : (phase-.5)*10) + 'px');
  }
+ document.addEventListener('curtainchange',e=>{aperture=e.detail;projectWindow();});
  opening.addEventListener('input',projectWindow);
  new MutationObserver(projectWindow).observe(document.getElementById('theme'), {childList:true});
  document.addEventListener('visibilitychange', () => { if (!document.hidden) projectWindow(); });

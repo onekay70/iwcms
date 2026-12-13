@@ -2,7 +2,7 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v53**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v57**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
@@ -13,13 +13,16 @@ Panduan ini menerangkan **v53**. Untuk menjejak perubahan antara keluaran, buka 
 | Monitor | Klik untuk mengezum ke skrin dan bezel. Dok terapung menyediakan menu aplikasi, carian, kalendar dan **Projects**. Klik ⏻ di kanan bawah bezel atau tekan `Esc` untuk kembali ke bilik. Aplikasi yang dibuka kekal aktif. |
 | Rak buku dan kotak arkib | Buka rak dan pilih tulang buku untuk membaca post. Buku ditarik keluar, berpusing dan terbuka. Tutup untuk mengembalikannya ke slot asal. Pilih **Kategori** untuk menapis ikut tag. **Arkib** membawa tapisan yang sama ke senarai post lama. |
 | Buku nota di atas meja | Klik untuk mengangkat dan membuka buku pada **Catatan tetamu**. Pilih **Tulis catatan** untuk menghantar mesej. Pautan **Hubungi** di footer membuka halaman buku dengan alamat emel [hello@trugate.net](mailto:hello@trugate.net). |
+| Jam meja | Klik jam di sebelah kanan monitor untuk membuka **Pomodoro** atau menukar format jam. |
 | Cawan kopi | Klik untuk membuka Command Center melalui Cloudflare Access. |
 | Papan kekunci atau **Alatan Web** | Enkod dan nyahkod URL. Dalam **Penjana CSS**, laras gradien, sudut, bucu dan bayang, kemudian salin kod daripada pratonton. |
 | Bingkai foto | Klik mana-mana lima bingkai untuk membesarkan foto landskap yang sama dalam galeri. Pilih lakaran kecil untuk bertukar foto. |
 | Tingkap | Klik untuk melihat panorama penuh. Gunakan pelaras **Bukaan tingkap** untuk mengangkat panel bawah dan mendengar bunyi luar dengan lebih jelas. **Teroka pautan** membuka rujukan yang boleh disimpan ke Koleksi. |
 | Pokok kecil di rak dinding atau **Sudut Peribadi** | Tambah, sunting dan buang item Koleksi serta Wishlist. Kedua-duanya disimpan dalam pelayar semasa. |
 | Tower PC dan headphone | Klik tower untuk melaras RPM simulasi dan warna kipas RGB. Klik headphone untuk menghidupkan audio, melaras kelantangan atau menguji bunyi boot. |
-| Lampu berdiri | Klik suis pada batang di bawah tudung untuk menghidupkan atau memadamkan lampu. |
+| Lampu berdiri | Klik suis pada batang untuk hidup atau padam. Klik tudung lampu untuk melaras kecerahan. |
+| Kerusi | Klik atau seret ke kiri untuk menarik dan memusingkan kerusi. Klik lagi atau seret semula ke kanan untuk mengembalikannya. |
+| Langsir | Seret mana-mana sisi ke tengah untuk tutup dan ke tepi untuk buka. Klik untuk buka atau tutup sepenuhnya. |
 
 ### Pandangan, cahaya dan bunyi
 
@@ -31,13 +34,72 @@ Wap kopi, ketukan kekunci, kipas dan lampu aktiviti PC bergerak dalam pelayar. A
 
 Kawalan bilik, desktop, dialog dan Command Center menggunakan tema kaca. Buka **Kaca** di bilik untuk melaras kekaburan dan kelegapan panel. Pelayar mengingati pilihan itu pada lawatan seterusnya. Command Center menggunakan kemasan kaca lalai.
 
+### Interaksi bilik
+
+Pada skrin potret, kamera bermula dekat meja. Tekan angka peratus di antara butang zum untuk melihat kerusi, langsir dan lampu dalam pandangan penuh. Pada papan kekunci, gunakan `Tab` untuk memilih objek, kemudian `Enter` atau bar ruang untuk mengaktifkannya.
+
+- **Langsir** — Seret kain untuk melaras kedua-dua panel. Tumpahan cahaya di meja dan lantai mengecil apabila langsir ditutup. Gunakan kekunci anak panah untuk melaras sedikit demi sedikit, `Home` untuk tutup dan `End` untuk buka. Klik kaca di tengah untuk melihat panorama.
+- **Angin** — Buka panorama, pilih **Hujan** atau **Ribut** dan naikkan **Bukaan tingkap**. Tekan `Esc` untuk melihat gerakan daun di dalam bilik. Daun bergerak lebih perlahan apabila tingkap tertutup.
+- **Lampu** — Klik tudung untuk memilih **Padam**, **Malap**, **Baca** atau **Terang**. Pelaras membolehkan pilihan 0 hingga 100%. Suis pada batang mengembalikan tahap terakhir yang digunakan.
+- **Monitor** — Apabila screensaver aktif, cahaya di sekitar monitor menjadi malap. Gerakkan tetikus, sentuh skrin atau tekan kekunci untuk kembali ke desktop. Pemilik menetapkan jenis dan masa menunggu dalam **Tetapan Laman**. Tetapan sistem **Reduce Motion** mematikan screensaver dan peralihan animasi kerusi serta langsir.
+
+### Pomodoro
+
+Klik jam meja dan pilih **Fokus** (25 minit), **Rehat** (5 minit) atau **Rehat lama** (15 minit). Tekan **Mula**. Butang **×** atau `Esc` menutup panel tanpa menghentikan masa. Tekan paparan masa di bahagian atas bilik untuk membuka semula panel. Pilih **Jeda** untuk berhenti sementara dan **Sambung** untuk meneruskan. Pilih **Set semula** sebelum menukar sesi yang sedang berjalan atau dijeda.
+
+Pemasa menggunakan waktu tamat yang disimpan dalam pelayar. Jika halaman dimuat semula, baki masa dikira semula. Apabila sesi tamat, halaman memaparkan pemberitahuan. Nada tamat hanya dimainkan apabila halaman aktif dan audio bilik serta bunyi interaksi dihidupkan. Jika tab ditutup, semak status dengan membuka laman semula. Sesi berikutnya dimulakan secara manual.
+
+Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada perubahan API atau migrasi pangkalan data daripada v56.
+
+### Suasana bilik dan jam meja
+
+Jam meja, jam pada desktop maya dan kalendar menggunakan waktu Malaysia (MYT, UTC+8). Klik atau sentuh jam meja, atau tekan `Enter` atau bar ruang apabila jam menerima fokus. Dalam panel Pomodoro, pilih **12 jam** atau **24 jam**. Format yang dipilih turut digunakan pada skrin monitor dan disimpan dalam pelayar.
+
+- **Meja** — Klik tower untuk menukar warna kipas. Pantulannya pada kayu mengikut warna baharu dan hilang apabila PC dimatikan. Klik cawan untuk melihat kopi berkocak. Tekan `Esc` dan perhatikan riak kecil semasa cawan kembali ke piring.
+- **Siang** — Buka tingkap dan pilih **Cerah**. Sekumpulan burung sesekali melintasi lembah. Kembali ke bilik dan zum pada ruang di antara tingkap dengan monitor untuk melihat debu halus dalam cahaya matahari.
+- **Malam** — Pilih **Cerah** dan lihat kelip-kelip di bahagian bawah panorama. Apabila hujan atau ribut, burung, kelip-kelip dan debu hilang. Pilih **Auto** untuk menyambung kitaran cuaca.
+
+**Jeda pemandangan** menghentikan gerakan burung, kelip-kelip dan debu. Tetapan sistem **Reduce Motion** menyembunyikan ketiga-tiganya dan mematikan animasi kopi. Jam terus menunjukkan waktu semasa.
+
+Kod untuk perincian ini berada dalam `trugate/index.html`, `trugate/js/living.js`, `trugate/css/living.css` dan `trugate/js/room.js`. Kesan visual dijana dalam pelayar tanpa muat turun media tambahan.
+
+### Bunyi interaksi
+
+Klik **headphone** untuk membuka **Audio bilik**. Pilih **Hidupkan bunyi** dan tekan mana-mana butang di bawah **Cuba bunyi** untuk mendengar contoh. Pelayar menyimpan pilihan bunyi pada peranti semasa. Selepas muat semula, sentuh laman atau tekan kekunci untuk mengaktifkan semula audio.
+
+- **Kelantangan utama** melaras semua bunyi, termasuk hujan, kipas dan boot PC.
+- **Bunyi interaksi** melaras bunyi objek sahaja. Tetapan asal ialah 75%. Pilih 0% untuk mendengar bunyi latar sambil mematikan bunyi objek.
+- **Boot PC** menggunakan kelantangan utama. Butang contoh yang disenyapkan tidak boleh ditekan.
+
+| Objek | Cara mendengar |
+| --- | --- |
+| Rak buku | Ambil sebuah buku dan tutup selepas membaca. Dengar geseran ketika buku ditarik dan hentakan apabila disorong masuk semula. |
+| Buku dan buku tetamu | Selak halaman dalam kedua-dua arah. Kulit buku berbunyi lebih berat daripada helaian kertas. Buku tetamu diletakkan semula di atas meja. |
+| Lampu berdiri | Tukar kedudukan suis. Nada klik berubah antara hidup dan mati. |
+| Cawan | Buka Command Center dan tekan `Esc`. Cawan berdenting apabila menyentuh piring. |
+| Papan kekunci | Dalam pandangan bilik, tekan dan lepaskan huruf. Cuba juga bar ruang atau klik papan kekunci di meja. Kesan ini tidak dimainkan semasa menaip dalam borang. |
+
+`trugate/js/interaction-audio.js` menjana bunyi secara setempat menggunakan Web Audio. Bunyi disimpan dalam memori selepas penggunaan pertama. Tiada fail rakaman atau perkhidmatan audio luaran diperlukan. `trugate/js/room-audio.js` menyimpan pilihan audio dan mengawal kelantangan. Jika pelayar tidak menyokong Web Audio, kawalan bunyi dinyahaktifkan dan fungsi bilik kekal tersedia.
+
 ### Kamera dan fokus
 
 Gerakkan tetikus perlahan dari kiri ke kanan dalam pandangan bilik. Kerusi dan pokok beralih berbanding rak dan tingkap, manakala skrin kekal sejajar dengan bingkai monitor. Kesan paralaks ini menggunakan lapisan SVG. Buka rak, tingkap, monitor atau buku tetamu untuk melihat kamera mendekati objek. Tekan `Esc` untuk kembali.
 
 Buka **Kaca** untuk melaras **Gerakan ikut tetikus** (0% untuk mematikan) atau nyahpilih **Kaburkan latar semasa zum**. Pelayar menyimpan pilihan ini pada peranti semasa. Kesan gerakan tetikus berhenti ketika menyeret atau mengezum secara manual. Pada skrin sentuh, seret dan cubit seperti biasa. Tetapan **Reduce Motion** mematikan paralaks dan peralihan kamera.
 
-Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Kemas kini daripada v52 tidak memerlukan migrasi baharu.
+Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Kemas kini daripada v52 hingga v56 tidak memerlukan migrasi baharu.
+
+### Galeri dan gerakan objek
+
+Klik satu daripada lima bingkai untuk membuka galeri. Butang anak panah bulat berada di tengah sisi kiri dan kanan foto. Tekan butang, gunakan kekunci `←` dan `→`, atau pilih lakaran kecil. Tekan `Esc` untuk kembali ke bingkai yang dipilih.
+
+- **Rak buku** — Buka rak, kemudian halakan tetikus atau tekan `Tab` untuk memilih buku. Tulang buku teranjak keluar sedikit. Klik atau tekan `Enter` untuk membaca.
+- **Buku dan buku tetamu** — Kertas melengkung dan berbayang ketika diselak. Kulit buku kekal keras. Butang Sebelumnya dan Seterusnya serta kekunci anak panah masih boleh digunakan.
+- **Cawan kopi** — Cawan dan wap naik seketika sebelum Command Center dibuka. Piring kekal di atas meja. Tekan `Esc` untuk kembali.
+- **Headphone dan lampu** — Headphone berayun dari tempat sangkut apabila disentuh atau difokuskan. Klik suis lampu untuk menukar kedudukan tuil dan pencahayaan bilik.
+- **Pokok** — Lima daun pokok lantai dan empat daun pokok rak bergerak dengan sela berlainan. Pilih **Ribut** dan naikkan **Bukaan tingkap** untuk melihat tiupan yang lebih kuat.
+
+Gerakan tambahan ini menghormati **Reduce Motion**. Gaya galeri dan objek berada dalam `trugate/css/interactions.css`. Fail `trugate/js/paper.js` mengurus lengkungan kertas.
 
 ### Panorama tingkap
 
@@ -97,7 +159,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v53 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v57 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -181,7 +243,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v53. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v57. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
@@ -239,6 +301,10 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v51 | Kemasan walnut, kulit dan fabrik, bayang sentuhan, pantulan kaca, perincian aksesori meja serta pandangan buku tetamu pada skrin potret. |
 | v52 | Titisan pada kaca, kilat dan guruh tertunda, bunyi hujan, gerakan mengikut angin serta pilihan cuaca di tingkap. |
 | v53 | Paralaks mengikut kedalaman objek, peralihan kamera dan fokus latar boleh laras melalui Kaca. |
+| v54 | Anak panah galeri di tengah foto, tulang buku teranjak, kertas melengkung, cawan terangkat, headphone berayun, tuil lampu dan gerakan daun individu. |
+| v55 | Bunyi kertas, rak, lampu, cawan dan kekunci dengan pelaras bunyi interaksi dan enam butang contoh audio. |
+| v56 | Jam meja MYT dan kalendar yang diselaraskan, pantulan RGB, riak kopi, debu dalam cahaya matahari, kawanan burung dan kelip-kelip. |
+| v57 | Kerusi boleh ditarik dan dipusing, langsir boleh diseret, pelaras kecerahan, Pomodoro, daun bergerak mengikut angin dan peralihan monitor daripada screensaver. |
 
 ## Kredit media
 
@@ -273,7 +339,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v53, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v53.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v57, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v57.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

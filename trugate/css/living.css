@@ -1,0 +1,104 @@
+/* Brass timepiece with a dark glass face. */
+#desk-clock { cursor: pointer; outline: none; }
+#desk-clock:is(:hover,:focus-visible) .clock-bezel { stroke: #ffe6ac; stroke-width: 1.35px; }
+#clock-led { filter: drop-shadow(0 0 1px #f19439a6); }
+.night #clock-led { fill: #ffda94; filter: drop-shadow(0 0 1.6px #ff9122cd); }
+#fan-reflection { opacity: 0; mix-blend-mode: screen; transition: opacity .5s; }
+.room-powered #fan-reflection { opacity: .59; }
+.night.room-powered #fan-reflection { opacity: .94; }
+
+/* Variables propagate into both instances of the valley SVG symbol. */
+body { --birds: 0; --flies: 0; --wing-play: paused; --glow-play: paused; }
+body:not(.night)[data-valley-weather="clear"] { --birds: 1; --wing-play: var(--valley-play); }
+body.night[data-valley-weather="clear"] { --flies: 1; --glow-play: var(--valley-play); }
+#valley-birds { opacity: var(--birds); fill: #202d3c; }
+#valley-fireflies { opacity: var(--flies); }
+#sun-dust { opacity: calc(var(--birds)*var(--direct-light)); }
+#sun-dust, #valley-birds, #valley-fireflies { pointer-events: none; transition: opacity .85s; }
+@media (prefers-reduced-motion:no-preference) {
+ .clock-separator { animation: second-marker 2s ease infinite; }
+ .mote { animation: mote-float 12s ease-in-out infinite; }
+ .flock { animation: cross-valley 36s linear infinite; }
+ .glider { animation: ride-air 3.85s ease-in-out infinite; }
+ .wings { animation: wingbeat 2s ease-in-out infinite; }
+ .mote,.flock,.glider,.wings { animation-play-state: var(--wing-play); }
+ .firefly-drift { animation: firefly-drift 8s ease-in-out infinite alternate; }
+ .firefly-pulse { animation: soft-blink 4s ease-in-out infinite; }
+ .firefly-drift,.firefly-pulse { animation-play-state: var(--glow-play); }
+}
+@keyframes second-marker { 0%,40%,100% { opacity:1; } 55%,85% { opacity:.34; } }
+@keyframes mote-float {
+ 0%,100% { opacity:0; }
+ 0% { transform:translate(0,0); }
+ 25% { opacity:.82; }
+ 50% { opacity:.29; transform:translate(calc(var(--dx)*.5),calc(var(--rise)*.5 - 9px)); }
+ 73% { opacity:.95; }
+ 100% { transform:translate(var(--dx),var(--rise)); }
+}
+@keyframes cross-valley {
+ 0% { transform:translate(1660px,210px); }
+ 9% { transform:translate(1120px,170px); }
+ 18% { transform:translate(585px,238px); }
+ 31%,100% { transform:translate(-211px,165px); }
+}
+@keyframes ride-air { 0%,100% { transform:translateY(-4px) rotate(4deg); } 50% { transform:translateY(6px) rotate(-5deg); } }
+@keyframes wingbeat {
+ 0%,24%,48%,100% { transform:scaleY(.96); }
+ 12%,36% { transform:scaleY(-.52); }
+ 66%,89% { transform:scaleY(.28); }
+}
+@keyframes firefly-drift {
+ 0% { transform:translate(0,0); }
+ 32% { transform:translate(calc(var(--dx)*.42),calc(var(--rise)*.64)); }
+ 70% { transform:translate(calc(var(--dx)*.58 + 14px),calc(var(--rise)*.62 + 14px)); }
+ 100% { transform:translate(var(--dx),var(--rise)); }
+}
+@keyframes soft-blink {
+ 0%,44%,100% { opacity:0; }
+ 15% { opacity:.93; }
+ 31%,62% { opacity:.14; }
+ 74% { opacity:.72; }
+ 89% { opacity:.05; }
+}
+
+/* Liquid tilts against acceleration, then rings spread as the cup lands. */
+.coffee-surface { transform-origin: 283px 548px; }
+.coffee-ripple { transform-origin: 281px 547px; }
+.latte-heart { transform-origin: 210px 130px; }
+@media (prefers-reduced-motion:no-preference) {
+ #coffee-model.lifting, #cc.in { --surface: coffee-lift; --ring: coffee-wave; }
+ #coffee-model.landed { --surface: coffee-settle; --ring: coffee-wave; }
+ .coffee-surface { animation: var(--surface, none) 1.36s ease-in-out; }
+ .coffee-ripple { animation: var(--ring, none) .93s ease-out 2; }
+ #cc.in .latte-heart { animation: heart-float 1.45s ease-in-out; }
+}
+@keyframes coffee-lift {
+ 0%,100% { transform:none; }
+ 13% { transform:rotate(6deg) translateY(-.54px); }
+ 29% { transform:rotate(-4.8deg); }
+ 46% { transform:rotate(3.3deg); }
+ 67% { transform:rotate(-1.75deg); }
+ 82% { transform:rotate(.65deg); }
+}
+@keyframes coffee-settle {
+ 0% { transform:translateY(-1.4px) rotate(-4deg); }
+ 18% { transform:rotate(3.2deg); }
+ 42% { transform:rotate(-1.6deg); }
+ 62% { transform:rotate(.8deg); }
+ 100% { transform:none; }
+}
+@keyframes coffee-wave {
+ 0% { transform:scale(.13); opacity:0; }
+ 22% { opacity:.86; }
+ 100% { transform:scale(1.16); opacity:0; }
+}
+@keyframes heart-float {
+ 0%,100% { transform:none; }
+ 19% { transform:translate(-6px,1px) rotate(-5deg); }
+ 39% { transform:translate(4px,-2px) rotate(3deg); }
+ 61% { transform:translate(-2px,1px) rotate(-2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+ #sun-dust, #valley-birds, #valley-fireflies { display:none; }
+ #fan-reflection { transition:none; }
+}

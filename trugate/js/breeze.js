@@ -11,7 +11,9 @@
   const open = Number(opening.value) / 100;
   const weather = body.dataset.valleyWeather;
   const wind = {clear:1, rain:1.65, storm:2.7}[weather];
-  const degrees = direction * intensity * wind * (.16 + 1.22 * open);
+  const degrees = direction * intensity * wind * (.05 + 1.65 * open);
+  room.style.setProperty('--wind-speed', (5.6-2.4*open-0.7*(wind-1))+'s');
+  room.style.setProperty('--leaf-rustle',(.035+open*wind*.62)+'deg');
   room.style.setProperty('--breeze-plant', degrees * .98 + 'deg');
   room.style.setProperty('--breeze-curtain-left', degrees * 1.23 + 'deg');
   room.style.setProperty('--breeze-curtain-right', degrees * .86 + 'deg');
@@ -33,7 +35,11 @@
   }, delay);
  }
 
- opening.addEventListener('input', updateStrength);
- document.addEventListener('valleychange', () => scheduleBreeze(true));
+ opening.addEventListener('input', () => {
+  updateStrength();
+  if(!room.classList.contains('room-breeze'))scheduleBreeze(true);
+ });
+ document.addEventListener('valleychange', () => {updateStrength();scheduleBreeze(true);});
+ updateStrength();
  scheduleBreeze(true);
 })();

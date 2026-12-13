@@ -102,7 +102,12 @@ function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelect
  if(!p){delete g.dataset.book;g.innerHTML=`<rect x="${x}" y="${b-h*.8}" width="${w}" height="${h*.8}" fill="#7b6a58"/><rect x="${x}" y="${b-h*.8+7}" width="${w}" height="2" fill="#f3e4b8" opacity=".6"/>`;return}
  const c=PAL_BOOK[p.id%PAL_BOOK.length],avail=h-24;let t=p.title,fs=7.6;const cap=f=>Math.floor(avail/(f*.56));
  if(t.length>cap(fs)){fs=Math.max(5.2,avail/(t.length*.56));if(t.length>cap(fs))t=t.slice(0,Math.max(3,cap(fs)-1))+'…'}
- g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title><rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text>`})}
+ g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title>
+ <rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="#25181b"/>
+ <g class="book-spine" pointer-events="none">
+ <path class="spine-edge" d="M${x} ${b-h}l-4 -5v${h}l4 5Z" fill="${c[1]}"/>
+ <path class="spine-edge" d="M${x} ${b-h}h${w}l-4 -5h-${w}Z" fill="#ead7b4"/>
+ <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/><rect x="${x}" y="${b-h}" width="4" height="${h}" fill="#fff" opacity=".16"/><rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="#f3d98a"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="#f3d98a" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="#f3d98a"/><text transform="translate(${x+w/2+2.3} ${b-h/2+3}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".3">${esc(t)}</text></g>`})}
 const fallbackProjects = [
  {
   title: 'iTrugate',
@@ -195,7 +200,8 @@ function setTheme(v){themePref=v;try{localStorage.setItem('tgtheme',v)}catch(e){
 $('#theme').onclick=()=>setTheme(themePref==='auto'?'day':themePref==='day'?'night':'auto');
 let lampOn=true;try{lampOn=localStorage.getItem('tglamp')!=='0'}catch(e){}
 function applyLamp(){document.body.classList.toggle('lampon',lampOn);$('#lamphit').setAttribute('aria-pressed',String(lampOn))}
-$('#lamphit').addEventListener('click',()=>{if(mode||ov)return;lampOn=!lampOn;try{localStorage.setItem('tglamp',lampOn?'1':'0')}catch(e){}applyLamp();toast(lampOn?'Lampu dihidupkan 💡':'Lampu dimatikan')});
+function setLamp(on){if(on===lampOn)return;lampOn=on;try{localStorage.setItem('tglamp',lampOn?'1':'0')}catch(e){}applyLamp();globalThis.roomAudio?.effect(lampOn?'switchOn':'switchOff',motionReduced()?0:.065);toast(lampOn?'Lampu dihidupkan 💡':'Lampu dimatikan')}
+$('#lamphit').addEventListener('click',()=>{if(!mode&&!ov)setLamp(!lampOn)});
 applyTheme();applyLamp();setInterval(()=>{if(themePref==='auto')applyTheme()},60000);
 const monitorPower=$('#monitor-power');
 const view=$('#view');
@@ -503,6 +509,7 @@ function showMonitorPower(on){
  screen.setAttribute('aria-label',on?'Monitor desktop':'Hidupkan monitor desktop');
  screen.classList.toggle('on',on);
  screen.classList.toggle('off',!on);
+ if(!on)screen.classList.remove('waking');
  $('#pwr').style.opacity=on?1:0;
  $('#mglow').classList.toggle('on',on);
  document.body.classList.toggle('room-powered',on);
@@ -648,9 +655,17 @@ setInterval(()=>{if(ready&&!isOff&&Math.random()<.3){activity=.5;setTimeout(()=>
 const ss=$('#ss'),ssc=$('#ssc'),sx=ssc.getContext('2d');let ssOn=false,ssRaf=0,lastAct=Date.now(),ssT0=0,lastMX=-1,lastMY=-1;
 const SSTARS=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*.98+.02}));
 const LG={x:120,y:90,vx:1.3,vy:1,h:200};
-function startSS(){if(ssOn||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;ss.classList.add('show');ssT0=performance.now();ssRaf=requestAnimationFrame(loopSS)}
-function stopSS(){if(!ssOn)return;ssOn=false;ss.classList.remove('show');cancelAnimationFrame(ssRaf)}
-function act(e){if(e&&e.type==='mousemove'){if(lastMX>=0&&Math.abs(e.clientX-lastMX)+Math.abs(e.clientY-lastMY)<3)return;lastMX=e.clientX;lastMY=e.clientY}lastAct=Date.now();if(ssOn)stopSS()}
+function startSS(){if(ssOn||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;screen.classList.remove('waking');screen.classList.add('resting');ss.classList.add('show');ssT0=performance.now();ssRaf=requestAnimationFrame(loopSS)}
+function stopSS(wake=false){
+ if(!ssOn)return;
+ ssOn=false;
+ ss.classList.remove('show');
+ screen.classList.remove('resting');
+ cancelAnimationFrame(ssRaf);
+ if (wake && !document.hidden && !isOff && !motionReduced()) screen.classList.add('waking');
+}
+screen.addEventListener('animationend',e=>{if(e.animationName==='wake-glass')screen.classList.remove('waking')});
+function act(e){if(e&&e.type==='mousemove'){if(lastMX>=0&&Math.abs(e.clientX-lastMX)+Math.abs(e.clientY-lastMY)<3)return;lastMX=e.clientX;lastMY=e.clientY}lastAct=Date.now();if(ssOn)stopSS(true)}
 ['mousemove','mousedown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true}));
 setInterval(()=>{const settings=siteSettings??SETTINGS;if(!document.hidden&&!ssOn&&settings.ss&&ready&&!isOff&&Date.now()-lastAct>settings.idle*1000)startSS()},1000);document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSS()}else{lastAct=Date.now();lastMX=lastMY=-1}});
 const screensaverTimeZone = 'Asia/Kuala_Lumpur';
@@ -669,7 +684,7 @@ function loopSS(){if(!ssOn)return;const W=ssc.width,H=ssc.height,t=(performance.
  if(type==='stars'){const a=.65+.35*Math.sin(t*1.6),ox=Math.sin(t*.25)*60,oy=Math.cos(t*.2)*30;c.save();c.shadowColor='rgba(80,180,255,'+a+')';c.shadowBlur=26;c.fillStyle='rgba(235,245,255,'+(.75+.25*a)+')';c.font='300 54px Segoe UI,system-ui,sans-serif';c.fillText('iTrugate',W/2+ox,H/2+oy);c.restore()}
  else if(type==='logo'){c.font='700 38px Segoe UI,system-ui,sans-serif';const w=c.measureText('iTrugate').width+30,h=60;LG.x+=LG.vx;LG.y+=LG.vy;let hit=false;if(LG.x<0||LG.x+w>W){LG.vx*=-1;hit=true}if(LG.y<0||LG.y+h>H){LG.vy*=-1;hit=true}if(hit)LG.h=(LG.h+47)%360;LG.x=Math.max(0,Math.min(W-w,LG.x));LG.y=Math.max(0,Math.min(H-h,LG.y));c.save();c.shadowColor=`hsl(${LG.h} 90% 60%)`;c.shadowBlur=22;c.fillStyle=`hsl(${LG.h} 90% 68%)`;c.fillText('iTrugate',LG.x+w/2,LG.y+h/2);c.restore()}
  else{const d=new Date(),ox=Math.sin(t*.2)*40,oy=Math.cos(t*.17)*24;c.save();c.shadowColor='rgba(80,180,255,.6)';c.shadowBlur=22;c.fillStyle='#eaf4ff';c.font='200 96px Segoe UI,system-ui,sans-serif';c.fillText((h12?screensaverTime12:screensaverTime24).format(d),W/2+ox,H/2-6+oy);c.shadowBlur=0;c.fillStyle='rgba(200,220,255,.7)';c.font='300 22px Segoe UI,system-ui,sans-serif';c.fillText(screensaverDate.format(d)+' · MYT',W/2+ox,H/2+58+oy);c.restore()}
- c.fillStyle='rgba(180,200,230,.35)';c.font='14px Segoe UI,system-ui,sans-serif';c.fillText('Gerakkan tetikus untuk bangun',W/2,H-24);
+ c.fillStyle='rgba(180,200,230,.35)';c.font='14px Segoe UI,system-ui,sans-serif';c.fillText('Gerakkan tetikus atau sentuh skrin',W/2,H-24);
  ssRaf=requestAnimationFrame(loopSS)}
 let ai=-1,aq='';
 function filt(){const q=aq.trim().toLowerCase();return archList(archiveCategory).filter(a=>!q||a.title.toLowerCase().includes(q)||String(a.no)===q||('case #'+a.no).includes(q)||a.tag.toLowerCase().includes(q))}
@@ -687,11 +702,40 @@ const GALLERY = Array.from(document.querySelectorAll('image[data-frame]'))
  .sort((a,b) => Number(a.dataset.frame) - Number(b.dataset.frame))
  .map(image => ({title:image.dataset.title, desc:image.dataset.caption, src:image.getAttribute('href')}));
 const gHTML = item => `<img src="${esc(item.src)}" alt="${esc(item.title)}">`;
-function renderGal(){const g=GALLERY[gi];$('#gimg').innerHTML=gHTML(g);$('#gcap').innerHTML=`<b>${esc(g.title)}</b><span>${esc(g.desc)} · ${gi+1}/${GALLERY.length}</span>`;document.querySelectorAll('.gth').forEach((t,i)=>t.classList.toggle('on',i===gi))}
-$('#gthumbs').innerHTML=GALLERY.map((g,i)=>`<div class="gth" data-i="${i}">${gHTML(g)}</div>`).join('');
+function renderGal(){const g=GALLERY[gi];$('#gimg').innerHTML=gHTML(g);$('#gcap').innerHTML=`<b>${esc(g.title)} <small>${gi+1}/${GALLERY.length}</small></b><span>${esc(g.desc)}</span>`;document.querySelectorAll('.gth').forEach((t,i)=>t.classList.toggle('on',i===gi))}
+$('#gthumbs').innerHTML=GALLERY.map((g,i)=>`<button type="button" class="gth" data-i="${i}">${gHTML(g)}</button>`).join('');
 document.querySelectorAll('.gth').forEach(t=>t.onclick=()=>{gi=+t.dataset.i;renderGal()});
-function openGal(i){if(mode||ov)return;ov='gal';gi=i%GALLERY.length;renderGal();$('#gal').classList.add('show');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#gal').classList.add('in')));setHint()}
-function closeGal(){$('#gal').classList.remove('in');setTimeout(()=>{if(ov!=='gal')$('#gal').classList.remove('show')},350);ov=null;setHint()}
+let galleryTrigger;
+function openGal(i) {
+ if (mode || ov) return;
+ galleryTrigger = document.querySelector(`.fhit[data-g="${i}"]`);
+ ov='gal';
+ roomBackground(true);
+ gi=i%GALLERY.length;
+ renderGal();
+ const gallery = $('#gal');
+ gallery.classList.add('show');
+ $('#gclose').focus({preventScroll:true});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if (ov==='gal') gallery.classList.add('in')}));
+ setHint();
+}
+function closeGal() {
+ const gallery = $('#gal');
+ gallery.classList.remove('in');
+ setTimeout(()=>{if(ov!=='gal')gallery.classList.remove('show')},350);
+ ov=null;
+ roomBackground(false);
+ galleryTrigger?.focus({preventScroll:true});
+ setHint();
+}
+$('#gal').addEventListener('keydown', event => {
+ if (event.key !== 'Tab') return;
+ const first = $('#gclose'), last = $('#gthumbs').lastElementChild;
+ if (event.shiftKey && event.target===first || !event.shiftKey && event.target===last) {
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
+ }
+});
 const gStep=d=>{gi=(gi+d+GALLERY.length)%GALLERY.length;renderGal()};
 $('#gprev').onclick=()=>gStep(-1);$('#gnext').onclick=()=>gStep(1);$('#gclose').onclick=closeGal;
 $('#gal').addEventListener('click',e=>{if(e.target.id==='gal')closeGal()});
@@ -730,13 +774,35 @@ function updBook(){const b=$('#bk');b.classList.toggle('open',bk_k>0&&bk_k<bk_N)
   leaf.querySelector('.face.b').inert=j!==bk_k-1;
  });
 }
-function flip(j,to){const l=document.querySelector(`.leaf[data-j="${j}"]`);l.style.zIndex=1000;l.classList.toggle('fl',to);bookDelay(()=>{l.style.zIndex=to?j+1:bk_N-j},550)}
+function flip(j, to, closing = false) {
+ const leaf = document.querySelector(`.leaf[data-j="${j}"]`);
+ const paper = j > 0 && j < bk_N-1;
+ // Batch flips on close only make a single impact. Skip automatic flips
+ // when the user has opted out of the opening animation.
+ if (!closing && !(bk_busy && motionReduced())) {
+  const opening = j===0 ? to : !to;
+  globalThis.roomAudio?.effect(paper ? 'page' : (opening ? 'cover' : 'close'));
+ }
+ clearTimeout(leaf.stackTimer);
+ leaf.style.zIndex = 1000;
+ if (paper) turnPaper(leaf, to, closing || motionReduced());
+ leaf.classList.toggle('fl',to);
+ leaf.stackTimer = bookDelay(() => {
+  leaf.style.zIndex = to ? j+1 : bk_N-j;
+ }, 680);
+}
 function bNext(){if(bk_k>=bk_N)return;flip(bk_k,true);bk_k++;updBook()}
 function bPrev(){if(bk_k<=0)return;bk_k--;flip(bk_k,false);updBook()}
 // Project the same closed cover from its shelf spine or tabletop pose.
 async function carryBook(anchor, book, returning = false) {
  const flyer = $('#flyer');
- if (motionReduced() || !flyer.animate) return;
+ const instant = motionReduced() || !flyer.animate;
+ if (book.guest) {
+  globalThis.roomAudio?.effect(returning ? 'desk' : 'notebook', returning && !instant ? .88 : 0);
+ } else {
+  globalThis.roomAudio?.effect(returning ? 'return' : 'shelf', returning && !instant ? .64 : 0);
+ }
+ if (instant) return;
  const rect = anchor.getBoundingClientRect();
  const [width,height] = sizeBook();
  const scale = book.guest ? rect.width / width : rect.height / height;
@@ -898,7 +964,7 @@ function closeGuestCamera() {
  setHint();
 }
 
-function bookBackground(inert) {
+function roomBackground(inert) {
  for (const selector of ['#view','#foot','#theme','#back','#shelf-controls']) $(selector).inert = inert;
 }
 
@@ -908,7 +974,7 @@ async function showBook(content, anchor, restoreTarget = anchor, initialSpread =
  const layer=$('#bv');
  layer.classList.add('show');
  layer.focus({preventScroll:true});
- bookBackground(true);
+ roomBackground(true);
  sizeBook();
  buildBook();
  anchor.classList.add('out');
@@ -919,7 +985,7 @@ async function showBook(content, anchor, restoreTarget = anchor, initialSpread =
  await waitBook(70);
  for (let n=0; n<initialSpread; n++) {
   bNext();
-  await waitBook(n===0 ? 650 : 390);
+  await waitBook(710);
  }
  $('#bctl').classList.add('show');
  $('#bctl').inert=false;
@@ -942,7 +1008,8 @@ async function closeBook() {
  controls.classList.remove('show');
  controls.inert=true;
  $('#bv').focus({preventScroll:true});
- for (let j=bk_k-1;j>=0;j--) flip(j,false);
+ if (bk_k && !motionReduced()) globalThis.roomAudio?.effect('close');
+ for (let j=bk_k-1;j>=0;j--) flip(j,false,true);
  bk_k=0;
  updBook();
  await waitBook(1000);
@@ -951,7 +1018,7 @@ async function closeBook() {
  await carryBook(bk_g,CB,true);
  bk_g.classList.remove('out');
  $('#bv').classList.remove('show');
- bookBackground(false);
+ roomBackground(false);
  ov=null; bk_busy=false;
  if (mode==='guestbook') closeGuestCamera();
  bk_trigger?.focus({preventScroll:true});
@@ -980,34 +1047,51 @@ $('#fbox').setAttribute('tabindex','0');
 $('#fbox').setAttribute('role','button');
 $('#fbox').setAttribute('aria-label','Buka kotak arkib');
 
-let ccTimer, ccTrigger;
+let ccTimer, ccTrigger, cupTimer;
 
 function openCC() {
  if (mode || ov) return;
  clearTimeout(ccTimer);
- ccTrigger = document.activeElement;
+ ccTrigger = $('#mughit');
  ov = 'cc';
  const cc = $('#cc');
- cc.classList.add('show');
- requestAnimationFrame(() => {
+ $('#coffee-model').classList.remove('landed');
+ $('#coffee-model').classList.add('lifting');
+ globalThis.roomAudio?.effect('lift');
+ cupTimer = bookDelay(() => {
   if (ov !== 'cc') return;
-  cc.classList.add('in');
-  $('#cc-sign-in').focus();
- });
+  cc.classList.add('show');
+  requestAnimationFrame(() => {
+   if (ov !== 'cc') return;
+   cc.classList.add('in');
+   $('#cc-sign-in').focus();
+  });
+ }, 420);
  setHint();
 }
 
 function closeCC() {
+ clearTimeout(cupTimer);
+ $('#coffee-model').classList.remove('lifting');
+ if (motionReduced()) globalThis.roomAudio?.effect('cup');
  const cc = $('#cc');
  cc.classList.remove('in');
  ccTimer = setTimeout(() => cc.classList.remove('show'), 500);
  $('#cclogin').reset();
  $('#ccmsg').textContent = '';
  ov = null;
- if (ccTrigger instanceof HTMLElement) ccTrigger.focus();
+ ccTrigger?.focus({preventScroll:true});
  setHint();
 }
 
+// A reversed lift may finish early. Use the actual contact frame.
+$('#lifted-cup').addEventListener('transitionend', event => {
+ if (event.target === event.currentTarget && event.propertyName === 'transform' &&
+     !$('#coffee-model').classList.contains('lifting')) {
+  $('#coffee-model').classList.add('landed');
+  globalThis.roomAudio?.effect('cup');
+ }
+});
 $('#ccx').onclick = closeCC;
 $('#mughit').addEventListener('click', () => openCC());
 $('#cclogin').addEventListener('submit', event => {
@@ -1058,15 +1142,36 @@ async function loadRoomContent(){
 }
 if(usesHttp)loadRoomContent();
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
+ if(e.key==='Escape'){if(document.querySelector('.room-panel[open]')||$('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
  if(ov==='book'&&!bk_busy&&!guestDialog.open&&!e.target?.closest?.('input,textarea,select')){
   if(e.key==='ArrowRight')bNext();
   if(e.key==='ArrowLeft')bPrev();
  }
  if(ov==='gal'&&e.key==='ArrowRight')gStep(1);if(ov==='gal'&&e.key==='ArrowLeft')gStep(-1)});
-addEventListener('keydown',e=>{if(ov==='cc'||(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&ov))return;const k=document.querySelector(`.kc[data-code="${e.code}"]`);if(k)k.classList.add('press')});
-addEventListener('keyup',e=>{const k=document.querySelector(`.kc[data-code="${e.code}"]`);if(k)k.classList.remove('press')});
-addEventListener('blur',()=>document.querySelectorAll('.kc.press').forEach(k=>k.classList.remove('press')));
+// Only sound the keys represented on the desk. Navigation and dialogs
+// already give feedback for their own actions.
+const roomKeys = new Map(Array.from(document.querySelectorAll('.kc[data-code]'), key => [key.dataset.code,key]));
+const pressedKeys = new Set();
+addEventListener('keydown',event=>{
+ const key = roomKeys.get(event.code);
+ if (!key || event.repeat || event.isComposing || ov || event.target?.closest?.('input,textarea,select,[contenteditable]')) return;
+ key.classList.add('press');
+ if (!canMoveRoom() || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
+     /^(Tab|Alt|Meta|Control|Arrow)/.test(event.code) ||
+     ((event.code==='Space'||event.code==='Enter') && event.target?.closest?.('button,a,[role="button"],#screen'))) return;
+ pressedKeys.add(event.code);
+ globalThis.roomAudio?.effect(/^(Space|Backspace|Enter|Shift)/.test(event.code) ? 'space' : 'key');
+});
+addEventListener('keyup',event=>{
+ roomKeys.get(event.code)?.classList.remove('press');
+ if (pressedKeys.delete(event.code) && canMoveRoom()) globalThis.roomAudio?.effect('release');
+});
+function clearRoomKeys() {
+ pressedKeys.clear();
+ for (const key of roomKeys.values()) key.classList.remove('press');
+}
+addEventListener('blur',clearRoomKeys);
+document.addEventListener('visibilitychange',clearRoomKeys);
 addEventListener('mousedown',e=>{const m=$(e.button===2?'#mR':'#mL');if(m)m.classList.add('press')});
 addEventListener('mouseup',()=>document.querySelectorAll('.mb.press').forEach(m=>m.classList.remove('press')));
 const wins=$('#wins'),tbapps=$('#tbapps'),W_={};
@@ -1118,14 +1223,29 @@ $('#sq').onkeydown=e=>{if(e.key==='Enter'&&cur[hl])openApp(cur[hl][0]);if(cur.le
 renderRes('');
 $('#restart').onclick=()=>location.reload();
 $('#shut').onclick=powerOff;
-let cm=new Date();cm.setDate(1);
+// Calendar arithmetic uses local noon on the Malaysian calendar date.
+function calendarToday(){
+ const myt=new Date(Date.now()+8*3600000);
+ return new Date(myt.getUTCFullYear(),myt.getUTCMonth(),myt.getUTCDate(),12);
+}
+let cm=calendarToday();cm.setDate(1);
 const MS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const p2=n=>String(n).padStart(2,'0');
-function fmt(d){if(!h12)return`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;const h=d.getHours();return`${p2(h%12||12)}:${p2(d.getMinutes())}:${p2(d.getSeconds())} ${h<12?'AM':'PM'}`}
-function tick(){const d=new Date();$('#clk').innerHTML=fmt(d)+'<br>'+d.toLocaleDateString('en-GB');$('#cbig').textContent=fmt(d)}
+const desktopDate=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur'});
+function fmt(d){
+ const h=(d.getUTCHours()+8)%24;
+ const suffix=h12?(h<12?' AM':' PM'):'';
+ return `${p2(h12?(h%12||12):h)}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}${suffix}`;
+}
+function tick(){
+ const d=new Date(),time=fmt(d);
+ globalThis.updateDeskClock?.(d,h12);
+ $('#clk').innerHTML=time+'<br>'+desktopDate.format(d);
+ $('#cbig').textContent=time;
+}
 function setFmt(v){h12=v;try{localStorage.setItem('tg12',v?'1':'0')}catch(e){}$('#f12').classList.toggle('on',v);$('#f24').classList.toggle('on',!v);tick()}
 $('#f12').onclick=()=>setFmt(true);$('#f24').onclick=()=>setFmt(false);
-function drawCal(){const n=new Date(),y=cm.getFullYear(),m=cm.getMonth(),f=new Date(y,m,1).getDay(),dm=new Date(y,m+1,0).getDate(),dp=new Date(y,m,0).getDate();
+function drawCal(){const n=calendarToday(),y=cm.getFullYear(),m=cm.getMonth(),f=new Date(y,m,1).getDay(),dm=new Date(y,m+1,0).getDate(),dp=new Date(y,m,0).getDate();
  $('#cdt').textContent=n.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#cmon').textContent=MS[m]+' '+y;
  let h=['Ah','Is','Se','Ra','Kh','Ju','Sa'].map(d=>`<span class="h">${d}</span>`).join('');
  for(let i=f-1;i>=0;i--)h+=`<span class="o">${dp-i}</span>`;
@@ -1135,8 +1255,12 @@ $('#cprev').onclick=()=>{cm.setMonth(cm.getMonth()-1);drawCal()};$('#cnext').onc
 renderShelf();setFmt(h12);setInterval(tick,1000);setHint();powerOn(5200);
 
 const toolsDialog = $('#tools');
-function openTools() {
+function openTools(event) {
  if (ov || mode || toolsDialog.open) return;
+ if (event?.currentTarget !== $('#open-tools')) {
+  globalThis.roomAudio?.effect('key');
+  globalThis.roomAudio?.effect('release',.085);
+ }
  toolsDialog.showModal();
 }
 $('#toolhit').addEventListener('click',openTools);
