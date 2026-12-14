@@ -27,14 +27,15 @@
    e.stopPropagation();
    stopWheelZoom();
    suppressRoomClick = block = false;
-   gesture = {pointer:e.pointerId,x:e.clientX,y:e.clientY,scale:frame.getScreenCTM().a,
+   gesture = {pointer:e.pointerId,touch:e.pointerType==='touch',x:e.clientX,y:e.clientY,scale:frame.getScreenCTM().a,
     start:begin(),at:e.timeStamp??performance.now(),lastX:0,lastY:0,vx:0,vy:0};
    node.setPointerCapture(e.pointerId);
   });
   node.addEventListener('pointermove',e=>{
    if (gesture?.pointer!==e.pointerId) return;
    const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
-   if (!block && Math.hypot(dx,dy)<4) return;
+   gesture.latest={x:e.clientX,y:e.clientY};
+   if (!block && Math.hypot(dx,dy)<(gesture.touch?8:4)) return;
    if (!block) node.classList.add('grabbed');
    block=true;
    x=dx/gesture.scale; y=dy/gesture.scale;
@@ -59,6 +60,24 @@
    if (block) end(vx,vy);
   }
   for (const key of ['pointerup','pointercancel','lostpointercapture']) node.addEventListener(key,release);
+  // A second finger promotes an object drag to a room pinch. Transfer the
+  // first pointer at its last position so the new gesture does not jump.
+  document.addEventListener('pointerdown',e=>{
+   if (!gesture?.touch || e.pointerType!=='touch' || e.pointerId===gesture.pointer ||
+       !canMoveRoom() || !view.contains(e.target) || roomFraming.contains(e.target)) return;
+   const {pointer,latest,x,y}=gesture;
+   release({pointerId:pointer,type:'pointercancel',timeStamp:e.timeStamp});
+   block=true;
+   roomPointers.set(pointer,latest||{x,y});
+  },true);
+  function cancelDrag(){
+   if(!gesture)return;
+   release({pointerId:gesture.pointer,type:'pointercancel'});
+   block=true;
+  }
+  addEventListener('blur',cancelDrag);
+  addEventListener('resize',cancelDrag);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag();});
   node.addEventListener('click',e=>{
    if (block && e.detail) {e.preventDefault();e.stopImmediatePropagation();}
    block=false;
@@ -271,7 +290,7 @@
      !Number.isFinite(state.end) || !Number.isFinite(state.left) || state.left<0 || state.left>state.minutes*60000)return fresh();
   return state;
  }
- let timer=restore(), lastShown='', notice;
+ let timer=restore(), lastShown='', notice, nextUpdate;
  function remaining() {
   return timer.phase==='run'?Math.max(0,timer.end-Date.now()):timer.left;
  }
@@ -286,6 +305,12 @@
    clearTimeout(notice);
    notice=setTimeout(()=>id('focus-notice').textContent='',5400);
    globalThis.roomAudio?.finishSession();
+  }
+  // Use the next visible digit change, even if the last render was delayed.
+  clearTimeout(nextUpdate);
+  if (!document.hidden) {
+   if (timer.phase==='run') nextUpdate=setTimeout(render,(left%1000 || 1000)+4);
+   else if (panel.open) nextUpdate=setTimeout(render,60004-Date.now()%60000);
   }
   const secs=Math.ceil(left/1000);
   const stamp=[secs,timer.phase,timer.minutes,h12,Math.floor(Date.now()/60000)].join('-');
@@ -329,13 +354,13 @@
  for(const use12 of [true,false])id(use12?'twelve':'twentyfour').onclick=()=>{setFmt(use12);render();};
  globalThis.openPomodoro=()=>{
   if(!canMoveRoom())return;
-  render();
   panel.showModal();
+  render();
   go.focus({preventScroll:true});
  };
  badge.onclick=globalThis.openPomodoro;
  addEventListener('storage',e=>{if(e.key===focusKey){timer=restore();render();}});
  document.addEventListener('visibilitychange',render);
- setInterval(()=>{if(!document.hidden&&(timer.phase==='run'||panel.open))render();},250);
+ panel.addEventListener('close',render);
  render();
 })();

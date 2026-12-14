@@ -110,6 +110,7 @@ function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelect
  const labelLength=Math.min(avail,Math.min(cap,chars.length)*(fs*.58+.23));
  const fit=chars.length>5 ? 'textLength="'+labelLength.toFixed(2)+'" lengthAdjust="spacingAndGlyphs"' : '';
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title>
+ <rect class="touch-pad" pointer-events="none" x="${x-8}" y="${b-h-3}" width="${w+16}" height="${h+6}" fill="transparent"/>
  <rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="#25181b"/>
  <rect class="lighting" x="${x-1.8}" y="${b-h+.4}" width="${w+3.6}" height="${h}" fill="url(#spine-contact)"/>
  <g class="book-spine" pointer-events="none">
@@ -206,7 +207,7 @@ services:[appIcon('services'),'Services','<h2>Perkhidmatan</h2><ul><li>Servis 1<
 contact:[appIcon('contact'),'Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
 projects:[appIcon('projects'),'Projects',renderPortfolio],
 bin:[appIcon('bin'),'Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
-let z=1,ready=false,zoomed=false,mode=null,activity=.05,isOff=false,h12=false,ov=null;
+let z=1,ready=false,zoomed=false,mode=null,isOff=false,h12=false,ov=null;
 try{h12=localStorage.getItem('tg12')==='1'}catch(e){}
 // Lighting previews never change the real clock, calendar or saved theme.
 let themePref='auto';
@@ -315,6 +316,13 @@ function getRoomViewport() {
 }
 
 function initialRoomCamera(bounds) {
+ // Keep the desk useful in short phone landscapes. Portrait also retains
+ // enough space on both sides of the display to reach the tower and clock.
+ if (Math.min(bounds.width,bounds.height)<=600) {
+  const upright=bounds.height>bounds.width;
+  const scale=Math.min(bounds.width/(upright?704:1060),bounds.visibleHeight/(upright?460:356));
+  return {zoom:clamp(scale/bounds.fit,1,maxRoomZoom),x:732,y:upright?438:427};
+ }
  return bounds.width / bounds.height <= 1.5
   ? {zoom: clamp(bounds.width / (724 * bounds.fit), 1, maxRoomZoom), x: 730, y: 435}
   : fitRoom;
@@ -332,7 +340,7 @@ function frameRoom(bounds) {
  const x = bounds.centerX - camera.x * sceneScale - bounds.originX;
  const y = bounds.centerY - camera.y * sceneScale - bounds.originY;
  stage.style.transform = `translate(${x}px,${y}px) scale(${sceneScale * roomWidth / stageWidth})`;
- document.body.classList.toggle('room-desk-close', !roomCamera && width / height <= 1.5);
+ document.body.classList.toggle('room-desk-close', !roomCamera && (width / height <= 1.5 || height<=600));
  const zoomLabel=Math.round(camera.zoom*100)+'%';
  if (roomZoomLabel.textContent !== zoomLabel) roomZoomLabel.textContent = zoomLabel;
  if (zoomOutButton.disabled !== (camera.zoom <= 1)) zoomOutButton.disabled = camera.zoom <= 1;
@@ -357,7 +365,7 @@ function paintRoom(bounds) {
  const pose=frameRoom(bounds);
  globalThis.roomAudio?.listenAt(pose);
 }
-function moveRoom(nextZoom, from, to = from, batch = false, viewport) {
+function moveRoom(nextZoom, from, to = from, batch = false, viewport, animate = false) {
  if (!batch) flushRoomDrag();
  const bounds = viewport || dragBounds || getRoomViewport();
  const camera = roomCamera || initialRoomCamera(bounds);
@@ -371,6 +379,7 @@ function moveRoom(nextZoom, from, to = from, batch = false, viewport) {
   y: boundedCenter(camera.y + (from.y - bounds.centerY) / previousScale -
    (to.y - bounds.centerY) / scale, roomHeight, bounds.visibleHeight / scale),
  };
+ if (animate) return cam(null);
  if (!batch) return paintRoom(bounds);
  if (!dragBounds) {
   dragBounds = bounds;
@@ -520,12 +529,7 @@ function startGlide(time) {
 document.addEventListener('pointerdown',stopGlide,true);
 document.addEventListener('keydown',stopGlide,true);
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)return;
- stopGlide();
- stopWheelZoom();
- flushRoomDrag();
- roomPointers.clear();
- draggingRoom=false;
+ if(document.hidden)abandonRoomGesture();
 });
 
 let draggingRoom = false;
@@ -534,9 +538,62 @@ const pointerPoint = event => ({x: event.clientX, y: event.clientY});
 const midpoint = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// A double tap belongs to the camera only when both taps hit bare scenery.
+let tapCandidate=null, lastTap=null, zoomBookmark=null;
+function emptyRoomAt(target) {
+ return !target?.closest?.('button,a,input,select,textarea,dialog,[role="button"],[role="slider"],#screen,#room-framing,.fbook,.fbox,[tabindex="0"]');
+}
+function finishTap(event) {
+ const tap=tapCandidate;
+ tapCandidate=null;
+ if (!tap || draggingRoom || pinched || event.type!=='pointerup' ||
+     event.pointerId!==tap.id || event.timeStamp-tap.time>280 ||
+     distance(pointerPoint(event),tap)>10 || !canMoveRoom()) {
+  lastTap=null;
+  return;
+ }
+ const first=lastTap;
+ lastTap=tap;
+ if (!first || tap.time-first.time>350 || distance(first,tap)>28) return;
+ lastTap=null;
+ suppressRoomClick=true;
+ stopWheelZoom();
+ globalThis.roomLens?.takeOver();
+ const bounds=getRoomViewport();
+ const before=roomCamera||initialRoomCamera(bounds);
+ if(zoomBookmark && roomCamera===zoomBookmark.result) {
+  roomCamera=zoomBookmark.previous;
+  zoomBookmark=null;
+  cam(null);
+ } else if(before.zoom>maxRoomZoom*.84){
+  roomCamera=fitRoom;
+  zoomBookmark=null;
+  cam(null);
+ } else {
+  const previous=roomCamera;
+  const target={x:bounds.centerX,y:bounds.centerY};
+  moveRoom(before.zoom*1.85,tap,target,false,bounds,true);
+  zoomBookmark={previous,result:roomCamera};
+ }
+}
+function abandonRoomGesture() {
+ stopWheelZoom();
+ flushRoomDrag();
+ if (roomPointers.size) suppressRoomClick=true;
+ roomPointers.clear();
+ draggingRoom=pinched=false;
+ tapCandidate=lastTap=null;
+}
+
 view.addEventListener('pointerdown', event => {
  if (!canMoveRoom() || roomFraming.contains(event.target) || event.button !== 0 || roomPointers.size >= 2) return;
  stopWheelZoom();
+ if (event.pointerType==='touch') {
+  document.body.classList.add('used-touch');
+  if (!roomPointers.size && event.isPrimary!==false && emptyRoomAt(event.target)) {
+   tapCandidate={...pointerPoint(event),time:event.timeStamp,id:event.pointerId};
+  } else tapCandidate=lastTap=null;
+ } else tapCandidate=lastTap=null;
  if (!roomPointers.size) {
   suppressRoomClick=false;
   pinched=false;
@@ -554,14 +611,15 @@ view.addEventListener('pointermove', event => {
  const previous = roomPointers.get(event.pointerId);
  if (!previous || !canMoveRoom()) return;
  const next = pointerPoint(event);
- if (!draggingRoom && distance(previous, next) < 6) return;
+ const threshold=event.pointerType==='touch'?9:6;
+ if (!draggingRoom && distance(previous,next)<threshold) return;
  if (!draggingRoom) {
   globalThis.roomLens?.takeOver();
   draggingRoom = true;
   view.setPointerCapture(event.pointerId);
  }
  roomPointers.set(event.pointerId, next);
- const camera = roomCamera || initialRoomCamera(getRoomViewport());
+ const camera = roomCamera || initialRoomCamera(dragBounds || getRoomViewport());
  if (roomPointers.size === 2) {
   const other = [...roomPointers].find(([id]) => id !== event.pointerId)[1];
   const ratio = distance(next, other) / Math.max(1, distance(previous, other));
@@ -573,6 +631,7 @@ view.addEventListener('pointermove', event => {
 });
 function releaseRoomPointer(event) {
  if (!roomPointers.delete(event.pointerId)) return;
+ finishTap(event);
  flushRoomDrag();
  if (draggingRoom) suppressRoomClick = true;
  if (!roomPointers.size) {
@@ -594,11 +653,8 @@ view.addEventListener('click', event => {
  event.stopImmediatePropagation();
 }, true);
 addEventListener('blur', () => {
- stopWheelZoom();
- flushRoomDrag();
- roomPointers.clear();
- draggingRoom = false;
- suppressRoomClick = false;
+ abandonRoomGesture();
+ suppressRoomClick=false;
 });
 
 stage.addEventListener('focusin', event => {
@@ -821,7 +877,14 @@ shelfSelect.addEventListener('change', () => {
 });
 $('#shelf-archive').addEventListener('click', openBox);
 function goBack(){if(mode==='window')closeWin();else if(mode==='box')closeBox();else if(mode==='shelf')closeShelf();else if(mode==='guestbook')closeGuestCamera();else zoom(false)}
-addEventListener('resize',()=>{cam(mode,true);if(ov==='book')sizeBook()});cam(null,true);
+// Resize may interrupt a two-finger gesture. The saved room pose stays in
+// SVG units. Re-project that pose without applying old pointer deltas.
+addEventListener('resize',()=>{
+ abandonRoomGesture();
+ cam(mode,true);
+ if(ov==='book')reflowBook();
+});
+cam(null,true);
 $('#winhit').addEventListener('click',openWin);$('#fbox').addEventListener('click',openBox);$('#shelfhit').addEventListener('click',openShelf);
 function enterMonitor(){
  if(mode||ov)return;
@@ -842,13 +905,16 @@ document.querySelectorAll('#foot nav [data-a]').forEach(a=>a.addEventListener('c
  pendingApp=a.dataset.a;
  enterMonitor();
 }));
-(function t(){if(document.hidden||mode||ov){$('#hdd').style.opacity=0;setTimeout(t,500);return}$('#hdd').style.opacity=isOff?0:(Math.random()<activity?1:.08);setTimeout(t,85+Math.random()*160)})();
-setInterval(()=>{if(ready&&!isOff&&Math.random()<.3){activity=.5;setTimeout(()=>activity=.05,600+Math.random()*900)}},3000);
 const ss=$('#ss'),ssc=$('#ssc'),sx=ssc.getContext('2d');let ssOn=false,ssRaf=0,lastAct=Date.now(),ssT0=0,lastMX=-1,lastMY=-1;
-const SSTARS=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*.98+.02}));
+const SSTARS=[];
+function prepareStars(){
+ if (SSTARS.length) return;
+ const count=roomMotion.limited ? 120 : 260;
+ for(let i=0;i<count;i++)SSTARS.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*.98+.02});
+}
 const LG={x:120,y:90,vx:1.3,vy:1,h:200};
 let ssLast=0,ssNext=0;
-function startSS(){if(ssOn||ov||(mode && mode!=='screen')||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;updatePanelLight();screen.classList.remove('waking');screen.classList.add('resting');ss.classList.add('show');ssT0=performance.now();ssLast=ssNext=0;ssRaf=requestAnimationFrame(loopSS)}
+function startSS(){if(ssOn||ov||(mode && mode!=='screen')||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;prepareStars();ssOn=true;updatePanelLight();screen.classList.remove('waking');screen.classList.add('resting');ss.classList.add('show');ssT0=performance.now();ssLast=ssNext=0;ssRaf=requestAnimationFrame(loopSS)}
 function stopSS(wake=false){
  if(!ssOn)return;
  ssOn=false;
@@ -979,7 +1045,169 @@ $('#gprev').onclick=()=>gStep(-1);$('#gnext').onclick=()=>gStep(1);$('#gclose').
 $('#gal').addEventListener('click',e=>{if(e.target.id==='gal')closeGal()});
 document.querySelectorAll('.fhit[data-g]').forEach(f=>f.addEventListener('click',()=>openGal(+f.dataset.g)));
 let CB=null,bk_k=0,bk_N=0,bk_g=null,bk_busy=false,bk_trigger=null;
-function sizeBook(){let H=Math.min(innerHeight*.74,640),W=H*.72;if(W*2>innerWidth*.94){W=innerWidth*.94/2;H=W/.72}const b=$('#bk');b.style.setProperty('--pw',W+'px');b.style.setProperty('--ph',H+'px');return[W,H]}
+// Face 0 is the cover, 1 the title, 2 the first content page. Keep this
+// address even in a spread. On rotation the DOM and its scroll offsets survive.
+let singlePage=false, compactBook=false, currentFace=0;
+let reflowFrame=0;
+let pageMotion=null, swipeStart=null, swallowPageClick=false, carryMotion;
+const reader=$('#bv'), bookElement=$('#bk');
+const bookImageAt=i=>bookLeaves[Math.floor(i/2)]?.children[i%2];
+const bookEnd=()=>2*bk_N-1;
+function stopPageMotion(){
+ if (!pageMotion) return;
+ const {sheet,animation}=pageMotion;
+ pageMotion=null;
+ animation.onfinish=null;
+ animation.cancel();
+ sheet.classList.remove('page-turning');
+}
+function positionLeaves(){
+ for (const leaf of bookLeaves) {
+  const j=+leaf.dataset.j;
+  clearTimeout(leaf.stackTimer);
+  leaf.classList.toggle('fl',j<bk_k);
+  leaf.style.zIndex=j<bk_k ? j+1 : bk_N-j;
+ }
+}
+function sizeBook(){
+ const portrait=innerHeight>innerWidth;
+ const previous=singlePage;
+ compactBook=Math.min(innerWidth,innerHeight)<=600 || (portrait && innerWidth<=920);
+ singlePage=compactBook && portrait;
+ if(bookLeaves.length && previous!==singlePage){
+  // A different page layout is not a request to animate every old leaf.
+  reader.classList.add('reader-reflow');
+  cancelAnimationFrame(reflowFrame);
+  reflowFrame=requestAnimationFrame(()=>{
+   reflowFrame=requestAnimationFrame(()=>reader.classList.remove('reader-reflow'));
+  });
+ }
+ reader.classList.toggle('reader-small',compactBook);
+ reader.classList.toggle('reader-single',singlePage);
+ let usable=innerWidth*.94, H=Math.min(innerHeight*.74,640), W;
+ if (compactBook) {
+  const safe=typeof getComputedStyle==='function' ? getComputedStyle(reader) : {};
+  const top=parseFloat(safe.paddingTop)||12, bottom=parseFloat(safe.paddingBottom)||80;
+  usable=Math.min(usable,innerWidth-(parseFloat(safe.paddingLeft)||9)-(parseFloat(safe.paddingRight)||9));
+  const space=Math.max(115,innerHeight-top-bottom);
+  H=Math.min(space,singlePage?Math.min(880,usable*1.67):630);
+  W=Math.min(usable/(singlePage?1:2),H*(singlePage ? .91 : 1.02));
+  if (!singlePage) H=Math.min(H,W*1.42);
+  reader.style.setProperty('--reading-offset',((top-bottom)/2)+'px');
+ } else {
+  W=Math.min(usable/2,H*.72);
+  H=W/.72;
+  reader.style.setProperty('--reading-offset','0px');
+ }
+ bookElement.style.setProperty('--pw',W+'px');
+ bookElement.style.setProperty('--ph',H+'px');
+ if (bookLeaves.length && previous!==singlePage) {
+  settlePaper();
+  positionLeaves();
+  updBook();
+ }
+ return [W,H];
+}
+function reflowBook(){
+ swipeStart=null;
+ stopPageMotion();
+ carryMotion?.finish?.();
+ sizeBook();
+}
+function faceLabel(i) {
+ if (i===0) return 'Kulit depan';
+ if (i===1) return 'Judul';
+ if (i===bookEnd()) return 'Kulit belakang';
+ if (i===bookEnd()-1) return 'Tamat';
+ return 'Halaman '+(i-1)+' / '+CB.pages.length;
+}
+function slideFace(index,quiet=false) {
+ if (index<0 || index>bookEnd() || index===currentFace) return;
+ stopPageMotion();
+ const previous=currentFace, forward=index>previous;
+ const sheet=bookImageAt(forward?previous:index);
+ const edge=previous===0 || previous===bookEnd();
+ const toCover=index===0 || index===bookEnd();
+ if (!quiet && !(bk_busy && motionReduced()))
+  globalThis.roomAudio?.effect(edge?'cover':toCover?'close':'page');
+ currentFace=index;
+ bk_k=Math.floor((index+1)/2);
+ updBook();
+ if (motionReduced() || !sheet?.animate || document.hidden) return;
+ // One real face pivots over the new page. No cloned text or interactive controls.
+ const frames=[
+  {transform:'translateX(0) rotateY(0deg)',opacity:1},
+  {transform:'translateX(-2%) rotateY(-28deg)',offset:.32,opacity:1},
+  {transform:'translateX(-7%) rotateY(-68deg)',offset:.78,opacity:.94},
+  {transform:'translateX(-11%) rotateY(-89deg)',opacity:0}
+ ];
+ sheet.classList.add('page-turning');
+ const animation=sheet.animate(frames,{duration:edge||toCover?390:325,
+  direction:forward?'normal':'reverse',easing:'cubic-bezier(.25,.54,.35,1)',fill:'both'});
+ pageMotion={animation,sheet};
+ animation.onfinish=()=>{if(pageMotion?.animation===animation)stopPageMotion();};
+ roomMotion.track('reading',400);
+}
+function stepFace(by){
+ let next=currentFace+by;
+ // Odd page counts use a blank recto to keep the final spread aligned.
+ if(CB.pages.length%2 && next===bookEnd()-2) next+=by;
+ slideFace(next);
+}
+function rememberFace(index){
+ if(index<0 || index>bookEnd())return;
+ if(CB.pages.length%2 && index===bookEnd()-2) index=bookEnd()-1;
+ currentFace=index;
+}
+function bookAction(target) {
+ return target?.closest?.('a,button,input,textarea,select,[contenteditable="true"]');
+}
+bookElement.addEventListener('pointerdown',event=>{
+ if(event.pointerType==='touch' && event.isPrimary===false){
+  swipeStart=null;swallowPageClick=true;return;
+ }
+ swallowPageClick=false;
+ if (event.pointerType!=='touch' || bk_busy || guestDialog.open || bookAction(event.target)) {
+  swipeStart=null;
+  return;
+ }
+ const f=event.target.closest?.('.face');
+ if (f && !singlePage) rememberFace(2*Number(f.parentNode.dataset.j)+(f.classList.contains('b')?1:0));
+ swipeStart={id:event.pointerId,x:event.clientX,y:event.clientY,t:event.timeStamp};
+});
+bookElement.addEventListener('pointermove',event=>{
+ if(!swipeStart || swipeStart.id!==event.pointerId)return;
+ const dx=Math.abs(event.clientX-swipeStart.x),dy=Math.abs(event.clientY-swipeStart.y);
+ if(Math.max(dx,dy)>9)swallowPageClick=true;
+ if(dy>13 && dy>dx)swipeStart=null;
+ else if(dx>9 && dx>dy && !bookElement.hasPointerCapture?.(event.pointerId))
+  bookElement.setPointerCapture?.(event.pointerId);
+},{passive:true});
+bookElement.addEventListener('pointercancel',()=>{
+ swipeStart=null;swallowPageClick=true;
+});
+bookElement.addEventListener('pointerup',event=>{
+ if (!swipeStart || swipeStart.id!==event.pointerId) return;
+ const {x,y,t}=swipeStart;
+ swipeStart=null;
+ const dx=event.clientX-x, dy=event.clientY-y;
+ if(Math.hypot(dx,dy)>9)swallowPageClick=true;
+ if (bk_busy || ov!=='book' || event.timeStamp-t>850 || Math.abs(dx)<Math.min(65,innerWidth*.116) ||
+     Math.abs(dx)<1.65*Math.abs(dy) || guestDialog.open) return;
+ if(dx<0)bNext();else bPrev();
+});
+bookElement.addEventListener('click',event=>{
+ if (event.detail && swallowPageClick && !bookAction(event.target)){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+ }
+ swallowPageClick=false;
+},true);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ stopPageMotion();
+ swipeStart=null;
+});
 let visibleFaces=[],bookLeaves=[];
 function buildBook(){const B=CB,faces=[];
  faces.push(`<div class="cov"><div><div class="t">${esc(B.title)}</div>${B.sub ? `<div class="s">${esc(B.sub)}</div>` : ''}</div><div class="e">T</div><div class="f">iTrugate</div></div>`);
@@ -990,12 +1218,16 @@ function buildBook(){const B=CB,faces=[];
  faces.push(`<div class="cov back"><div class="e">T</div></div>`);
  const N=faces.length/2;bk_N=N;let h='';
  for(let j=0;j<N;j++)h+=`<div class="leaf" data-j="${j}"><div class="face f" inert>${faces[2*j]}</div><div class="face b" inert>${faces[2*j+1]}</div></div>`;
- $('#bkin').innerHTML=h;const bkEl=$('#bk');bkEl.style.setProperty('--c1',B.c[0]);bkEl.style.setProperty('--c2',B.c[1]);bkEl.classList.remove('open','end');bk_k=0;
+ $('#bkin').innerHTML=h;const bkEl=$('#bk');bkEl.style.setProperty('--c1',B.c[0]);bkEl.style.setProperty('--c2',B.c[1]);bkEl.classList.remove('open','end');bk_k=0;currentFace=0;swallowPageClick=false;
  visibleFaces=[];
  bookLeaves=Array.from($('#bkin').children);
  bookLeaves.forEach(l=>{const j=+l.dataset.j;l.style.zIndex=N-j;l.addEventListener('click',event=>{
   if(bk_busy||event.target.closest('a,button,input,textarea,select'))return;
-  if(j===bk_k)bNext();else if(j===bk_k-1)bPrev();
+  if (singlePage) {
+   if(window.getSelection?.()?.toString())return;
+   const rect=bookElement.getBoundingClientRect();
+   if(event.clientX<rect.left+rect.width*.35)bPrev();else bNext();
+  } else if(j===bk_k)bNext();else if(j===bk_k-1)bPrev();
  })});
  if(B.guest){
   renderGuestEntries();
@@ -1006,15 +1238,25 @@ function buildBook(){const B=CB,faces=[];
  }
  updBook()
 }
-function updBook(){const b=$('#bk');b.classList.toggle('open',bk_k>0&&bk_k<bk_N);b.classList.toggle('end',bk_k===bk_N);
- const n=CB.pages.length;let t;if(bk_k===0)t='Kulit depan';else if(bk_k===bk_N)t='Kulit belakang';else{const a=2*bk_k-2,c=2*bk_k-1;t=(a>=1&&a<=n&&c<=n)?`Halaman ${a}–${c} / ${n}`:(c>=1&&c<=n?`Halaman ${c} / ${n}`:(a>=1&&a<=n?`Halaman ${a} / ${n}`:'Muka depan'))}
- $('#bpos').textContent=t;$('#bprev').disabled=bk_k===0;$('#bnext').disabled=bk_k===bk_N;
- // Only the previous and current spread can change accessibility on a turn.
- for (const face of visibleFaces) face.inert=true;
- visibleFaces=[];
- for(const face of [bookLeaves[bk_k]?.firstElementChild,bookLeaves[bk_k-1]?.children[1]]) {
-  if(face){face.inert=false;visibleFaces.push(face);}
+function updBook(){
+ const b=bookElement;
+ b.classList.toggle('open',bk_k>0&&bk_k<bk_N);
+ b.classList.toggle('end',bk_k===bk_N);
+ const n=CB.pages.length;
+ let t=faceLabel(currentFace);
+ if(!singlePage && bk_k>0 && bk_k<bk_N){
+  const a=2*bk_k-2,c=2*bk_k-1;
+  t=a>=1&&c<=n ? 'Halaman '+a+'–'+c+' / '+n : c<=n ? 'Halaman '+c+' / '+n :
+   a>=1&&a<=n ? 'Halaman '+a+' / '+n : 'Tamat';
  }
+ $('#bpos').textContent=t;
+ $('#bprev').disabled=singlePage ? currentFace===0 : bk_k===0;
+ $('#bnext').disabled=singlePage ? currentFace===bookEnd() : bk_k===bk_N;
+ const next=singlePage ? [bookImageAt(currentFace)] :
+  [bookLeaves[bk_k]?.firstElementChild,bookLeaves[bk_k-1]?.children[1]].filter(Boolean);
+ for(const face of visibleFaces)if(!next.includes(face))face.inert=true;
+ for(const face of next)if(face)face.inert=false;
+ visibleFaces=next;
 }
 function flip(j, to, closing = false) {
  const leaf = bookLeaves[j];
@@ -1033,8 +1275,22 @@ function flip(j, to, closing = false) {
   leaf.style.zIndex = to ? j+1 : bk_N-j;
  }, 680);
 }
-function bNext(){if(!bookLeaves.length||bk_k>=bk_N)return;flip(bk_k,true);bk_k++;updBook()}
-function bPrev(){if(!bookLeaves.length||bk_k<=0)return;bk_k--;flip(bk_k,false);updBook()}
+function bNext(){
+ if (!bookLeaves.length) return;
+ if (singlePage) {stepFace(1);return;}
+ if (bk_k>=bk_N) return;
+ flip(bk_k++,true);
+ rememberFace(bk_k===bk_N?bookEnd():Math.max(2,2*bk_k-1));
+ updBook();
+}
+function bPrev(){
+ if (!bookLeaves.length) return;
+ if (singlePage) {stepFace(-1);return;}
+ if (!bk_k) return;
+ flip(--bk_k,false);
+ rememberFace(2*bk_k);
+ updBook();
+}
 // Project the same closed cover from its shelf spine or tabletop pose.
 async function carryBook(anchor, book, returning = false) {
  const flyer = $('#flyer');
@@ -1045,12 +1301,14 @@ async function carryBook(anchor, book, returning = false) {
   globalThis.roomAudio?.effect(returning ? 'return' : 'shelf', returning && !instant ? .64 : 0);
  }
  if (instant) return;
- const rect = anchor.getBoundingClientRect();
+ const visibleAnchor=anchor.querySelector?.('.book-spine')||anchor;
+ const rect=visibleAnchor.getBoundingClientRect();
  const [width,height] = sizeBook();
  const scale = book.guest ? rect.width / width : rect.height / height;
  const depth = book.guest ? width * .05 : rect.width / Math.max(.01,scale);
  const dx = rect.left + rect.width/2 - innerWidth/2;
- const dy = rect.top + rect.height/2 - innerHeight/2;
+ const offsetY=parseFloat(reader.style.getPropertyValue('--reading-offset'))||0;
+ const dy = rect.top + rect.height/2 - innerHeight/2-offsetY;
  const tilt = book.guest ? Math.acos(Math.min(1, rect.height / (height*scale))) * 180/Math.PI : 0;
  const pose = (x,y,size,pitch,yaw,roll) =>
   `translate(${x}px,${y}px) scale(${size}) perspective(1600px) rotateZ(${roll}deg) rotateX(${pitch}deg) rotateY(${yaw}deg)`;
@@ -1063,7 +1321,7 @@ async function carryBook(anchor, book, returning = false) {
  pages.className = 'carry-pages';
  flyer.replaceChildren(cover,spine,pages);
  Object.assign(flyer.style,{display:'block',width:width+'px',height:height+'px',
-  left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',fontSize:width/22+'px'});
+  left:(innerWidth-width)/2+'px',top:((innerHeight-height)/2+offsetY)+'px',fontSize:width/22+'px'});
  flyer.style.setProperty('--depth',depth+'px');
  flyer.style.setProperty('--c1',book.c[0]);
  flyer.style.setProperty('--c2',book.c[1]);
@@ -1073,10 +1331,10 @@ async function carryBook(anchor, book, returning = false) {
   {offset:.68,transform:pose(dx*.42,dy*.45-22,scale+(1-scale)*.52,tilt*.30,book.guest?-9:37,-4)},
   {offset:1,transform:pose(0,0,1,0,0,0)}
  ];
- const animation = flyer.animate(frames,{duration:book.guest?930:1050,
+ const animation = carryMotion=flyer.animate(frames,{duration:book.guest?930:1050,
   easing:'cubic-bezier(.38,.06,.21,1)',direction:returning?'reverse':'normal',fill:'both'});
  try { await animation.finished; } finally {
-  flyer.style.display='none'; animation.cancel(); flyer.replaceChildren();
+  carryMotion=null; flyer.style.display='none'; animation.cancel(); flyer.replaceChildren();
  }
 }
 const roomMotionPreference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1228,10 +1486,19 @@ async function showBook(content, anchor, restoreTarget = anchor, initialSpread =
  await carryBook(anchor,content);
  $('#bk').classList.add('vis');
  await waitBook(70);
- for (let n=0; n<initialSpread; n++) {
-  bNext();
-  await waitBook(710);
+ const startFace=initialSpread===2 && content.guest ? 3 : 2;
+ if(singlePage){
+  slideFace(startFace);
+  await waitBook(410);
+ }else{
+  for (let n=0; n<initialSpread; n++) {
+   if(singlePage){slideFace(startFace,true);break;}
+   bNext();
+   await waitBook(710);
+  }
  }
+ if(singlePage && currentFace!==startFace)slideFace(startFace,true);
+ else if(!singlePage)rememberFace(startFace);
  $('#bctl').classList.add('show');
  $('#bctl').inert=false;
  $('#bnext').focus({preventScroll:true});
@@ -1290,11 +1557,19 @@ async function closeBook() {
  controls.classList.remove('show');
  controls.inert=true;
  $('#bv').focus({preventScroll:true});
+ swipeStart=null;
+ stopPageMotion();
  if (bk_k && bk_k<bk_N) globalThis.roomAudio?.effect('close');
- for (let j=bk_k-1;j>=0;j--) flip(j,false,true);
- bk_k=0;
- updBook();
- await waitBook(1000);
+ if(singlePage){
+  slideFace(0,true);
+  await waitBook(410);
+ }else{
+  for (let j=bk_k-1;j>=0;j--) flip(j,false,true);
+  bk_k=currentFace=0;
+  updBook();
+  await waitBook(1000);
+ }
+ stopPageMotion();
  $('#bk').classList.remove('vis');
  $('#bv').classList.remove('dim');
  await carryBook(bk_g,CB,true);
@@ -1302,11 +1577,14 @@ async function closeBook() {
  $('#bv').classList.remove('show');
  settlePaper();
  $('#bkin').replaceChildren();
+ for(const leaf of bookLeaves)clearTimeout(leaf.stackTimer);
  bookLeaves=[];visibleFaces=[];CB=null;
+ bk_g=null;
  roomBackground(false);
  ov=null; bk_busy=false;
  if (mode==='guestbook') closeGuestCamera();
  bk_trigger?.focus({preventScroll:true});
+ bk_trigger=null;
  setHint();
 }
 $('#guestbookhit').addEventListener('click', event => guestBook(event.currentTarget));
@@ -1517,7 +1795,7 @@ function minimize(k){const s=W_[k];s.min=true;s.w.classList.add('minz');refresh(
 function restore(k){const s=W_[k];s.min=false;s.w.classList.remove('minz');focus(k)}
 function openApp(k){hidePops();const s=W_[k] || createDesktopApp(k);s.w.classList.add('open');s.b.style.display='grid';
  const maxLeft=Math.max(8,desktopWidth-s.w.offsetWidth-8);
- if(parseFloat(s.w.style.left)>maxLeft)s.w.style.left=`${maxLeft}px`;if(s.min)restore(k);else focus(k);activity=.9;setTimeout(()=>activity=.05,900)}
+ if(parseFloat(s.w.style.left)>maxLeft)s.w.style.left=`${maxLeft}px`;if(s.min)restore(k);else focus(k)}
 function refresh(){updatePanelLight();Object.values(W_).forEach(s=>{s.b.classList.toggle('act',s.w.classList.contains('open')&&!s.min);s.b.classList.toggle('min',s.min)})}
 document.querySelectorAll('.icon').forEach(icon=>icon.addEventListener('click',event=>{
  if(!zoomed)return;

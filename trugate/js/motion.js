@@ -2,6 +2,10 @@
 // Frame intervals reflect rAF callback timing, not GPU presentation timestamps.
 const roomMotion = (() => {
  const root = document.body;
+ const {deviceMemory,hardwareConcurrency,connection}=globalThis.navigator||{};
+ const limited=!!connection?.saveData || (deviceMemory>0 && deviceMemory<=4) ||
+               (hardwareConcurrency>0 && hardwareConcurrency<=4);
+ root.dataset.motionTier=limited?'light':'full';
  const stage = document.getElementById('stage');
  let activeUntil = 0, cameraUntil = 0, previous = null, frame = 0;
  let busy = false, promoted = false, strain = 0, baseline = 1000/60;
@@ -60,6 +64,7 @@ const roomMotion = (() => {
   if (kind==='camera') {
    cameraUntil = Math.max(cameraUntil,until);
    camera(true);
+   if (limited) easeBackground(true);
   }
   request();
  }
@@ -107,5 +112,5 @@ const roomMotion = (() => {
   toggleMeter();
  });
  if (/(?:^|[?&])fps=1(?:&|$)/.test(location.search)) toggleMeter();
- return {track};
+ return {track,limited};
 })();

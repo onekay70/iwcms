@@ -61,13 +61,13 @@ function paperBands(leaf,width,count) {
 function turnPaper(leaf, forward, skip) {
  const interrupted = !!leaf.stopBend;
  leaf.stopBend?.();
- if (skip || interrupted || !leaf.animate) return;
+ if (skip || interrupted || !leaf.animate || document.body?.dataset?.motionLoad==='high') return;
  const width = parseFloat(document.querySelector('#bk').style.getPropertyValue('--pw'));
  if (!width) return;
  // Keep the bend on a single accelerated hinge for complex guest lists
  // or when several pages turn in quick succession.
  if (leaf.querySelectorAll('*').length>54 || document.querySelector('.leaf.bending')) return;
- const count = width < 260 ? 6 : 9;
+ const count = width < 260 || document.body?.dataset?.motionTier==='light' ? 6 : 9;
  const sections=paperKeys(width,count,forward);
  const bands=paperBands(leaf,width,count);
  leaf.append(...bands);
