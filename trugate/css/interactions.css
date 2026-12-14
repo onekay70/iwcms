@@ -139,3 +139,25 @@
   translate:0 4.1px; transition-duration:.048s; transition-timing-function:ease-out;
  }
 }
+
+
+#valley-mixer {
+ display:grid; gap:7px; min-width:0; padding:13px 14px 12px;
+ background:linear-gradient(125deg,#71d9c81c,#89b5ef0a);
+ border:1px solid #b5eede30; border-radius:14px;
+}
+#valley-mixer .nature-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#nature-scene { font-size:.97rem; font-weight:650; color:#e6fff9; }
+#nature-weather {
+ background:#0d242d73; color:#bcf0e3; padding:3px 9px;
+ border-radius:12px; font-size:.74rem; font-weight:550;
+}
+#nature-detail { font-size:.8rem; line-height:1.45; color:#c6d9e4; margin:0 0 4px; }
+#valley-mixer input { width:100%; min-width:0; accent-color:#9ce6d8; }
+#valley-mixer .pc-field { font-size:.86rem; }
+#audio-room { overflow:auto; overscroll-behavior:contain; }
+#audio-room input:focus-visible { outline:2px solid #b9f5ec; outline-offset:2px; }
+@media(max-height:640px){
+ #audio-room .pc-settings-body { gap:10px; padding:12px 15px; }
+ #audio-room .pc-settings-header { position:sticky; top:0; background:#1a3242; z-index:1; }
+}

@@ -48,7 +48,7 @@ body[data-valley-weather="storm"] { --rain-duration: .36s; --rain-angle: -17deg;
 .vista-sash::before { position: relative; z-index: 1; }
 body[data-valley-weather="rain"] .wet-pane { opacity: .85; }
 body[data-valley-weather="storm"] .wet-pane { opacity: 1; }
-body:not([data-valley-weather="storm"]) .storm-bead { display: none; }
+body:not([data-valley-weather="storm"]):not([data-after-rain="storm"]) .storm-bead { display: none; }
 .running-drop { animation: slide-water 9s linear infinite; }
 @keyframes slide-water {
  0% { opacity: 0; transform: translate(0,0) scale(.6); }
@@ -123,4 +123,28 @@ body:is(.monitor-settled,:has(#bv.show, #gal.show, #arch.show, #cc.show, #vista.
  .window-curtain,#floor-plant-foliage) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
  #vista { transition: none; }
+}
+
+/* A clearing sky stops new drops. Smaller beads evaporate before large trails.
+   A new or resized pane joins at the elapsed time for this shower. */
+body[data-valley-weather="clear"] .wet-pane { transition:none; }
+body[data-after-rain="rain"] .wet-pane { opacity:.85; }
+body[data-after-rain="storm"] .wet-pane { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+ body[data-after-rain] .water-layer {
+  animation:glass-dry var(--lifetime,18s) ease-in-out var(--dry-offset,0ms) both;
+ }
+ body[data-after-rain] .water-layer.mist { --lifetime:6s; }
+ body[data-after-rain] .water-layer.beads { --lifetime:12s; }
+ body[data-valley-motion="paused"] .water-layer { animation-play-state:paused; }
+ @keyframes glass-dry {
+  0% { opacity:1; }
+  27% { opacity:.76; }
+  68% { opacity:.23; }
+  100% { opacity:0; }
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .wet-pane,.fine-shower { transition:none; }
+ .running-drop,.fine-fall,.rain-current { animation:none; }
 }

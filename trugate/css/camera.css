@@ -18,7 +18,7 @@ body[data-lens="shelf"] :is(.depth-window,.depth-chair,.depth-plant) { filter: b
  padding-top: 16px;
 }
 #camera-travel { width: 100%; }
-#camera-focus { width: 19px; height: 19px; cursor: pointer; }
+#camera-focus, #camera-glide, #room-spatial { width: 19px; height: 19px; cursor: pointer; }
 #camera-note { margin: 0; font-size: .8rem; line-height: 1.5; color: #c6d7dc; }
 @media (prefers-reduced-motion: reduce) {
  #stage :is(g[class^="depth-"],#screen) { transition: none; }
@@ -26,7 +26,18 @@ body[data-lens="shelf"] :is(.depth-window,.depth-chair,.depth-plant) { filter: b
 
 /* Promote just the camera surface, and release it after the gesture. */
 #stage.moving-camera { will-change: transform; }
-#stage.camera-flight :is(g[class^="depth-"],#screen) { transition: none; }
+/* Let focus settle during the last part of the flight. */
+body[data-lens="box"] :is(.depth-window,.depth-lamp,.depth-equipment,#screen) { filter: blur(1.4px); }
+@media (prefers-reduced-motion: no-preference) {
+ #stage.camera-flight :is(g[class^="depth-"],#screen) { transition: filter .24s ease-out; }
+ #vista { transition: opacity .42s ease, visibility 0s .42s; }
+ #vista.show { transition-delay: 0s; }
+ #arch { transition: opacity .32s ease; }
+}
+#arch.show:not(.in) { pointer-events:none; }
+@media (prefers-reduced-motion: reduce) {
+ #arch { transition:none; }
+}
 body[data-motion-load="high"] {
  --valley-play: paused;
  --wing-play: paused;

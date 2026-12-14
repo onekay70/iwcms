@@ -153,6 +153,11 @@
    svg(folds,'rect',{x:x+6,y:36,width:8,height:7,rx:1,fill:'#403c56'});
   }
   svg(folds,'rect',{width:100,y:36,height:364,fill:'url(#silk-sheen)'});
+  // Warp threads, a translucent leading edge and two rows of hem stitches.
+  svg(folds,'rect',{width:100,y:43,height:356,fill:'url(#linen-fleck)',opacity:.54,class:'finish'});
+  svg(folds,'path',{d:'M68 45Q72 126 67 224T68 394H99V45Z',fill:'url(#sun-satin)',class:'finish silk-light'});
+  svg(folds,'path',{d:'M1 51H98M1 391H98M96 52V391',stroke:'#f6dab3','stroke-width':.65,'stroke-dasharray':'2 2.6',opacity:.66,fill:'none',class:'finish'});
+  svg(folds,'path',{d:'M1 49H99M1 396H99M99 42V399',stroke:'#1b1627','stroke-width':1.3,opacity:.66,fill:'none',class:'finish'});
   svg(folds,'path',{d:'M0 48H100 M0 394H100 M98 37V399',stroke:'#ead3ab',opacity:.42,fill:'none','stroke-width':.9});
   svg(folds,'path',{d:'M95 40Q88 99 94 192v41',stroke:'#bca074',fill:'none','stroke-width':1.5});
   svg(folds,'path',{d:'M94 226l-4 18q4 3 8 0Z',fill:'#e4bb7d'});
@@ -162,7 +167,7 @@
  const stored=read(curtainKey,1);
  let goal=Number.isFinite(stored)?clamp(stored,0,1):1;
  const folds=panels.map(panel=>panel.querySelector('.folds'));
- const lit=document.querySelectorAll('#shade-room,#room-art .direct-light,#room-art .light-shaft,#sun-dust,#room-art .window-curtain');
+ const lit=document.querySelectorAll('#shade-room,#room-art .direct-light,#room-art .light-shaft,#sun-dust,#room-art .window-curtain,#room-art .sky-light,#room-art .period-wash,#room-art .glass-light,#room-art .cloud-veil,#room-art .strike-reflex');
  const edges=document.querySelectorAll('#vista .cur');
  let curtainPercent;
  const curtains=travel(goal,p=>{

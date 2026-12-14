@@ -2,13 +2,77 @@
 
 iTrugate ialah bilik kerja maya yang boleh diteroka melalui pelayar. Klik monitor untuk masuk ke desktop, tarik buku dari rak untuk membaca post, atau buka buku nota untuk meninggalkan catatan. Pemilik mengurus kandungan melalui Command Center. Laman awam berada di [i.trugate.net](https://i.trugate.net).
 
-Panduan ini menerangkan **v61**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
+Panduan ini menerangkan **v66**. Untuk menjejak perubahan antara keluaran, buka [sejarah versi](#sejarah-versi). Panduan Worker, MFA, migrasi SQL lama dan carian setempat ada dalam [arkib portal Trugate](#arkib-portal-trugate).
 
 [Teroka bilik](#teroka-bilik) · [Pratonton setempat](#pratonton-setempat) · [Persediaan Cloudflare Pages](#persediaan-cloudflare-pages) · [Command Center](#command-center) · [Semakan produksi](#semakan-produksi)
 
-## Kemas kini v61
+## Kemas kini v66
 
-Jika menaik taraf daripada v60, salin keseluruhan folder `trugate/` ke akar projek sedia ada, termasuk `js/motion.js`. Untuk pemasangan penuh, gunakan kandungan folder `iwcms/`. Tetapan Cloudflare Pages, binding, API, fail audio dan empat migrasi D1 kekal sama. Untuk kembali ke v60, gunakan deployment sebelumnya.
+Untuk menaik taraf daripada v65, salin keseluruhan folder `trugate/` ke akar projek. Untuk kemas kini minimum, ganti tujuh fail bersama-sama. Fail tersebut ialah `index.html`, `css/valley.css`, `css/interactive.css`, `js/breeze.js`, `js/interactive.js`, `js/living.js` dan `js/weather-glass.js`. Tiada perubahan pada API, aset audio atau migrasi D1.
+
+### Suasana bilik dan cuaca
+
+1. Pilih **Kaca → Pratonton cahaya → Petang keemasan**. Di tingkap, pilih **Cerah**, naikkan **Bukaan tingkap** kepada 80% dan tekan `Esc`. Jika pemandangan dijeda, pilih **Mainkan pemandangan**. Biarkan langsir terbuka.
+2. Perhatikan langsir, daun, debu dalam cahaya dan wap kopi. Satu tiupan sampai ke setiap objek pada masa berbeza. Hujung kain terus berayun seketika. Pergerakan semasa melepaskan langsir atau mengangkat cawan masih berfungsi. Tutup langsir untuk melemahkan tiupan ke meja atau tutup tingkap untuk menyekat angin masuk. Bunyi luar masih boleh kedengaran melalui kaca.
+3. Dalam cuaca cerah pada waktu siang, awan sesekali meredupkan cahaya dari tingkap. Cahaya lampu dan monitor kekal mengikut kawalan masing-masing. Tempoh dan jarak masa antara lintasan berubah. Kesan bayang ini disimulasikan.
+4. Pilih **Ribut** dan kembali ke bilik. Kilat yang sama memantul pada kaca, meja, cawan dan logam. Untuk mendengar guruh selepas kilat, aktifkan audio bilik dan naikkan **Bunyi alam**. Pilih **Cerah** selepas hujan untuk melihat titisan pada kaca hilang dalam tiga peringkat, sehingga 18 saat. Kiraan berhenti apabila pemandangan dijeda atau tab disembunyikan.
+5. **Reduce Motion** mematikan tiupan tambahan, bayang awan bergerak, kilat dan peralihan pengeringan titisan. Kesan hiasan tertentu dijeda atau dilangkau jika beban pergerakan tinggi. Meter `Alt + Shift + F` menunjukkan sela bingkai pada pelayar.
+
+Fail pratonton berasingan mempunyai pintasan **Cuaca** berhampiran butang zum. Pakej penuh mengekalkan kawalan cuaca di tingkap.
+
+### Kemasan bahan
+
+Pilih **Kaca → Pratonton cahaya → Petang keemasan**. Zum dekat meja, tutup langsir separuh dan bandingkan dengan mod malam. Gerakkan suis lampu atau klik tudung lampu untuk melaras kecerahan. Untuk kembali, pilih **Guna mod semasa**.
+
+- **Meja dan buku tetamu** — Perhatikan ira di sekitar mata kayu, jalur loyang di hadapan laci, pemegang dan jahitan kulit buku. Pantulan hangat pada meja mengikut cahaya luar.
+- **Kopi** — Tingkap terpantul pada seramik dan permukaan kopi. Tepi cawan ada lapisan kemasan keemasan. Halakan tetikus pada cawan untuk melihat pantulan ikut bergerak.
+- **Tingkap dan langsir** — Angkat kaca untuk memeriksa pantulan pada bingkai bawah. Tarik langsir untuk melihat cahaya di sepanjang tepi kain, serat dan dua baris jahitan.
+- **Lampu dan headphone** — Bandingkan kilauan logam pada batang, tapak lampu, cekak dan gelang headphone dengan lampu terpasang dan terpadam.
+- **Kerusi** — Perhatikan lipatan kulit di sekitar butang, permukaan tempat duduk dan jahitan pemegang tangan ketika kerusi ditarik.
+- **Rak dan bacaan** — Zum pada buku yang boleh dibuka untuk melihat serat, jahitan dan kesan haus pada tulang buku. Helaian mempunyai tekstur halus di pinggir luar.
+- **Papan kekunci** — Kekunci F dan J mempunyai tanda timbul. Gelap terang muka kekunci dibentuk oleh gradien. Tekan kekunci untuk melihat bahagian atasnya bergerak bersama huruf.
+
+Perincian ini menggunakan bentuk dan corak SVG bersama pemboleh ubah cahaya sedia ada. Tiada permintaan aset tambahan atau gelung animasi baharu. Kesan sebenar bergantung pada saiz paparan dan pelayar.
+
+### Kamera, kedalaman dan audio
+
+1. Zum ke 200% atau lebih. Seret ruang kosong dan lepaskan ketika masih bergerak. Kamera meluncur seketika dan berhenti lebih awal jika sampai ke tepi. Sentuh semula untuk menghentikannya. Untuk berhenti tepat, tahan seketika sebelum melepaskan. Tiada luncuran selepas cubitan dua jari.
+2. Dekati tingkap dari pandangan penuh, tekan `Esc`, kemudian zum dekat tingkap dan buka semula. Tempoh perjalanan berubah mengikut jarak dan pembesaran. Perhatikan gerakan kerusi dan pokok berbanding meja. Latar mula kabur apabila kamera menghampiri objek terpilih. Ketika beban tinggi, fokus akhir digunakan apabila kamera sampai.
+3. Buka rak, monitor atau buku tetamu. Tekan `Esc` untuk keluar daripada paparan aktif. Jika buku sedang dibuka, tutup buku dahulu. Kamera kembali ke kedudukan dan zum sebelum perjalanan. Seret atau gunakan roda tetikus semasa perjalanan balik untuk mengambil alih kawalan.
+4. Klik **headphone → Hidupkan bunyi**. Buka tingkap dan pilih **Hujan**. Bandingkan dengan zum manual dekat kipas PC semasa PC hidup. **Audio ikut kamera** mengubah arah stereo dan kekuatan bunyi luar serta kipas. Matikan pilihan itu untuk mendengar campuran tetap. Bunyi interaksi, termasuk selakan buku, kekal berasingan.
+5. Buka **Kaca dan kamera** untuk mengubah **Kedalaman gerakan**, **Kaburkan latar semasa zum** dan **Momentum selepas seret**. Tetapan asal menghidupkan momentum dan audio ikut kamera. Tetapan sistem **Reduce Motion** mematikan luncuran, paralaks dan peralihan kamera. Pilihan disimpan dalam pelayar jika storan tersedia.
+
+Tempoh gerakan kamera antara 280 hingga 1,090 milisaat. Paparan tingkap, arkib, monitor dan buku tetamu menunggu kamera sampai. Kipas dan bunyi luar menggunakan kedudukan maya pada lukisan bilik. Jika pelayar tidak menyediakan kawalan stereo, perubahan kelantangan masih berfungsi.
+
+### Suasana lembah
+
+1. Klik **headphone → Hidupkan bunyi**. Cuba **Bukaan tingkap** pada 80%, kemudian tutup perlahan-lahan. Kaca yang tertutup meredam bunyi luar, terutama nada tinggi. Pelaras di tingkap dan di panel audio bergerak serentak.
+2. Di tingkap, pilih **Cerah**. Jika tertera **Dijeda**, tekan **Mainkan pemandangan**. Dalam **Kaca → Pratonton cahaya**, cuba **Fajar**, **Tengah hari** dan **Malam**. Beri beberapa saat untuk kicauan, cengkerik atau katak berbunyi. Buka semula panel audio untuk melihat waktu dan cuaca semasa.
+3. Pilih **Hujan** atau **Ribut** di tingkap. Bunyi haiwan reda dan rintik hujan kedengaran. Guruh menyusul selepas kilat. Pilih **Auto** dan **Guna mod semasa** untuk kembali ke tetapan biasa.
+4. Laraskan **Bunyi alam** mengikut keselesaan. Cuba 0% dan selak buku. Bunyi **Old Book Page Turning 66** masih mengikut pelaras interaksi dan kelantangan utama.
+
+Enam campuran menggunakan 11 klip stereo yang dijana secara sintesis. Desiran daun, aliran air, serangga dan hujan mempunyai gelung berasingan. Jarak masa, arah dan nada kicauan berubah sedikit setiap kali. Peralihan bunyi latar mengambil masa kira-kira 1.2 saat.
+
+Laman memuatkan pakej audio tempatan sekali apabila bunyi alam aktif dan menyahkod klip apabila diperlukan. Jika pakej gagal dimuatkan, bunyi asas angin dan hujan masih tersedia. Semak laluan pakej dan matikan kemudian hidupkan semula bunyi untuk mencuba lagi. **Jeda pemandangan** turut menjeda bunyi alam. Menukar tab meredakan audio bilik dan menggantung pemprosesan audio sehingga tab aktif semula.
+
+### Cahaya dan suasana
+
+Buka **Kaca → Pratonton cahaya** dan pilih **Petang keemasan**. Tutup panel untuk melihat bilik dan seret langsir. Cuba **Senja** atau **Malam**, kemudian laraskan kecerahan lampu. Tekan butang waktu bertanda **×** di bahagian atas atau pilih **Guna mod semasa** untuk kembali. Pratonton hanya sepanjang sesi dan tidak mengubah jam meja, kalendar, pemasa atau mod tersimpan.
+
+Untuk lawatan baharu, **Ikut waktu** menggunakan jam Malaysia (UTC+8). Pilihan **Mod siang** dan **Mod malam** terdahulu dikekalkan. Tukar mod melalui butang di kanan atas. Pilihan **Mod siang** menggunakan jam semasa pada waktu siang dan suasana jam 1 petang pada waktu malam. **Mod malam** menggunakan suasana jam 10 malam.
+
+| Suasana | Waktu Malaysia | Contoh dalam pratonton |
+|---|---|---|
+| Fajar | 05.00 hingga 07.00 | 06.15 |
+| Pagi | 07.00 hingga 10.00 | 08.15 |
+| Tengah hari | 10.00 hingga 16.00 | 13.00 |
+| Petang keemasan | 16.00 hingga 19.00 | 17.45 |
+| Senja | 19.00 hingga 20.00 | 19.30 |
+| Malam | 20.00 hingga 05.00 | 22.00 |
+
+Warna, panjang bayang dan arah cahaya dianggarkan daripada palet mengikut waktu. Cuaca mengikut simulasi bilik. Pilih **Cerah** untuk melihat cahaya langsung yang lebih terang. Hujan melembutkan bayang dan ribut memadamkan sinaran langsung. Kesan teduh pada pertemuan dinding dan lantai, celah buku, tapak monitor, papan kekunci, tetikus dan cawan menggunakan gradien SVG.
+
+Klik monitor, buka Projects, kemudian kembali ke meja. Bandingkan cahaya meja dan papan kekunci dengan aplikasi lain, screensaver dan monitor yang dimatikan. Setiap aplikasi mempunyai warna cahaya tersendiri. Warna dikemas kini apabila aplikasi aktif berubah, tanpa membaca piksel skrin. Lampu menggunakan pelaras kecerahan yang sama untuk pantulan dan bayang pada permukaan berdekatan.
 
 ### Perincian visual dan gerakan
 
@@ -85,7 +149,7 @@ Klik jam meja dan pilih **Fokus** (25 minit), **Rehat** (5 minit) atau **Rehat l
 
 Pemasa menggunakan waktu tamat yang disimpan dalam pelayar. Jika halaman dimuat semula, baki masa dikira semula. Apabila sesi tamat, halaman memaparkan pemberitahuan. Nada tamat hanya dimainkan apabila halaman aktif dan audio bilik serta bunyi interaksi dihidupkan. Jika tab ditutup, semak status dengan membuka laman semula. Sesi berikutnya dimulakan secara manual.
 
-Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada migrasi pangkalan data baharu untuk v61.
+Kod kawalan bilik dan pemasa berada dalam `trugate/js/interactive.js` dan `trugate/css/interactive.css`. Kedudukan langsir, kecerahan dan pemasa disimpan pada pelayar yang sama. Tiada migrasi pangkalan data baharu untuk v66.
 
 ### Suasana bilik dan jam meja
 
@@ -104,6 +168,7 @@ Kod untuk perincian ini berada dalam `trugate/index.html`, `trugate/js/living.js
 Klik **headphone** untuk membuka **Audio bilik**. Pilih **Hidupkan bunyi** dan tekan mana-mana butang di bawah **Cuba bunyi** untuk mendengar contoh. Pelayar menyimpan pilihan bunyi pada peranti semasa. Selepas muat semula, sentuh laman atau tekan kekunci untuk mengaktifkan semula audio.
 
 - **Kelantangan utama** melaras semua bunyi, termasuk hujan, kipas dan boot PC.
+- **Bunyi alam** melaras bunyi luar termasuk guruh. Tetapan asal ialah 70%.
 - **Bunyi interaksi** melaras bunyi objek sahaja. Tetapan asal ialah 75%. Pilih 0% untuk mendengar bunyi latar sambil mematikan bunyi objek.
 - **Boot PC** menggunakan kelantangan utama. Butang contoh yang disenyapkan tidak boleh ditekan.
 
@@ -121,7 +186,7 @@ Klik **headphone** untuk membuka **Audio bilik**. Pilih **Hidupkan bunyi** dan t
 
 Gerakkan tetikus perlahan dari kiri ke kanan dalam pandangan bilik. Kerusi dan pokok beralih berbanding rak dan tingkap, manakala skrin kekal sejajar dengan bingkai monitor. Kesan paralaks ini menggunakan lapisan SVG. Buka rak, tingkap, monitor atau buku tetamu untuk melihat kamera mendekati objek. Tekan `Esc` untuk kembali.
 
-Buka **Kaca** untuk melaras **Gerakan ikut tetikus** (0% untuk mematikan) atau nyahpilih **Kaburkan latar semasa zum**. Pelayar menyimpan pilihan ini pada peranti semasa. Kesan gerakan tetikus berhenti ketika menyeret atau mengezum secara manual. Pada skrin sentuh, seret dan cubit seperti biasa. Tetapan **Reduce Motion** mematikan paralaks dan peralihan kamera.
+Buka **Kaca** untuk melaras **Kedalaman gerakan** (0% untuk mematikan) atau nyahpilih **Kaburkan latar semasa zum**. Pelayar menyimpan pilihan ini pada peranti semasa. Kesan gerakan tetikus berhenti ketika menyeret atau mengezum secara manual. Pada skrin sentuh, seret dan cubit seperti biasa. Tetapan **Reduce Motion** mematikan paralaks dan peralihan kamera.
 
 Kod kamera berada dalam `trugate/js/camera.js` dan `trugate/css/camera.css`. Pemantauan bingkai dan jeda adaptif berada dalam `trugate/js/motion.js`. Kemas kini daripada v52 hingga v56 tidak memerlukan migrasi baharu.
 
@@ -149,7 +214,7 @@ Klik tingkap dan pilih **Cuaca**. **Auto** mengikut kitaran simulasi. **Cerah**,
 
 Titisan air bergerak bersama panel kaca apabila tingkap diangkat. Buka tingkap untuk menguatkan bunyi luar dan meningkatkan gerakan langsir serta daun. Semasa ribut, cahaya kilat menerangi ruang dan guruh menyusul selepas sela yang berubah-ubah. Klik headphone dan pilih **Hidupkan bunyi** untuk mendengarnya.
 
-**Jeda pemandangan** menghentikan animasi cuaca dan meredakan audio hujan. Menukar tab turut menjeda cuaca. **Reduce Motion** menghalang kilat dan tiupan pada langsir serta daun walaupun panorama dimainkan semula.
+**Jeda pemandangan** menghentikan animasi cuaca dan meredakan bunyi alam. Menukar tab turut menjeda cuaca. **Reduce Motion** menghalang kilat dan tiupan pada langsir serta daun walaupun panorama dimainkan semula.
 
 ### Cahaya dan permukaan bilik
 
@@ -195,7 +260,7 @@ Pelayan statik sesuai untuk semak visual dan interaksi bilik. Ia hanya menyajika
 | Build output directory | `trugate` |
 | Custom domain | `i.trugate.net` |
 
-Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v61 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
+Untuk kemas kini daripada ZIP versi, salin fail mengikut laluan di akar repo, gabungkan suntingan setempat jika ada, kemudian commit dan push ke branch Production. Pakej penuh v66 menempatkan README, kod dan migrasi dalam folder `iwcms/`. Gunakan kandungan folder itu sebagai akar repo. Untuk ZIP tampalan lama, gabungkan fail yang disertakan mengikut laluan asal.
 
 Jika projek menggunakan **Direct Upload** dengan Wrangler, jalankan dari akar repo dan gantikan `NAMA_PROJEK_PAGES` dengan nama projek yang sebenar. Muat naik drag-and-drop pada dashboard menyajikan aset statik sahaja. Gunakan Git integration atau Wrangler untuk menyertakan Pages Functions.
 
@@ -279,7 +344,7 @@ Fail `trugate/content.json` hanya sesuai untuk kandungan yang memang hendak dija
 ## Semakan produksi
 
 1. Buka [iTrugate](https://i.trugate.net) dalam incognito. Semak boot, ikon pelayar dan pembukaan desktop. Ikon boot berpusing dan menyala–malap sehingga desktop muncul. Jika **Reduce Motion** aktif, ikon boot kekal statik.
-2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v61. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
+2. Buka **Command Center** melalui cawan kopi dan sahkan PIN. Dalam **Network**, dokumen GET `/command-center` menggunakan penanda binaan backend `X-Trugate-Build: v43`, termasuk dalam pakej antara muka v66. Klik **Log keluar** dan semak laluan admin memerlukan sesi pemilik apabila dibuka dalam sesi baharu.
 3. Simpan post dan projek ujian sebagai draf. Pastikan item belum kelihatan pada rak, arkib atau **Projects**. Terbitkan, muat semula laman awam dan semak paparan. Tarik balik ke draf dan muat semula untuk mengesahkan aliran songsang.
 4. Pilih **Jam digital** dengan masa tunggu 5 saat dan semak label MYT. Untuk melihatnya, matikan **Reduce Motion** pada pelayar atau peranti ujian, tunggu boot selesai dan biarkan monitor tanpa interaksi.
 5. Dalam incognito, klik buku nota. Semak bahawa **Catatan tetamu** terus dibuka dan **Hubungi** di footer membuka halaman alamat emel. Hantar catatan ujian. Dalam Command Center, buka **Buku Tetamu → Menunggu semakan** dan luluskan catatan. Buka semula buku awam untuk melihat catatan, kemudian semak tindakan **Sembunyikan**.
@@ -347,6 +412,11 @@ Keluaran yang berkongsi penerangan README dihimpunkan dalam satu baris.
 | v59 | Old Book Page Turning 66 menggantikan selakan sintetik dalam buku, buku tetamu dan panel Audio bilik. |
 | v60 | Seretan selaras bingkai, zum dan selakan lebih ringan, jeda latar adaptif, pemuatan aplikasi mengikut keperluan dan meter FPS pilihan. |
 | v61 | Momentum kerusi, ayunan kain, kemasan buku, bingkai dan pantulan, pergerakan kekunci, riak kopi dan wap. |
+| v62 | Enam suasana waktu Malaysia, pratonton di Kaca, bayang mengikut arah cahaya, tindak balas monitor dan lampu serta pantulan permukaan. |
+| v63 | Enam campuran bunyi lembah mengikut waktu, cuaca dan bukaan tingkap, dengan pelaras bunyi alam berasingan. |
+| v64 | Kamera mengikut jarak dan pembesaran, momentum seretan, paralaks ketika menghampiri objek, peralihan fokus dan audio mengikut kedudukan. |
+| v65 | Kemasan walnut, loyang, kaca, kulit, langsir, seramik, buku dan kekunci mengikut cahaya bilik. |
+| v66 | Angin dari tingkap ke meja, hujung langsir, daun, debu dan wap kopi, bayang awan, pantulan kilat dan titisan yang beransur kering. |
 
 ## Kredit media
 
@@ -381,7 +451,7 @@ Foto tertakluk kepada [lesen Pexels](https://www.pexels.com/license/).
 
 ## Arkib portal Trugate
 
-**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v61, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v61.
+**Untuk menyelenggara portal Worker lama.** Pakej ini menggunakan `src/index.js`, aset `public/` dan binding pangkalan data `trugate_db`. Bagi pemasangan bilik iTrugate v66, gunakan [panduan Cloudflare Pages](#persediaan-cloudflare-pages), binding `TRUGATE_DB` dan empat migrasi dalam pakej v66.
 
 [Seni bina](#gambaran-keseluruhan--seni-bina) · [Tetapan portal](#ciri-dan-tetapan-portal-lama) · [Pemasangan patch asal](#pemasangan-patch-portal-lama) · [Carian setempat](#trugate-local-search) · [Kronologi patch](#kronologi-patch-portal)
 

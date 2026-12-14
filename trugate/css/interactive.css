@@ -30,11 +30,8 @@ body { --bulb:1; --transmission:1; --curtain-span:9%; }
 .night.lampon #room-art #desk-grain .room-lamp-glow { opacity:calc(.46 * var(--bulb)); }
 body:has(#dimmer[open]) #room-art :is(.local-light,.room-lamp-glow,.lamp-on) { transition-duration:.09s; }
 @media(prefers-reduced-motion:no-preference) {
- body[data-valley-motion="moving"] .plant-blade {
+ body[data-valley-motion="moving"] .window-ajar .plant-blade {
   animation: wind-leaf var(--wind-speed) ease-in-out var(--lag) infinite;
- }
- body[data-valley-motion="moving"] .room-breeze .plant-blade {
-  animation: wind-leaf var(--wind-speed) ease-in-out var(--lag) infinite, leaf-flex 3.75s ease-in-out var(--lag) both;
  }
  @keyframes wind-leaf {
   0%,100% { rotate:0deg; }
@@ -44,8 +41,7 @@ body:has(#dimmer[open]) #room-art :is(.local-light,.room-lamp-glow,.lamp-on) { t
  }
  #screen #ss { transition:opacity .53s ease-out,filter .53s;filter:blur(6px); }
  #screen #ss.show { filter:none;transition-duration:1.1s; }
- #stage:has(.resting) #mglow { box-shadow:0 0 48px 18px #6694d434; }
- #stage:has(.resting) .screen-light { opacity:.12; }
+
  #screen.waking #ui { animation: wake-panel .81s ease-out; }
  #screen.waking::after { content:"";pointer-events:none;position:absolute;inset:0;z-index:51;
   background:radial-gradient(ellipse at 52% 43%,#c3e9ff4f,transparent 72%);animation:wake-glass .88s both; }
@@ -103,4 +99,141 @@ body:not(.zm):has(#focus-badge:not([hidden])) #hint {visibility:hidden;}
 @media(prefers-reduced-motion:no-preference) {
  .room-panel[open] {animation:reveal-room .22s ease-out;}
  @keyframes reveal-room {from{opacity:0;transform:translateY(6px) scale(.98);}}
+}
+
+/* v65. Existing light sources drive these static surfaces. */
+#room-art .finish { pointer-events:none; }
+#sun-satin stop { stop-color:var(--sun-color); }
+#room-art .silk-light { opacity:calc(.11 + .48 * var(--exposure)); }
+#room-art .finish[fill="var(--sun-color)"], #room-art .finish [fill="var(--sun-color)"] {
+ fill:var(--sun-color);
+}
+#keyboard-model .kc:is([data-code="KeyF"],[data-code="KeyJ"],[data-code="Space"]) rect:nth-of-type(2) {
+ fill:url(#worn-key);
+}
+#bk .pg::after {
+ content:""; position:absolute; top:0; bottom:0; right:0; width:5%; pointer-events:none;
+ background:linear-gradient(90deg,transparent,#a16f3812 78%,#fffbed88 88%,#80562733),
+ repeating-linear-gradient(172deg,#754b2512 0 .65px,transparent .7px 6px, #cfa36816 6.5px 7.3px,transparent 8px 13px);
+}
+#bk .face.b .pg::after { right:auto; left:0; transform:scaleX(-1); }
+@media (prefers-reduced-motion:no-preference) {
+ #sun-satin stop { transition:stop-color 1.3s ease; }
+ #room-art .silk-light { transition:opacity 1.3s ease; }
+}
+
+/* v66 • One impulse from the window. Keep cloth, pointer release and
+   coffee lift on distinct groups so their transforms compose. */
+#room-art .window-curtain {
+ --sway-damping:calc(.43 + .57 * var(--transmission,1));
+ --arrival:0ms;
+}
+#room-art .curtain-right { --arrival:145ms; }
+.curtain-draft { transform-origin:0 41px; }
+#steam-wind { transform-origin:283px 542px; }
+#floor-plant-foliage { --leaf-delay:240ms; --leaf-period:3.35s; }
+#desk-foliage { --leaf-delay:520ms; --leaf-period:2.85s; }
+#room-art .plant-blade { --base-delay:var(--leaf-delay,710ms); }
+@media (prefers-reduced-motion:no-preference) {
+ #room-art.room-breeze .window-curtain {
+  animation:cloth-wave 3.86s ease-in-out var(--arrival) both;
+ }
+ #room-art.room-breeze .curtain-draft {
+  animation:cloth-tail 4.26s ease-in-out calc(var(--arrival) + .21s) both;
+ }
+ #room-art.room-breeze #floor-plant-foliage {
+  animation:foliage-sway 4.14s ease-in-out calc(320ms * var(--draft-time)) both;
+ }
+ body[data-valley-motion="moving"] #room-art.room-breeze .plant-blade {
+  animation:wind-leaf var(--wind-speed) ease-in-out var(--lag) infinite,
+   blade-response var(--leaf-period,3.02s) ease-in-out calc((var(--base-delay) + var(--lag)) * var(--draft-time)) both;
+ }
+ #room-art.room-breeze #steam-wind {
+  animation:hot-draft 3.44s ease-in-out calc(1.24s * var(--draft-time)) both;
+ }
+ body:not(.night)[data-valley-weather="clear"] #room-art.room-breeze .drift-lane {
+  animation:dust-curl 3.46s ease-in-out calc(var(--arrival) * var(--draft-time)) both;
+ }
+ .lane-0 { --arrival:325ms; --travel:.65; }
+ .lane-1 { --arrival:735ms; --travel:1; }
+ .lane-2 { --arrival:1140ms; --travel:.73; }
+ @keyframes cloth-wave {
+  0%,100% { transform:skewX(0deg); }
+  23% { transform:skewX(calc(var(--curtain-sway) * .75)); }
+  42% { transform:skewX(calc(var(--curtain-sway) * .54)); }
+  68% { transform:skewX(calc(var(--curtain-sway) * -.24)); }
+  86% { transform:skewX(calc(var(--curtain-sway) * .08)); }
+ }
+ @keyframes cloth-tail {
+  0%,100% { transform:skewX(0deg) scaleY(1); }
+  24% { transform:skewX(calc(var(--curtain-sway) * .39)) scaleY(calc(1 - var(--lift-hem) * .004)); }
+  40% { transform:skewX(calc(var(--curtain-sway) * -.18)) scaleY(calc(1 - var(--lift-hem) * .001)); }
+  55% { transform:skewX(calc(var(--curtain-sway) * .16)) scaleY(calc(1 - var(--lift-hem) * .002)); }
+  72% { transform:skewX(calc(var(--curtain-sway) * -.095)) scaleY(1); }
+  86% { transform:skewX(calc(var(--curtain-sway) * .031)) scaleY(1); }
+ }
+ @keyframes blade-response {
+  0%,100% { transform:rotate(0deg); }
+  24% { transform:rotate(calc(var(--breeze-plant) * var(--flex))); }
+  49% { transform:rotate(calc(var(--breeze-plant) * var(--flex) * -.4)); }
+  69% { transform:rotate(calc(var(--breeze-plant) * var(--flex) * .21)); }
+  87% { transform:rotate(calc(var(--breeze-plant) * var(--flex) * -.07)); }
+ }
+ @keyframes hot-draft {
+  0%,100% { transform:skewX(0deg); }
+  27% { transform:skewX(var(--plume-lean)); }
+  39% { transform:skewX(calc(var(--plume-lean) * .7)); }
+  55% { transform:skewX(calc(var(--plume-lean) * .82)); }
+  82% { transform:skewX(calc(var(--plume-lean) * -.08)); }
+ }
+ @keyframes dust-curl {
+  0%,100% { transform:translate(0,0); }
+  32% { transform:translate(calc(var(--dust-carry) * var(--travel)),var(--dust-lift)); }
+  61% { transform:translate(calc(var(--dust-carry) * var(--travel) * .62),calc(var(--dust-lift) * 1.32)); }
+  84% { transform:translate(calc(var(--dust-carry) * var(--travel) * .11),calc(var(--dust-lift) * .67)); }
+ }
+}
+/* The patch of sunlight fades before the softer ambient spill.
+   These transitions have no timer ticking between cloud passages. */
+.cloud-veil,.strike-reflex { opacity:0; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) {
+ .cloud-veil { transition: opacity 2.4s ease-in-out; }
+ #desk-grain .cloud-veil { transition-delay:.35s; }
+ body.passing-cloud {
+  --sun-through:.22;
+  --cloud-density:.99;
+ }
+ .val-day.solar-disc { opacity:calc(var(--day-view) * var(--sun-through,1)); transition:opacity 1.8s; }
+ .val-clouds { opacity:var(--cloud-density,var(--cloud-alpha)); transition:opacity 2.1s; }
+ body.passing-cloud #room-art .cloud-veil {
+  opacity:calc(var(--direct-light) * var(--transmission,1) * .93);
+ }
+ body.passing-cloud #room-art .direct-light {
+  opacity:calc(var(--direct-light) * var(--transmission,1) * .19);
+ }
+ body.passing-cloud #room-art #sun-dust {
+  opacity:calc(var(--birds) * var(--direct-light) * var(--transmission,1) * .23);
+ }
+ body.passing-cloud #room-art .light-shaft {
+  opacity:calc(var(--sun-ray) * var(--transmission,1) * .15);
+ }
+ body.passing-cloud #room-art .sky-light:not([style*="opacity"]) {
+  opacity:calc(var(--exposure) * var(--transmission,1) * .62);
+ }
+ body.passing-cloud #room-art .direct-light { transition-delay:.32s; }
+ body.passing-cloud #room-art .direct-light:has(#sun-on-floor) { transition-delay:.62s; }
+ .strike-reflex {
+  opacity:calc(var(--pulse,0) * (.12 + .88 * var(--transmission,1)));
+  transition:opacity var(--pulse-time,.69s) ease-out;
+ }
+ #window-model .strike-reflex { opacity:calc(var(--pulse,0) * .74); }
+}
+/* Keep an obscured room from animating in the background. */
+body:is([data-motion-load="high"],[data-valley-motion="paused"],.monitor-settled,:has(#bv.show,#gal.show,#arch.show,#cc.show,#vista.show))
+ #room-art.room-breeze :is(.curtain-draft,.window-curtain,.plant-blade,#floor-plant-foliage,#steam-wind,.drift-lane),
+#room-art.room-breeze .motion-outside #steam-wind,
+#room-art.room-breeze #floor-plant-foliage.motion-outside,
+#room-art.room-breeze #floor-plant-foliage.motion-outside .plant-blade,
+body[data-sky-outside="yes"] #room-art.room-breeze :is(.window-curtain,.curtain-draft) {
+ animation-play-state:paused;
 }

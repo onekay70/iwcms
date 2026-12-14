@@ -111,12 +111,17 @@ function renderShelf(){const sh=computeShelf(shelfCategory);document.querySelect
  const fit=chars.length>5 ? 'textLength="'+labelLength.toFixed(2)+'" lengthAdjust="spacingAndGlyphs"' : '';
  g.dataset.book=i;g.innerHTML=`<title>${esc(p.title)}</title>
  <rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="#25181b"/>
+ <rect class="lighting" x="${x-1.8}" y="${b-h+.4}" width="${w+3.6}" height="${h}" fill="url(#spine-contact)"/>
  <g class="book-spine" pointer-events="none">
  <path class="spine-edge" d="M${x} ${b-h}l-4 -5v${h}l4 5Z" fill="${c[1]}"/>
  <path class="spine-edge" d="M${x} ${b-h}h${w}l-4 -5h-${w}Z" fill="#ead7b4"/>
  <path class="spine-edge" d="M${x-2.7} ${b-h-3.3}h${w}m-20.6 1.7h${w}" stroke="#977248" stroke-width=".4" opacity=".6"/>
  <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="${c[0]}"/>
  <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="url(#binding-round)"/>
+ <rect x="${x}" y="${b-h}" width="${w}" height="${h}" rx="1.5" fill="url(#bound-cloth)"/>
+ <rect x="${x}" y="${b-h+1}" width="${w}" height="${h-2}" rx="1.5" fill="url(#linen-fleck)" opacity=".54"/>
+ <path d="M${x+.7} ${b-h+5}v-3q0-1.4 1.6-1.4h3.5l-3.1 1.3ZM${x+w-.7} ${b-5}v3q0 1.4-1.5 1.4h-3.5l3.3-1.2Z" fill="#e7bc85" opacity="${.42+.085*(i%4)}"/>
+ <path d="M${x+2.7} ${b-h+12}v${h-23}M${x+w-2.7} ${b-h+12}v${h-23}" stroke="#eed49e" stroke-opacity=".52" stroke-width=".43" stroke-dasharray="1.4 1.9"/>
  <path d="M${x+1.8} ${b-h+1.6}h${w-3.6}M${x+1.8} ${b-1.6}h${w-3.6}" stroke="#f6ce91" stroke-opacity=".46" stroke-width=".55"/>
  <rect x="${x}" y="${b-h+6}" width="${w}" height="2.4" fill="url(#binding-gilt)"/><rect x="${x}" y="${b-h+10}" width="${w}" height="1" fill="url(#binding-gilt)" opacity=".7"/><rect x="${x}" y="${b-9}" width="${w}" height="2.4" fill="url(#binding-gilt)"/><text ${fit} transform="translate(${x+w/2+fs*.35} ${b-h/2+1}) rotate(-90)" text-anchor="middle" font-family="Georgia,serif" font-size="${fs.toFixed(2)}" font-weight="700" fill="#fbf1d6" letter-spacing=".23">${esc(t)}</text></g>`})}
 const fallbackProjects = [
@@ -203,17 +208,53 @@ projects:[appIcon('projects'),'Projects',renderPortfolio],
 bin:[appIcon('bin'),'Recycle Bin','<h2>Recycle Bin</h2><p>Kosong.</p>']};
 let z=1,ready=false,zoomed=false,mode=null,activity=.05,isOff=false,h12=false,ov=null;
 try{h12=localStorage.getItem('tg12')==='1'}catch(e){}
-let themePref='night';try{themePref=localStorage.getItem('tgtheme')||'night'}catch(e){}
-const roomHourMYT = () => (new Date().getUTCHours() + 8) % 24;
-const isNightNow=()=>{const h=roomHourMYT();return h>=19||h<7};
-function applyTheme(){const n=themePref==='night'||(themePref==='auto'&&isNightNow());document.body.classList.toggle('night',n);$('#theme').textContent=themePref==='auto'?'Ikut waktu':themePref==='day'?'Mod siang':'Mod malam'}
+// Lighting previews never change the real clock, calendar or saved theme.
+let themePref='auto';
+try {
+ const saved=localStorage.getItem('tgtheme');
+ if (['auto','day','night'].includes(saved)) themePref=saved;
+} catch {}
+const lightPreview=$('#light-preview');
+const previewHours={dawn:6.25,morning:8.25,daylight:13,golden:17.75,twilight:19.5,night:22};
+const phaseNames={dawn:'Fajar',morning:'Pagi',daylight:'Siang',golden:'Petang',twilight:'Senja',night:'Malam'};
+lightPreview.value='live';
+function sceneHour(now=new Date()) {
+ const h=(now.getUTCHours()+8)%24+now.getUTCMinutes()/60;
+ if (Object.hasOwn(previewHours,lightPreview.value)) return previewHours[lightPreview.value];
+ if (themePref==='night') return 22;
+ return themePref==='day' && (h<7 || h>=19) ? 13 : h;
+}
+function lightPhase(h) {
+ if (h<5 || h>=20) return 'night';
+ if (h<7) return 'dawn';
+ if (h<10) return 'morning';
+ if (h<16) return 'daylight';
+ return h<19 ? 'golden' : 'twilight';
+}
+function applyTheme(){
+ const hour=sceneHour(), phase=lightPhase(hour), label=phaseNames[phase];
+ const preview=lightPreview.value!=='live';
+ const button=$('#theme');
+ document.body.classList.toggle('night',hour>=19 || hour<7);
+ document.body.dataset.phase=phase;
+ button.textContent=preview ? label+' ×' : themePref==='auto'?'Ikut waktu':themePref==='day'?'Mod siang':'Mod malam';
+ button.title=preview ? 'Tamatkan pratonton '+label : 'Cahaya '+label+' · Tukar mod';
+ button.setAttribute('aria-label',button.textContent+' · '+button.title);
+ document.dispatchEvent(new CustomEvent('roomtimechange',{detail:hour}));
+}
 function setTheme(v){themePref=v;try{localStorage.setItem('tgtheme',v)}catch(e){}applyTheme()}
-$('#theme').onclick=()=>setTheme(themePref==='auto'?'day':themePref==='day'?'night':'auto');
+lightPreview.addEventListener('change',applyTheme);
+$('#theme').onclick=()=>{
+ if (lightPreview.value!=='live') {lightPreview.value='live';applyTheme();return;}
+ setTheme(themePref==='auto'?'day':themePref==='day'?'night':'auto');
+};
 let lampOn=true;try{lampOn=localStorage.getItem('tglamp')!=='0'}catch(e){}
 function applyLamp(){document.body.classList.toggle('lampon',lampOn);$('#lamphit').setAttribute('aria-pressed',String(lampOn))}
 function setLamp(on){if(on===lampOn)return;lampOn=on;try{localStorage.setItem('tglamp',lampOn?'1':'0')}catch(e){}applyLamp();globalThis.roomAudio?.effect(lampOn?'switchOn':'switchOff',motionReduced()?0:.065);toast(lampOn?'Lampu dihidupkan 💡':'Lampu dimatikan')}
 $('#lamphit').addEventListener('click',()=>{if(!mode&&!ov)setLamp(!lampOn)});
-applyTheme();applyLamp();setInterval(()=>{if(themePref==='auto')applyTheme()},60000);
+applyTheme();applyLamp();
+setInterval(()=>{if(!document.hidden && lightPreview.value==='live' && themePref!=='night')applyTheme()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyTheme()});
 const monitorPower=$('#monitor-power');
 const view=$('#view');
 const desktopHeight=515;
@@ -296,6 +337,7 @@ function frameRoom(bounds) {
  if (roomZoomLabel.textContent !== zoomLabel) roomZoomLabel.textContent = zoomLabel;
  if (zoomOutButton.disabled !== (camera.zoom <= 1)) zoomOutButton.disabled = camera.zoom <= 1;
  if (zoomInButton.disabled !== (camera.zoom >= maxRoomZoom)) zoomInButton.disabled = camera.zoom >= maxRoomZoom;
+ return camera;
 }
 
 // Preserve each pointer delta (including reversals at a clamped edge), but
@@ -312,7 +354,8 @@ function flushRoomDrag() {
 function paintRoom(bounds) {
  globalThis.roomLens?.stop();
  if (stage.style.transition !== 'none') stage.style.transition = 'none';
- frameRoom(bounds);
+ const pose=frameRoom(bounds);
+ globalThis.roomAudio?.listenAt(pose);
 }
 function moveRoom(nextZoom, from, to = from, batch = false, viewport) {
  if (!batch) flushRoomDrag();
@@ -343,6 +386,7 @@ function canMoveRoom() {
 
 function zoomRoomBy(factor) {
  if (!canMoveRoom()) return;
+ globalThis.roomLens?.takeOver();
  stopWheelZoom();
  const bounds = getRoomViewport();
  const camera = roomCamera || initialRoomCamera(bounds);
@@ -375,6 +419,7 @@ let wheelZoomTime = 0;
 let wheelBounds;
 
 function stopWheelZoom() {
+ stopGlide();
  if (wheelZoomFrame) cancelAnimationFrame(wheelZoomFrame);
  wheelZoomFrame = 0;
  wheelZoomTime = 0;
@@ -408,6 +453,8 @@ function animateWheelZoom(time) {
 view.addEventListener('wheel', event => {
  if (!canMoveRoom() || roomFraming.contains(event.target) || !event.deltaY) return;
  event.preventDefault();
+ stopGlide();
+ globalThis.roomLens?.takeOver();
  const bounds = wheelBounds || getRoomViewport();
  const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1;
  const camera = roomCamera || initialRoomCamera(bounds);
@@ -429,6 +476,58 @@ view.addEventListener('wheel', event => {
 }, {passive: false});
 
 const roomPointers = new Map();
+// Pointer velocity is measured over a short time window, never per frame.
+// Integrate an exponential exactly so the stopping distance is refresh-rate independent.
+const glideToggle = $('#camera-glide');
+let glideFrame = 0, glideSamples = [], pinched = false;
+function stopGlide() {
+ if (glideFrame) cancelAnimationFrame(glideFrame);
+ glideFrame = 0;
+ glideSamples.length = 0;
+}
+function sampleDrag(point, time) {
+ if (pinched || !glideToggle.checked || motionReduced() || !Number.isFinite(time)) return;
+ glideSamples.push({...point, time});
+ while (glideSamples.length && time-glideSamples[0].time > 85) glideSamples.shift();
+}
+function startGlide(time) {
+ const first=glideSamples[0], last=glideSamples[glideSamples.length-1];
+ stopGlide();
+ if (!first || pinched || !glideToggle.checked || motionReduced() || !canMoveRoom() ||
+     !Number.isFinite(time) || time-last.time>55 || last.time-first.time<10) return;
+ const dt=last.time-first.time;
+ const vx=(last.x-first.x)/dt, vy=(last.y-first.y)/dt, speed=Math.hypot(vx,vy);
+ if (speed<.16) return;
+ const bounds=getRoomViewport();
+ const decay=108, reach=Math.min(152,bounds.width*.19,bounds.visibleHeight*.24);
+ const gain=Math.min(1,reach/(speed*decay))*Math.exp(-Math.max(0,time-last.time)/36);
+ const began=performance.now();
+ let previous=1;
+ function drift(now) {
+  glideFrame=0;
+  if (document.hidden || !canMoveRoom() || roomPointers.size || motionReduced() || !glideToggle.checked) return;
+  const remaining=Math.exp(-Math.max(0,now-began)/decay);
+  const step=(previous-remaining)*decay*gain;
+  previous=remaining;
+  const before=roomCamera;
+  moveRoom(before.zoom,{x:0,y:0},{x:vx*step,y:vy*step},false,bounds);
+  if (before.x===roomCamera.x && before.y===roomCamera.y && step>0) return;
+  roomMotion.track('camera');
+  if (remaining*speed*decay*gain>.38) glideFrame=requestAnimationFrame(drift);
+ }
+ glideFrame=requestAnimationFrame(drift);
+}
+document.addEventListener('pointerdown',stopGlide,true);
+document.addEventListener('keydown',stopGlide,true);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)return;
+ stopGlide();
+ stopWheelZoom();
+ flushRoomDrag();
+ roomPointers.clear();
+ draggingRoom=false;
+});
+
 let draggingRoom = false;
 let suppressRoomClick = false;
 const pointerPoint = event => ({x: event.clientX, y: event.clientY});
@@ -438,9 +537,15 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 view.addEventListener('pointerdown', event => {
  if (!canMoveRoom() || roomFraming.contains(event.target) || event.button !== 0 || roomPointers.size >= 2) return;
  stopWheelZoom();
- if (!roomPointers.size) suppressRoomClick = false;
+ if (!roomPointers.size) {
+  suppressRoomClick=false;
+  pinched=false;
+  sampleDrag(pointerPoint(event),event.timeStamp);
+ }
  roomPointers.set(event.pointerId, pointerPoint(event));
  if (roomPointers.size === 2) {
+  pinched=true;
+  globalThis.roomLens?.takeOver();
   draggingRoom = true;
   for (const id of roomPointers.keys()) view.setPointerCapture(id);
  }
@@ -451,6 +556,7 @@ view.addEventListener('pointermove', event => {
  const next = pointerPoint(event);
  if (!draggingRoom && distance(previous, next) < 6) return;
  if (!draggingRoom) {
+  globalThis.roomLens?.takeOver();
   draggingRoom = true;
   view.setPointerCapture(event.pointerId);
  }
@@ -461,6 +567,7 @@ view.addEventListener('pointermove', event => {
   const ratio = distance(next, other) / Math.max(1, distance(previous, other));
   moveRoom(camera.zoom * ratio, midpoint(previous, other), midpoint(next, other), true);
  } else {
+  sampleDrag(next,event.timeStamp);
   moveRoom(camera.zoom, previous, next, true);
  }
 });
@@ -468,7 +575,11 @@ function releaseRoomPointer(event) {
  if (!roomPointers.delete(event.pointerId)) return;
  flushRoomDrag();
  if (draggingRoom) suppressRoomClick = true;
- if (!roomPointers.size) draggingRoom = false;
+ if (!roomPointers.size) {
+  if (draggingRoom && event.type==='pointerup') startGlide(event.timeStamp);
+  else stopGlide();
+  draggingRoom=false;
+ }
 }
 // A room drag can cross the footer or other text outside the stage.
 addEventListener('selectstart', event => {
@@ -500,19 +611,21 @@ stage.addEventListener('focusin', event => {
  moveRoom(camera.zoom, {x, y}, {x: bounds.centerX, y: bounds.centerY});
 });
 
-function cam(m, instant) {
+function cam(m, instant, arrived) {
+ stopGlide();
  wheelBounds = null;
  flushRoomDrag();
  const position = () => positionCamera(m, instant);
- if (globalThis.roomLens) roomLens.move(m, instant, position);
- else position();
+ if (globalThis.roomLens) roomLens.move(m, instant, position, arrived);
+ else { position(); arrived?.(); }
 }
 
 function positionCamera(m,instant){
  const W=stage.clientWidth,H=stage.clientHeight;
  const vw=view.clientWidth||innerWidth,vh=view.clientHeight||innerHeight;
  stage.style.transition=instant?'none':'';
- if(!m){frameRoom(roomViewport(vw,vh,W,H));fitDesktop();return}
+ const bounds=roomViewport(vw,vh,W,H);
+ if(!m){const pose=frameRoom(bounds);fitDesktop();return pose}
  document.body.classList.remove('room-desk-close');
  const bx=(vw-W)/2,by=(vh-H)/2;
  if(m==='screen'){
@@ -521,11 +634,12 @@ function positionCamera(m,instant){
   const y=vh/2-H*(bezel.y+bezel.height/2)*yScale-by;
   stage.style.transform=`translate(${x}px,${y}px) scale(${xScale},${yScale})`;
   fitDesktop(xScale,yScale);
-  return;
+  return {x:(bezel.x+bezel.width/2)*roomWidth,y:(bezel.y+bezel.height/2)*stageHeightUnits,zoom:xScale*W/(roomWidth*bounds.fit)};
  }
  const [fx,fy,fw,fh,fl=.96]=CAM[m],scale=Math.min(vw*fl/(W*fw),vh*fl/(H*fh));
  stage.style.transform=`translate(${vw/2-W*fx*scale-bx}px,${vh/2-H*fy*scale-by}px) scale(${scale})`;
  fitDesktop();
+ return {x:fx*roomWidth,y:fy*stageHeightUnits,zoom:scale*W/(roomWidth*bounds.fit)};
 }
 function setMode(m){cancelReading();if(m)stopWheelZoom();mode=m;document.body.classList.toggle('shelfview',m==='shelf');document.body.classList.toggle('zm',!!m);document.body.classList.toggle('monitor-view',m==='screen');document.body.classList.toggle('guestbook-view',m==='guestbook')}
 function setHint(){hint.textContent=isOff?'PC dimatikan. Klik monitor untuk hidupkan semula':mode==='screen'?'Butang pada bezel atau Esc untuk kembali ke bilik':mode==='window'?'Nikmati pemandangan… (Esc untuk kembali)':mode==='box'?'Pilih fail case untuk dibuka (Esc untuk kembali)':mode==='shelf'&&!ov?'Pilih buku untuk dibaca, atau kotak arkib di atas (Esc untuk kembali)':ov==='book'?'Klik halaman atau guna ← → untuk selak (Esc tutup)':mode==='guestbook'?'Membuka buku…':ov==='gal'?'Guna ← → untuk lihat gambar (Esc tutup)':ov==='cc'?'Command Center · Esc untuk tutup':'Teroka ruang kerja iTrugate'}
@@ -536,7 +650,11 @@ function zoom(on,instant){
  clearTimeout(monitorRevealTimer);
  document.body.classList.remove('monitor-settled');
  setMode(on?'screen':null);
- cam(mode,instant);
+ cam(mode,instant,on ? ()=>{
+  monitorRevealTimer=setTimeout(()=>{
+   if(zoomed){document.body.classList.add('monitor-settled');openPendingApp();}
+  },0);
+ } : null);
  screen.classList.toggle('zoomed',on);
  ui.inert=!on||!ready;
  monitorPower.setAttribute('tabindex',on?'0':'-1');
@@ -547,14 +665,23 @@ function zoom(on,instant){
  }
  $('#back').style.display='none';
  setHint();
- if(on) {
-  monitorPower.focus({preventScroll:true});
-  monitorRevealTimer=setTimeout(()=>{
-   if(zoomed){document.body.classList.add('monitor-settled');openPendingApp();}
-  },instant||motionReduced()?0:1130);
- }else hidePops();
+ if(on) monitorPower.focus({preventScroll:true});
+ else hidePops();
 }
 
+// Display spill follows the foremost visible window. Update only on state changes.
+function updatePanelLight() {
+ let source='desktop', top=-1;
+ if (ssOn) source='saver';
+ else for (const [key,state] of Object.entries(W_)) {
+  const zIndex=Number(state.w.style.zIndex)||0;
+  if (!state.min && state.w.classList.contains('open') && zIndex>top) {
+   source=key;
+   top=zIndex;
+  }
+ }
+ if (stage.dataset.display!==source) stage.dataset.display=source;
+}
 function showMonitorPower(on){
  screen.setAttribute('aria-label',on?'Monitor desktop':'Hidupkan monitor desktop');
  screen.classList.toggle('on',on);
@@ -609,15 +736,15 @@ monitorPower.addEventListener('click',returnFromMonitor);
 function openWin() {
  if (mode || ov) return;
  setMode('window');
- cam('window');
+
  $('#back').style.display = 'block';
  setHint();
- setTimeout(() => {
+ cam('window',false,() => {
   if (mode !== 'window') return;
   vista.inert = false;
   vista.classList.add('show');
   $('#window-opening').focus({preventScroll: true});
- }, 950);
+ });
 }
 
 function closeWin() {
@@ -625,7 +752,7 @@ function closeWin() {
  vista.inert = true;
  vista.classList.remove('show');
  setMode(null);
- setTimeout(() => { if (!mode) cam(null); }, 500);
+ cam(null);
  $('#back').style.display = 'none';
  setHint();
 }
@@ -652,6 +779,7 @@ function closeShelf() {
  setHint();
 }
 
+let archiveHideTimer;
 function openBox() {
  if ((mode && mode !== 'shelf') || ov) return;
  archiveCategory = mode === 'shelf' ? shelfCategory : '';
@@ -659,25 +787,27 @@ function openBox() {
  $('#asq').value = '';
  $('#archive-category').textContent = archiveCategory;
  setMode('box');
- cam('box');
+ clearTimeout(archiveHideTimer);
  $('#back').style.display = 'block';
  ai = -1;
  renderStack();
  $('#adet').innerHTML = '<div class="ahint">Pilih fail untuk dibaca.</div>';
  setHint();
- setTimeout(() => {
+ cam('box',false,() => {
   if (mode !== 'box') return;
   $('#arch').classList.add('show');
-  requestAnimationFrame(() => requestAnimationFrame(() => $('#arch').classList.add('in')));
- }, 1000);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+   if (mode==='box' && $('#arch').classList.contains('show')) $('#arch').classList.add('in');
+  }));
+ });
 }
 
 function closeBox() {
  $('#arch').classList.remove('in');
- setTimeout(() => $('#arch').classList.remove('show'), 600);
+ archiveHideTimer=setTimeout(() => $('#arch').classList.remove('show'), motionReduced()?0:330);
  resetShelfFilter();
  setMode(null);
- setTimeout(() => { if (!mode) cam(null); }, 350);
+ cam(null);
  $('#back').style.display = 'none';
  setHint();
 }
@@ -718,10 +848,11 @@ const ss=$('#ss'),ssc=$('#ssc'),sx=ssc.getContext('2d');let ssOn=false,ssRaf=0,l
 const SSTARS=Array.from({length:260},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*.98+.02}));
 const LG={x:120,y:90,vx:1.3,vy:1,h:200};
 let ssLast=0,ssNext=0;
-function startSS(){if(ssOn||ov||(mode && mode!=='screen')||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;screen.classList.remove('waking');screen.classList.add('resting');ss.classList.add('show');ssT0=performance.now();ssLast=ssNext=0;ssRaf=requestAnimationFrame(loopSS)}
+function startSS(){if(ssOn||ov||(mode && mode!=='screen')||!(siteSettings??SETTINGS).ss||!ready||isOff||matchMedia('(prefers-reduced-motion: reduce)').matches)return;ssOn=true;updatePanelLight();screen.classList.remove('waking');screen.classList.add('resting');ss.classList.add('show');ssT0=performance.now();ssLast=ssNext=0;ssRaf=requestAnimationFrame(loopSS)}
 function stopSS(wake=false){
  if(!ssOn)return;
  ssOn=false;
+ updatePanelLight();
  ss.classList.remove('show');
  screen.classList.remove('resting');
  cancelAnimationFrame(ssRaf);
@@ -1050,22 +1181,24 @@ function guestBook(trigger, contact = false) {
  if (mode || ov || bk_busy) return;
  setMode('guestbook');
  if (usesHttp) loadGuestEntries();
- cam('guestbook');
+
  $('#back').style.display = 'block';
  setHint();
- guestCameraTimer = bookDelay(() => {
-  if (mode !== 'guestbook') return;
-  const draft = {
-   title: guestTitle,
-   c: ['#694852','#322738'],
-   pages: [
-    '<section class="guest-chapter"><h2>Hubungi</h2><p>Untuk pertanyaan atau maklum balas, hantar emel kepada kami.</p><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p></section>',
-    `<section class="guest-chapter"><h2>Catatan tetamu</h2><p>${usesHttp ? 'Catatan akan dipaparkan selepas diluluskan.' : 'Catatan disimpan pada pelayar ini.'}</p><button type="button" id="guest-sign-open">Tulis catatan</button><p id="guest-page-status" role="status"></p><div id="guest-messages"></div></section>`,
-   ],
-   guest: true,
-  };
-  showBook(draft, $('#guestbookhit'), trigger, contact ? 1 : 2);
- }, 620);
+ cam('guestbook',false,()=>{
+  guestCameraTimer = bookDelay(() => {
+   if (mode !== 'guestbook') return;
+   const draft = {
+    title: guestTitle,
+    c: ['#694852','#322738'],
+    pages: [
+     '<section class="guest-chapter"><h2>Hubungi</h2><p>Untuk pertanyaan atau maklum balas, hantar emel kepada kami.</p><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p></section>',
+     `<section class="guest-chapter"><h2>Catatan tetamu</h2><p>${usesHttp ? 'Catatan akan dipaparkan selepas diluluskan.' : 'Catatan disimpan pada pelayar ini.'}</p><button type="button" id="guest-sign-open">Tulis catatan</button><p id="guest-page-status" role="status"></p><div id="guest-messages"></div></section>`,
+    ],
+    guest: true,
+   };
+   showBook(draft, $('#guestbookhit'), trigger, contact ? 1 : 2);
+  }, 0);
+ });
 }
 
 function closeGuestCamera() {
@@ -1342,7 +1475,7 @@ function createDesktopApp(k) {
  const b=document.createElement('button');b.type='button';b.className='tb';b.innerHTML=ic;b.setAttribute('aria-label',t);b.style.display='none';b.style.order=i;tbapps.appendChild(b);
  W_[k]={w,b,min:false};
  b.onclick=e=>{e.stopPropagation();hidePops();const s=W_[k];if(s.min)restore(k);else if(+w.style.zIndex===z+10)minimize(k);else focus(k)};
- w.querySelector('.x').onclick=e=>{e.stopPropagation();w.classList.remove('open','max','minz');w.querySelector('.mx').textContent='▢';b.style.display='none';W_[k].min=false};
+ w.querySelector('.x').onclick=e=>{e.stopPropagation();w.classList.remove('open','max','minz');w.querySelector('.mx').textContent='▢';b.style.display='none';W_[k].min=false;refresh()};
  w.querySelector('.mn').onclick=e=>{e.stopPropagation();minimize(k)};
  const tog=e=>{e&&e.stopPropagation();w.classList.toggle('max');w.querySelector('.mx').textContent=w.classList.contains('max')?'❐':'▢'};
  w.querySelector('.mx').onclick=tog;w.querySelector('.tbar').ondblclick=e=>{if(!e.target.closest('.ctl'))tog()};
@@ -1385,7 +1518,7 @@ function restore(k){const s=W_[k];s.min=false;s.w.classList.remove('minz');focus
 function openApp(k){hidePops();const s=W_[k] || createDesktopApp(k);s.w.classList.add('open');s.b.style.display='grid';
  const maxLeft=Math.max(8,desktopWidth-s.w.offsetWidth-8);
  if(parseFloat(s.w.style.left)>maxLeft)s.w.style.left=`${maxLeft}px`;if(s.min)restore(k);else focus(k);activity=.9;setTimeout(()=>activity=.05,900)}
-function refresh(){Object.values(W_).forEach(s=>{s.b.classList.toggle('act',s.w.classList.contains('open')&&!s.min);s.b.classList.toggle('min',s.min)})}
+function refresh(){updatePanelLight();Object.values(W_).forEach(s=>{s.b.classList.toggle('act',s.w.classList.contains('open')&&!s.min);s.b.classList.toggle('min',s.min)})}
 document.querySelectorAll('.icon').forEach(icon=>icon.addEventListener('click',event=>{
  if(!zoomed)return;
  event.stopPropagation();

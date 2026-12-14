@@ -16,8 +16,7 @@
  let lastState = '';
 
  function updateView() {
-  const clock = new Date();
-  const hour = roomHourMYT() + clock.getUTCMinutes() / 60;
+  const hour = sceneHour();
   const mist = Math.max(0, 1 - Math.abs(hour - 8) / 2);
   body.style.setProperty('--morning-mist', mist.toFixed(3));
   const morning = mist > .12 && !body.classList.contains('night');
@@ -77,7 +76,6 @@
   syncPreference();
  });
  document.addEventListener('visibilitychange', schedule);
- new MutationObserver(updateView).observe(body, {attributes:true, attributeFilter:['class']});
- setInterval(updateView, 60_000);
+ document.addEventListener('roomtimechange',updateView);
  schedule();
 })();

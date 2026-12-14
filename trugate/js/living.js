@@ -66,12 +66,14 @@
  function addScenery() {
   if(still.matches || byId('valley-birds').childElementCount)return;
   const dust = byId('sun-dust');
+  // Animate three depths inside the fixed beam clip, not 34 extra timelines.
+  const lanes=[0,1,2].map(i=>add(dust,'g',{class:'drift-lane lane-'+i}));
   for (let i=0;i<(compact?16:34);i++) {
    const y = between(116,512);
    const depth = (y-55)/594;
    const x = between(1101-depth*1005,Math.min(1108,1340-depth*300));
    const size = between(.55,1.55);
-   const particle = add(dust,'g',{transform:'translate('+x+' '+y+')'});
+   const particle = add(lanes[x>918 ? 0 : x>674 ? 1 : 2],'g',{transform:'translate('+x+' '+y+')'});
    const mote = add(particle,'g',{class:'mote',style:
     '--dx:'+between(-42,-10)+'px;--rise:'+between(-28,32)+'px;animation-duration:'+between(7,17)+'s;animation-delay:'+between(-18,0)+'s'});
    add(mote,'circle',{r:size*2.9,fill:'url(#mote-light)'});

@@ -41,7 +41,7 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
  transition: opacity 1.6s ease, fill 1.6s ease, stop-color 1.6s ease;
 }
 #sky-tint stop { stop-color: var(--sun-color); }
-.sky-light { opacity: var(--exposure); }
+.sky-light { opacity:calc(var(--exposure) * var(--transmission,1)); }
 .direct-light { opacity: var(--direct-light); }
 .window-projection { fill: var(--sun-color); transition: fill 1.6s; }
 .light-shaft { opacity: var(--sun-ray); }
@@ -49,7 +49,7 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
 .local-light, .screen-light { opacity: 0; transition: opacity 680ms ease; }
 .lampon .local-light { opacity: var(--lamp-strength); }
 .room-powered .screen-light { opacity: var(--screen-strength); }
-.glass-light { opacity: var(--sky-reflection); }
+.glass-light { opacity:calc(var(--sky-reflection) * (.18 + .82 * var(--transmission,1))); }
 .glass-light > path:first-child { transform: translateX(var(--glass-offset, 0px)); transition: transform .48s ease-out; }
 .material-finish { mix-blend-mode: soft-light; pointer-events: none; }
 #desk-grain .room-lamp-glow { opacity: 0; }
@@ -83,7 +83,7 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
  box-shadow: none;
 }
 .frame-face { transform-box: fill-box; transform-origin: 50% 0; }
-.frame-near .glass-light { opacity: calc(var(--sky-reflection) + .19); }
+.frame-near .glass-light { opacity: calc(var(--sky-reflection) * var(--transmission,1) + .14); }
 .frame-near .glass-light > path:last-child { stroke: #ffedbc; }
 @media (prefers-reduced-motion:no-preference) {
  .frame-face { transition: transform .38s cubic-bezier(.23,.78,.18,1); }
@@ -116,4 +116,61 @@ body.night[data-valley-weather="rain"], body.night[data-valley-weather="storm"] 
 #screen.zoomed #glare::before { opacity:0; }
 @media (prefers-reduced-motion:no-preference) {
  #glare::before { transition: transform .38s ease-out, opacity .24s ease; }
+}
+
+
+/* Daylight and dusk use the same palette inside the room and out in the valley. */
+#room-art .nlayer { opacity:var(--night-view); }
+.period-wash { opacity:calc(var(--dusk-wash,0) * .72 * var(--transmission,1)); }
+.valley-afterglow { opacity:calc(var(--dusk-wash,0) * .57); }
+#beam-haze stop { stop-color:var(--sun-color); }
+#highland-valley .solar-disc circle:last-child { fill:var(--sun-color); }
+#highland-valley .solar-disc { transition:transform 2s ease-in-out,opacity 1.2s; }
+#room-art .glass-light > path:first-child { fill:color-mix(in srgb,var(--sun-color),white 56%); }
+.period-wash,.valley-afterglow { transition:opacity 1.2s ease; }
+
+/* Localised spill, not a sample of the canvas. No pixel reads or frame polling. */
+#stage {
+ --display-core:#a2edff; --display-rim:#77a1ff; --display-level:.84;
+}
+#stage[data-display="about"] { --display-core:#eff7ff; --display-rim:#90c8fa; --display-level:1.05; }
+#stage[data-display="posts"] { --display-core:#fff0d1; --display-rim:#ffbb86; --display-level:1; }
+#stage[data-display="projects"] { --display-core:#d5c5ff; --display-rim:#af94ff; --display-level:1.02; }
+#stage[data-display="services"] { --display-core:#bbffeb; --display-rim:#65d8dd; --display-level:.97; }
+#stage[data-display="contact"] { --display-core:#d0f1ff; --display-rim:#75cdff; --display-level:1; }
+#stage[data-display="bin"] { --display-core:#d8e3eb; --display-rim:#87b3ce; --display-level:.73; }
+#stage[data-display="saver"] { --display-core:#8198d2; --display-rim:#677ab7; --display-level:.18; }
+#display-light stop,#panelSpill stop { stop-color:var(--display-rim); }
+#display-light stop:first-child,#panelSpill stop:first-child { stop-color:var(--display-core); }
+#room-art .screen-light > path[fill="#a5eef4"] { fill:var(--display-core); }
+#keyboard-model .screen-light > path[stroke] { stroke:var(--display-rim); }
+#keyboard-model .kc > rect:first-child { stroke:var(--display-rim); }
+.room-powered #keyboard-model .kc:not(.press) > rect:first-child {
+ stroke-opacity:calc(var(--screen-strength) * var(--display-level) * .83);
+}
+.room-powered #room-art :is(.screen-light,.monitor-bounce) {
+ opacity:calc(var(--screen-strength) * var(--display-level));
+}
+#stage #mglow {
+ opacity:0; box-shadow:0 0 50px 10px color-mix(in srgb,var(--display-rim) 38%,transparent);
+ transition:opacity .62s,box-shadow .6s;
+}
+#stage #mglow.on { opacity:calc(var(--screen-strength) * var(--display-level)); }
+#display-light stop,#panelSpill stop,#beam-haze stop { transition:stop-color .68s ease-out; }
+
+/* Keep the six lighting previews reachable on a short phone display. */
+#glass-settings { overflow:auto; }
+.light-settings { gap:7px; }
+#light-preview {
+ width:100%; max-width:100%; padding:9px 10px;
+ font:inherit; color:inherit; background:#17334270; color-scheme:dark;
+ border:1px solid #d6efef54; border-radius:9px;
+}
+#light-preview option { background:#23363e; color:#fff; }
+#light-preview:focus-visible { outline:2px solid #c4eee6; outline-offset:2px; }
+#light-help { font-size:.8rem; line-height:1.5; margin:0; color:#c6d7dc; }
+@media (prefers-reduced-motion: reduce) {
+ #room-art .nlayer,#room-art .monitor-bounce,#highland-valley .solar-disc,.period-wash,
+ .valley-afterglow,#display-light stop,#panelSpill stop,#beam-haze stop,#stage #mglow,
+ #room-art .window-projection,#room-art .room-lamp-glow { transition:none; }
 }

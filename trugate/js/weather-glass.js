@@ -11,6 +11,48 @@
   return node;
  };
 
+ // Preserve the current storm density and pause the drying clock with the view.
+ // Only three groups per pane fade. Do not allocate a timer for each droplet.
+ const dryDuration=18000;
+ let wetWeather='', dryLeft=0, dryStarted=null, dryTimer;
+ function dryElapsed(){
+  return dryDuration-dryLeft+(dryStarted===null?0:performance.now()-dryStarted);
+ }
+ function finishDrying(){
+  clearTimeout(dryTimer);
+  dryStarted=null;
+  dryLeft=0;
+  delete body.dataset.afterRain;
+ }
+ function updateDrying({weather,running,reduced}){
+  if (weather!=='clear') {
+   finishDrying();
+   wetWeather=weather;
+   return;
+  }
+  if (reduced) {
+   wetWeather='';
+   finishDrying();
+   return;
+  }
+  if (wetWeather) {
+   body.dataset.afterRain=wetWeather;
+   wetWeather='';
+   dryLeft=dryDuration;
+   document.querySelectorAll('.wet-pane').forEach(p=>p.style.setProperty('--dry-offset','0ms'));
+  }
+  if (dryStarted!==null) {
+   dryLeft=Math.max(0,dryDuration-dryElapsed());
+   dryStarted=null;
+   clearTimeout(dryTimer);
+  }
+  if (dryLeft<=0) {finishDrying();return;}
+  if (running) {
+   dryStarted=performance.now();
+   dryTimer=setTimeout(finishDrying,dryLeft);
+  }
+ }
+
  // Keep each bead attached to its own pane, even when the lower sash slides up.
  function wetPane(pane) {
   const small = pane.classList.contains('room-pane');
@@ -21,6 +63,10 @@
   if (pane.dataset.size === size) return;
   pane.dataset.size = size;
   const fragment = document.createDocumentFragment();
+  const groups=['mist','beads','trails'].map(kind=>svg('g',{class:'water-layer '+kind}));
+  const offset=dryLeft>0 ? -Math.min(dryElapsed(),dryDuration) : 0;
+  pane.style.setProperty('--dry-offset',offset+'ms');
+  fragment.append(...groups);
   const count = small ? 39 : Math.min(255, Math.ceil(width * height / 1930));
   for (let i = 0; i < count; i++) {
    const moving = i % 12 === 0;
@@ -51,13 +97,14 @@
    } else {
     spot.append(bead);
    }
-   fragment.append(spot);
+   const sizeClass=radius/(small ? .43 : 1);
+   groups[moving || sizeClass>.84 ? 2 : sizeClass>.54 ? 1 : 0].append(spot);
   }
   pane.replaceChildren(fragment);
  }
 
  function drawGlass() {
-  if (body.dataset.valleyWeather === 'clear') return;
+  if (document.hidden || (body.dataset.valleyWeather==='clear' && !dryLeft)) return;
   document.querySelectorAll('.room-pane').forEach(wetPane);
   if (vista.classList.contains('show')) vista.querySelectorAll('.wet-pane').forEach(wetPane);
  }
@@ -93,6 +140,7 @@
  }
 
  document.addEventListener('valleychange', ({detail}) => {
+  updateDrying(detail);
   drawGlass();
   clearTimeout(flashTimer);
   clearTimeout(thunderTimer);
