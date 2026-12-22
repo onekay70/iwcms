@@ -19,7 +19,7 @@ body.night { background: var(--night-wall); }
 #winhit, #mughit { outline: none; cursor: pointer; }
 #winhit { cursor: zoom-in; }
 #window-frame-highlight { opacity: 0; transition: opacity 200ms ease; }
-#window-model:has(#winhit:is(:hover, :focus-visible)) #window-frame-highlight { opacity: 1; }
+#window-frame-highlight.hit-on { opacity: 1; }
 
 #coffee-model #mugscene, #headphone-art {
  pointer-events: none;
@@ -76,7 +76,7 @@ body.night { background: var(--night-wall); }
 #lamphit { cursor: pointer; border-radius: 50%; }
 #lamphit:is(:hover, :focus-visible) { outline: none; box-shadow: none; background: transparent; }
 #lampsw > rect { transition: stroke 180ms ease, filter 180ms ease; }
-#stage:has(#lamphit:is(:hover, :focus-visible)) #lampsw > rect {
+#lampsw.hit-on > rect {
  stroke: #eccc9d;
  filter: drop-shadow(0 0 3px #eccc9da8);
 }
@@ -139,7 +139,7 @@ body.night { background: var(--night-wall); }
 
 #toolhit { cursor: pointer; outline: none; }
 #keyboard-deck { transition: stroke 160ms ease; }
-#keyboard-model:has(#toolhit:is(:hover,:focus-visible)) #keyboard-deck { stroke: #d0b6a5; }
+#keyboard-deck.hit-on { stroke: #d0b6a5; }
 
 /* The foliage pivots at the soil and each curtain shears below its rail. */
 #floor-plant-foliage { transform-origin: 1271px 632px; }

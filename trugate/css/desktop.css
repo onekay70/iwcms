@@ -152,13 +152,13 @@
  pointer-events: none;
  transition: translate 250ms ease, filter 250ms ease;
 }
-#desk-notebook:has(#guestbookhit:is(:hover, :focus-visible)) #desk-notebook-art {
+#desk-notebook-art.hit-on {
  translate: 0 -3px;
  filter: brightness(1.14);
 }
 #guestbookhit.out { pointer-events: none; }
-#desk-notebook:has(#guestbookhit.out) #desk-notebook-art { visibility: hidden; }
-#desk-notebook:has(#guestbookhit:focus-visible) #desk-notebook-art { filter: drop-shadow(0 0 3px #f6d5a5); }
+#desk-notebook-art.hit-out { visibility: hidden; }
+#desk-notebook-art.hit-focus { filter: drop-shadow(0 0 3px #f6d5a5); }
 
 .guest-chapter { height: 100%; overflow: auto; padding-bottom: .45rem; font-size: clamp(11px,1.45vw,17px); }
 .guest-chapter h2 { margin-top: 0; }

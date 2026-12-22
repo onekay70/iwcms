@@ -1,0 +1,14 @@
+/* v68 • Performance layer. Companion of js/perf-governor.js.
+   Measured on a 4x-throttled CPU (Chrome trace of an idle room):
+   * A running CSS animation - even "paused" ones (animation-play-state) - keeps the
+     browser doing style + layout + paint of the whole 1880x1176 SVG ~60 times/s.
+     Only removing the animation (animation:none) stops it, so that is what the
+     governor does (see js/perf-governor.js, it injects the rules because the valley
+     artwork is reused through <use> and is not reachable by ancestor selectors).
+   * The clock colon blink was one such animation and ran forever. */
+.clock-separator { animation: none; }
+body.colon-dim .clock-separator { opacity: .34; }
+body[data-perf] #room-art .steam { filter: none; }
+/* Tier 3 - last resort for very slow devices: drop SVG filters on the big art. */
+body[data-perf="3"] #room-art :is(.mote,.steam) { display: none; }
+body[data-perf="3"] #room-art * { filter: none; }
