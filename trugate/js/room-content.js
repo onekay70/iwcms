@@ -17,6 +17,8 @@
  const storageKey = 'tg_personal_corner_v1';
  let items = [];
  let editingId = null;
+ let savingForm = false;
+ let sessionOnly = false;
  let lastPersonalTrigger;
  const newItemId = () => `item-${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
 
@@ -29,24 +31,60 @@
   }
  }
 
- try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (Array.isArray(saved)) {
-   items = saved.filter(item => typeof item?.id === 'string' && typeof item.name === 'string' &&
-    ['collection', 'wishlist'].includes(item.kind)).map(item => ({...item, url: safeUrl(item.url)}));
-  }
- } catch {
-  // Start with an empty list if the browser cannot restore it.
+ // Each mutation starts from the current stored list, not a tab's boot-time snapshot.
+ function readItems() {
+  const raw = localStorage.getItem(storageKey);
+  if (raw === null) return [];
+  const saved = JSON.parse(raw);
+  if (!Array.isArray(saved)) throw new Error('Invalid personal list');
+  return saved.filter(item => typeof item?.id === 'string' && typeof item.name === 'string' &&
+   ['collection', 'wishlist'].includes(item.kind)).map(item => ({...item, url: safeUrl(item.url)}));
  }
 
- function persist() {
-  try {
-   localStorage.setItem(storageKey, JSON.stringify(items));
-   return true;
-  } catch {
-   return false;
-  }
+ function syncItems() {
+  if (sessionOnly) return;
+  try { items = readItems(); }
+  catch { sessionOnly = true; }
  }
+ syncItems();
+
+ function mutate(change) {
+  const apply = () => {
+   syncItems();
+   const next = change(items);
+   if (next === null) return {changed: false, persisted: !sessionOnly};
+   items = next;
+   if (!sessionOnly) {
+    try { localStorage.setItem(storageKey, JSON.stringify(items)); }
+    catch { sessionOnly = true; }
+   }
+   return {changed: true, persisted: !sessionOnly};
+  };
+  // Web Locks serialize simultaneous reads/writes across tabs on secure origins.
+  // Older browsers still re-read just before each synchronous write.
+  if (!sessionOnly && typeof navigator !== 'undefined' && navigator.locks?.request) {
+   let started = false;
+   return navigator.locks.request(storageKey, () => {
+    started = true;
+    return apply();
+   }).catch(error => {
+    if (started) throw error;
+    return apply();
+   });
+  }
+  return Promise.resolve(apply());
+ }
+
+ function refreshLists() {
+  renderPersonal();
+  renderExplore();
+ }
+
+ window.addEventListener('storage', event => {
+  if (event.key !== storageKey && event.key !== null) return;
+  syncItems();
+  refreshLists();
+ });
 
  function link(text, href) {
   return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
@@ -91,6 +129,7 @@
  function openPersonal(trigger) {
   if (mode || ov || personal.open) return;
   lastPersonalTrigger = trigger;
+  syncItems();
   renderPersonal();
   personal.showModal();
  }
@@ -108,26 +147,29 @@
  $('#explore-open').addEventListener('click', () => {
   if (mode !== 'window' || explore.open) return;
   $('#explore-status').textContent = '';
+  syncItems();
   renderExplore();
   explore.showModal();
  });
- links.addEventListener('click', event => {
+ links.addEventListener('click', async event => {
   const button = event.target.closest('[data-save-resource]');
   if (!button) return;
   const resource = resources[Number(button.dataset.saveResource)];
-  if (!resource || resourceAlreadySaved(resource)) return;
-  items.unshift({id: newItemId(), name: resource.name, kind: 'collection', url: resource.url});
-  $('#explore-status').textContent = persist()
-   ? `${resource.name} ditambah ke Koleksi.`
-   : `${resource.name} ditambah untuk sesi ini sahaja.`;
-  renderExplore();
+  if (!resource) return;
+  const result = await mutate(current => current.some(item => item.kind === 'collection' && item.url === resource.url)
+   ? null : [{id: newItemId(), name: resource.name, kind: 'collection', url: resource.url}, ...current]);
+  $('#explore-status').textContent = !result.changed ? `${resource.name} sudah dalam Koleksi.`
+   : result.persisted ? `${resource.name} ditambah ke Koleksi.`
+    : `${resource.name} ditambah untuk sesi ini sahaja.`;
+  refreshLists();
  });
 
  name.addEventListener('input', () => name.setCustomValidity(''));
  url.addEventListener('input', () => url.setCustomValidity(''));
  cancel.addEventListener('click', () => { resetPersonalForm(); name.focus(); });
- form.addEventListener('submit', event => {
+ form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (savingForm) return;
   const label = name.value.trim();
   const href = safeUrl(url.value.trim());
   if (!label || (url.value.trim() && !href)) {
@@ -136,16 +178,26 @@
    invalid.reportValidity();
    return;
   }
-  const updated = {id: editingId || newItemId(),
+  const targetId = editingId;
+  const updated = {id: targetId || newItemId(),
    name: label, kind: kind.value, url: href};
-  items = [updated, ...items.filter(item => item.id !== updated.id)];
-  personalStatus.textContent = persist() ? 'Item disimpan.' : 'Item disimpan untuk sesi ini sahaja.';
-  resetPersonalForm();
-  renderPersonal();
+  savingForm = true;
+  $('#personal-submit').disabled = true;
+  try {
+   const result = await mutate(current => targetId && !current.some(item => item.id === targetId)
+    ? null : [updated, ...current.filter(item => item.id !== updated.id)]);
+   personalStatus.textContent = !result.changed ? 'Item telah dibuang dalam tab lain. Perubahan tidak disimpan.'
+    : result.persisted ? 'Item disimpan.' : 'Item disimpan untuk sesi ini sahaja.';
+   resetPersonalForm();
+   refreshLists();
+  } finally {
+   savingForm = false;
+   $('#personal-submit').disabled = false;
+  }
   name.focus();
  });
 
- personal.addEventListener('click', event => {
+ personal.addEventListener('click', async event => {
   const button = event.target.closest('[data-edit-item],[data-delete-item]');
   if (!button) return;
   const item = items.find(entry => entry.id === (button.dataset.editItem || button.dataset.deleteItem));
@@ -160,10 +212,12 @@
    $('#personal-submit').textContent = 'Simpan perubahan';
    cancel.hidden = false;
   } else {
-   items = items.filter(entry => entry.id !== item.id);
+   const result = await mutate(current => current.some(entry => entry.id === item.id)
+    ? current.filter(entry => entry.id !== item.id) : null);
    if (editingId === item.id) resetPersonalForm();
-   personalStatus.textContent = persist() ? 'Item dibuang.' : 'Item dibuang untuk sesi ini sahaja.';
-   renderPersonal();
+   personalStatus.textContent = !result.changed ? 'Item sudah dibuang.'
+    : result.persisted ? 'Item dibuang.' : 'Item dibuang untuk sesi ini sahaja.';
+   refreshLists();
   }
   name.focus();
  });

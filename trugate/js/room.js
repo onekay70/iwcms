@@ -88,7 +88,7 @@ function renderShelfCategories() {
  $('#shelf-count').textContent = postSource==='loading'?'Memuatkan…':`${shown} / ${categoryPosts(shelfCategory).length} buku`;
 }
 const fmtD=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'})};
-function blocks(t){return String(t).split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?{h:s.slice(3).trim()}:{p:s})}
+function blocks(t){return String(t).replace(/\r\n?/g,"\n").split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).map(s=>s.startsWith('## ')?{h:s.slice(3).trim()}:{p:s})}
 let artInstance = 0;
 function renderArt(key) {
  const suffix = ++artInstance;
@@ -957,7 +957,7 @@ function loopSS(now){
 let ai=-1,aq='';
 function filt(){const q=aq.trim().toLowerCase();return archList(archiveCategory).filter(a=>!q||a.title.toLowerCase().includes(q)||String(a.no)===q||('case #'+a.no).includes(q)||a.tag.toLowerCase().includes(q))}
 function renderStack(){const L=filt();$('#acnt').textContent=postSource==='loading'?'Memuatkan…':L.length+' fail';
- $('#astack').innerHTML=L.map((a,i)=>{const f=FOLD[a.no%4];return`<div class="fold ${a.no===ai?'on':''}" data-no="${a.no}" style="--tx:${(i%3)*33.5}%;--fc:${f[0]};--fc2:${f[1]};z-index:${i+1}"><div class="tab">CASE #${a.no}</div><div class="bd">${esc(a.title)}</div></div>`}).join('')||'<div class="ahint">Tiada fail dijumpai</div>';
+ $('#astack').innerHTML=L.map((a,i)=>{const f=FOLD[a.no%4];return`<button type="button" class="fold ${a.no===ai?'on':''}" data-no="${a.no}" aria-pressed="${a.no===ai}" style="--tx:${(i%3)*33.333}%;--fc:${f[0]};--fc2:${f[1]}"><span class="tab">CASE #${a.no}</span><span class="bd">${esc(a.title)}</span></button>`}).join('')||'<div class="ahint">Tiada fail dijumpai</div>';
 }
 $('#astack').addEventListener('click',event=>{
  const item=event.target.closest('.fold');
@@ -968,7 +968,7 @@ async function showCase(no){
  const L=filt(),i=L.findIndex(a=>a.no===no);
  if(i<0)return;
  ai=no;
- let a=L[i];document.querySelectorAll('.fold').forEach(f=>f.classList.toggle('on',+f.dataset.no===no));
+ let a=L[i];document.querySelectorAll('.fold').forEach(f=>{const selected=+f.dataset.no===no;f.classList.toggle('on',selected);f.setAttribute('aria-pressed',String(selected))});
  if(a.text===null){
   const post=await readArticle(a,$('#adet'));
   if(!post || mode!=='box' || ai!==no)return;
