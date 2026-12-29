@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--pocket-bg:#14252d;--pocket-ink:#ecf4ec;--pocket-sage:#bde5cf;--pocket-line:#819b9245}
+html{min-height:100%;background:var(--pocket-bg)}
+.pocket-page{margin:0;background:radial-gradient(ellipse at 15% 0,#304541 0,transparent 52%),var(--pocket-bg);color:var(--pocket-ink);font:400 15px/1.55 system-ui,sans-serif;min-height:100vh}
+.pocket-top{max-width:980px;margin:0 auto;padding:18px clamp(12px,4vw,30px);display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--pocket-line)}
+.pocket-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.pocket-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid #bde5cf69;background:#bde5cf15;color:var(--pocket-sage);font:700 22px/1 Georgia,serif}
+.pocket-brand b{display:block;font:700 20px/1.25 Georgia,serif;letter-spacing:.03em}
+.pocket-brand small{display:block;color:#c4d6cb;font-size:10px;letter-spacing:.14em;font-weight:650}
+.pocket-room{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #bde5cf5a;background:#bde5cf12;color:#e5f2e8;border-radius:12px;padding:8px 13px;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
+.pocket-room:hover,.pocket-room:focus-visible{background:#bde5cf33;outline:2px solid var(--pocket-sage);outline-offset:3px}
+.pocket-main{max-width:980px;margin:0 auto;padding:0 clamp(12px,4vw,30px) 30px}
+.pocket-intro{padding:34px 0 28px;max-width:650px}
+.pocket-kicker{font-weight:700;font-size:11px;letter-spacing:.16em;color:var(--pocket-sage);display:flex;align-items:center;gap:8px;margin:0 0 11px}
+.pocket-kicker span{width:8px;height:8px;border-radius:50%;background:var(--pocket-sage)}
+.pocket-intro h1{font:700 clamp(32px,7vw,54px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 14px;color:#f5efe3}
+.pocket-intro>p:last-child{font-size:15px;color:#c1d3ce;max-width:525px;margin:0}
+.pocket-break{display:none}
+.pocket-library{border:1px solid var(--pocket-line);border-radius:18px;background:#1b3039;padding:clamp(12px,3vw,24px)}
+.pocket-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pocket-library-head h2{font:700 23px/1.2 Georgia,serif;margin:0;color:#eef4e9}
+.pocket-library-head span{font-size:11px;font-weight:650;letter-spacing:.075em;color:#b8d3c5}
+.pocket-footer{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;gap:8px;padding:18px clamp(12px,4vw,30px) 24px;color:#b9cbc9;border-top:1px solid var(--pocket-line);font-size:12px}
+@media(max-width:450px){.pocket-break{display:block}.pocket-top{padding-top:12px;padding-bottom:12px}.pocket-intro{padding:23px 0 21px}.pocket-intro h1{font-size:36px}.pocket-library-head{margin-bottom:13px}.pocket-brand small{font-size:9px}.pocket-room{padding:7px 10px}.pocket-footer{font-size:11px}}
+
+/* A selected article takes priority over the introduction on a small screen. */
+.pocket-reading .pocket-intro{display:none}
+.pocket-reading .pocket-main{padding-top:18px}
+@media(max-width:450px){.pocket-reading .pocket-main{padding-top:10px}.pocket-reading .pocket-library-head{margin-bottom:10px}}

@@ -69,6 +69,16 @@ const usesHttp = /^https?:$/.test(location.protocol);
 let legacyPosts = usesHttp ? null : loadPosts();
 let postSource = usesHttp ? 'loading' : 'legacy';
 let POSTS = usesHttp ? [] : legacyPosts;
+let postLoadState=usesHttp?'loading':'ready', postLoading=false;
+let quickPosts=null, desktopPosts=null;
+function syncPostIndexes() {
+ for(const index of [quickPosts,desktopPosts])if(index)index.setPosts(POSTS,postLoadState);
+}
+function createPostIndex(root) {
+ const index=ITrugatePostIndex.mount(root,{onRetry:()=>loadRoomContent()});
+ index.setPosts(POSTS,postLoadState);
+ return index;
+}
 const byDate=(a,b)=>b.date.localeCompare(a.date)||b.id-a.id;
 function caseNo(){const s=[...POSTS].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id),m={};s.forEach((p,i)=>m[p.id]=i+1);return m}
 let activeReading=null;
@@ -202,7 +212,7 @@ function appIcon(name) {
  return `<svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-${name}"/></svg>`;
 }
 const apps={about:[appIcon('about'),'About Us','<h2>Tentang iTrugate</h2><p>Gantikan teks ini dengan kandungan About Us sebenar anda.</p><ul><li>Visi &amp; misi</li><li>Sejarah</li><li>Pasukan</li></ul>'],
-posts:[appIcon('posts'),'Posts','<h2>Posts</h2><p>Post terbaru dipaparkan sebagai buku di rak. Post lama berada dalam kotak arkib.</p>'],
+posts:[appIcon('posts'),'Posts','<div class="post-index" aria-label="Posts dan arkib"></div>'],
 services:[appIcon('services'),'Services','<h2>Perkhidmatan</h2><ul><li>Servis 1</li><li>Servis 2</li><li>Servis 3</li></ul>'],
 contact:[appIcon('contact'),'Contact','<h2>Hubungi Kami</h2><p><a href="mailto:hello@trugate.net">hello@trugate.net</a></p>'],
 projects:[appIcon('projects'),'Projects',renderPortfolio],
@@ -900,6 +910,18 @@ function openPendingApp() {
  pendingApp=null;
  openApp(app);
 }
+const postsDialog=$('#posts-index');
+const footerPosts=$('#quick-posts-open');
+footerPosts.addEventListener('click',()=>{
+ if(mode || ov || postsDialog.open)return;
+ if(!quickPosts)quickPosts=createPostIndex($('#quick-posts-mount'));
+ postsDialog.showModal();
+ if(innerWidth>650 && !matchMedia('(pointer:coarse)').matches)quickPosts.focusSearch();
+});
+postsDialog.addEventListener('close',()=>{
+ quickPosts?.reset();
+ footerPosts.focus({preventScroll:true});
+});
 document.querySelectorAll('#foot nav [data-a]').forEach(a=>a.addEventListener('click',()=>{
  if(mode || ov || isOff)return;
  pendingApp=a.dataset.a;
@@ -1672,7 +1694,11 @@ $('#cclogin').addEventListener('submit', event => {
 
 function toast(t){hint.textContent=t;setTimeout(setHint,2400)}
 async function loadRoomContent(){
- let publicPosts = [];
+ if(postLoading)return;
+ postLoading=true;
+ postLoadState='loading';
+ syncPostIndexes();
+ let publicPosts = null;
  try {
   const response = await fetch('/api/posts?view=shelf',{cache:'no-store'});
   if (response.status === 404 || (response.ok && !response.headers.get('Content-Type')?.includes('application/json'))) {
@@ -1692,7 +1718,7 @@ async function loadRoomContent(){
     stopSS();
    }
    if(response.ok && data.source==='legacy')postSource='legacy';
-   else if(response.ok && data.source==='d1')publicPosts=validPosts(data.posts,data.compact===true)??[];
+   else if(response.ok && data.source==='d1'){postSource='d1';publicPosts=validPosts(data.posts,data.compact===true);}
   }
  } catch {
   // An unavailable API must not expose a local draft or an old static export.
@@ -1705,13 +1731,17 @@ async function loadRoomContent(){
   if(legacy.posts&&!hasLocal)legacyPosts=legacy.posts;
   if(legacy.settings&&!hasLocalSet)Object.assign(SETTINGS,legacy.settings);
  }
- POSTS=postSource==='legacy'?legacyPosts:publicPosts;
+ if(postSource==='legacy'){POSTS=legacyPosts;postLoadState='ready';}
+ else if(publicPosts!==null){POSTS=publicPosts;postLoadState='ready';}
+ else postLoadState='error';
+ postLoading=false;
  if (W_.projects) W_.projects.w.querySelector('.body').innerHTML = renderPortfolio();
  refreshAll();
+ syncPostIndexes();
 }
 if(usesHttp)loadRoomContent();
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(document.querySelector('.room-panel[open]')||$('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
+ if(e.key==='Escape'){if(postsDialog.open||document.querySelector('.room-panel[open]')||$('#tools').open||guestDialog.open||$('#pc-settings').open||$('#audio-room').open||$('#glass-settings').open||$('#explore-panel').open||$('#personal-corner').open)return;if(ov==='cc')closeCC();else if(ov==='book')closeBook();else if(ov==='gal')closeGal();else if(mode)goBack();return}
  if(ov==='book'&&!bk_busy&&!guestDialog.open&&!e.target?.closest?.('input,textarea,select')){
   if(e.key==='ArrowRight')bNext();
   if(e.key==='ArrowLeft')bPrev();
@@ -1752,8 +1782,9 @@ function createDesktopApp(k) {
  w.innerHTML=`<div class="tbar"><span>${ic}&nbsp;<b>${t} — iTrugate</b></span><div class="ctl"><button type="button" class="mn" aria-label="Minimakan">—</button><button type="button" class="mx" aria-label="Maksimumkan atau pulihkan">▢</button><button type="button" class="x" aria-label="Tutup aplikasi">✕</button></div></div><div class="body">${h}</div>`;wins.appendChild(w);
  const b=document.createElement('button');b.type='button';b.className='tb';b.innerHTML=ic;b.setAttribute('aria-label',t);b.style.display='none';b.style.order=i;tbapps.appendChild(b);
  W_[k]={w,b,min:false};
+ if(k==='posts')desktopPosts=createPostIndex(w.querySelector('.post-index'));
  b.onclick=e=>{e.stopPropagation();hidePops();const s=W_[k];if(s.min)restore(k);else if(+w.style.zIndex===z+10)minimize(k);else focus(k)};
- w.querySelector('.x').onclick=e=>{e.stopPropagation();w.classList.remove('open','max','minz');w.querySelector('.mx').textContent='▢';b.style.display='none';W_[k].min=false;refresh()};
+ w.querySelector('.x').onclick=e=>{e.stopPropagation();if(k==='posts')desktopPosts?.reset();w.classList.remove('open','max','minz');w.querySelector('.mx').textContent='▢';b.style.display='none';W_[k].min=false;refresh()};
  w.querySelector('.mn').onclick=e=>{e.stopPropagation();minimize(k)};
  const tog=e=>{e&&e.stopPropagation();w.classList.toggle('max');w.querySelector('.mx').textContent=w.classList.contains('max')?'❐':'▢'};
  w.querySelector('.mx').onclick=tog;w.querySelector('.tbar').ondblclick=e=>{if(!e.target.closest('.ctl'))tog()};

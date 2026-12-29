@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="css/living.css?v=61">
 <link rel="stylesheet" href="css/interactive.css?v=67">
 <link rel="stylesheet" href="css/perf.css?v=68">
+<link rel="stylesheet" href="css/posts-index.css?v=70">
 </head><body class="night lampon"><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
 <symbol id="glyph-about" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z M3 7V5h6l2 2h8v2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="glyph-posts" viewBox="0 0 24 24"><path d="M4 5q4-1 8 2 4-3 8-2v14q-4-1-8 2-4-3-8-2z M12 7v14" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1198,7 +1199,7 @@
  <div id="ccmsg" role="status"></div>
 </form></div>
 </div>
-<footer id="foot"><span>© 2026 iTrugate</span><nav><button type="button" data-a="about"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-about"/></svg>Tentang Kami</button><button type="button" data-a="posts"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-posts"/></svg>Posts</button><button type="button" id="contact-book"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-contact"/></svg>Hubungi</button><button type="button" id="open-tools"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-tools"/></svg>Alatan Web</button><button type="button" id="personal-open" aria-haspopup="dialog" aria-controls="personal-corner"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-personal"/></svg>Sudut Peribadi</button></nav><span class="fr">Dibina dengan ☕ &amp; ❤</span></footer>
+<footer id="foot"><span>© 2026 iTrugate</span><nav><button type="button" data-a="about"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-about"/></svg>Tentang Kami</button><button type="button" id="quick-posts-open" aria-haspopup="dialog" aria-controls="posts-index"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-posts"/></svg>Posts</button><button type="button" id="contact-book"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-contact"/></svg>Hubungi</button><button type="button" id="open-tools"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-tools"/></svg>Alatan Web</button><button type="button" id="personal-open" aria-haspopup="dialog" aria-controls="personal-corner"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#glyph-personal"/></svg>Sudut Peribadi</button><a class="pocket-entry" href="pocket.html" aria-label="Pocket Mode"><svg class="ui-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17h4M9 7h6M9 10h6"/></svg>Pocket</a></nav><span class="fr">Dibina dengan ☕ &amp; ❤</span></footer>
 <button id="theme">Malam</button><button id="back">← Kembali ke meja</button><div id="hint">Menghidupkan PC…</div><button id="focus-badge" class="room-glass" hidden aria-label="Buka pemasa Pomodoro"><span></span></button>
 <div id="focus-notice" role="status"></div>
 <dialog id="pomodoro" class="room-glass room-panel" aria-labelledby="pomo-title">
@@ -1394,10 +1395,18 @@
   <p id="guest-sign-status" role="status"></p>
  </form>
 </dialog>
+<dialog id="posts-index" aria-labelledby="quick-posts-title">
+ <header class="pi-dialog-head">
+  <div><h2 id="quick-posts-title">Posts &amp; Arkib</h2><small>Koleksi iTrugate</small></div>
+  <div class="pi-dialog-actions"><a href="pocket.html" class="pi-pocket-link">Pocket Mode</a><form method="dialog"><button type="submit" class="pi-close" aria-label="Tutup Posts" autofocus>✕</button></form></div>
+ </header>
+ <div id="quick-posts-mount" class="post-index"></div>
+</dialog>
 <script src="js/motion.js?v=67" defer></script>
 <script src="js/perf-governor.js?v=68" defer></script>
 <script src="js/paper.js?v=67" defer></script>
-<script src="js/room.js?v=69" defer></script>
+<script src="js/posts-index.js?v=70" defer></script>
+<script src="js/room.js?v=70" defer></script>
 <script src="js/camera.js?v=64" defer></script>
 <script src="js/pc-fans.js" defer></script>
 <script src="js/interaction-audio.js?v=59" defer></script>
